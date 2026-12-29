@@ -34,6 +34,7 @@ jobs:
           $HOME/.local/bin/arduino-cli config set board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           $HOME/.local/bin/arduino-cli core update-index
           $HOME/.local/bin/arduino-cli core install esp32:esp32@3.0.7
+          pip install pyserial
 
       - name: Compile TX (ESP32), RX (ESP32-C3 USB CDC) and IMU (ESP32-C3)
         run: |
