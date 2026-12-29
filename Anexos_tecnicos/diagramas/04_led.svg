@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 180" width="520" height="180">
+  <style>
+    .bg { fill: #fbfdfe; stroke: #dce7ea; stroke-width: 1.5; rx: 12; }
+    .wire { stroke: #163747; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .pwr { stroke: #b8423b; stroke-width: 2.6; fill: none; stroke-linecap: round; }
+    .sig { stroke: #157e83; stroke-width: 2.2; fill: none; stroke-dasharray: 6 4; stroke-linecap: round; }
+    .comp { fill: #ffffff; stroke: #163747; stroke-width: 2.2; }
+    .node { fill: #163747; }
+    .port { fill: #ffffff; stroke: #157e83; stroke-width: 2.2; }
+    .title { font: 700 15px system-ui, -apple-system, sans-serif; fill: #123b50; }
+    .lbl { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #163747; }
+    .sub { font: 400 11px system-ui, -apple-system, sans-serif; fill: #597482; }
+    .warn { font: 600 11px system-ui, -apple-system, sans-serif; fill: #a94437; }
+    .ok { font: 600 11px system-ui, -apple-system, sans-serif; fill: #247b6c; }
+  </style>
+<rect class='bg' x='2' y='2' width='516' height='176'/>
+    <text class='title' x='24' y='30'>04 · Indicador LED de estado / enlace (ESP32-C3 GPIO4)</text>
+    <text class='sub' x='24' y='48'>Corriente I = (3.3 V − 2.0 V) / 330 Ω ≈ 3.9 mA (seguro para GPIO del ESP32-C3)</text>
+    <circle class='port' cx='95' cy='115' r='5'/>
+    <text class='lbl' x='24' y='119'>GPIO4 (3.3 V)</text>
+    <line class='wire' x1='100' y1='115' x2='175' y2='115'/>
+    <rect class='comp' x='175' y='103' width='84' height='24' rx='3'/>
+    <text class='lbl' x='190' y='119'>R1 330 Ω</text>
+    <line class='wire' x1='259' y1='115' x2='335' y2='115'/>
+    <polygon class='comp' points='335,101 335,129 365,115'/>
+    <line class='wire' x1='365' y1='100' x2='365' y2='130'/>
+    <text class='lbl' x='322' y='92'>LED rojo (Vf ≈ 2 V)</text>
+    <path class='sig' d='M348,96 L362,82 M358,96 L372,82'/>
+    <line class='wire' x1='365' y1='115' x2='430' y2='115'/>
+    <line class='wire' x1='430' y1='115' x2='430' y2='125'/><line class='wire' x1='416' y1='125' x2='444' y2='125'/><line class='wire' x1='421' y1='130' x2='439' y2='130'/><line class='wire' x1='426' y1='135' x2='434' y2='135'/>
+    <text class='sub' x='414' y='154'>GND</text>
+    </svg>

@@ -1,0 +1,538 @@
+\documentclass[10.5pt,letterpaper]{article}
+
+\usepackage[margin=1.65cm,top=2.0cm,bottom=1.95cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Sans}
+\setsansfont{Liberation Sans}
+\setmonofont{Fira Code}[Scale=0.86]
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+% Paleta AeroLab
+\definecolor{AeroNavy}{HTML}{123B50}
+\definecolor{AeroInk}{HTML}{163747}
+\definecolor{AeroTeal}{HTML}{157E83}
+\definecolor{AeroGreen}{HTML}{1F7A68}
+\definecolor{AeroGold}{HTML}{B77B36}
+\definecolor{AeroRed}{HTML}{A94437}
+\definecolor{AeroPurple}{HTML}{5E458B}
+\definecolor{AeroBgTeal}{HTML}{EDF7F7}
+\definecolor{AeroBgPurple}{HTML}{F4F1FA}
+\definecolor{AeroBgWarn}{HTML}{FFF5E6}
+\definecolor{AeroBgRed}{HTML}{FDF0EE}
+\definecolor{AeroBgGreen}{HTML}{EAF6EF}
+\definecolor{AeroLine}{HTML}{D5E3E6}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=AeroNavy,
+  urlcolor=AeroTeal,
+  pdftitle={AeroLab v0.4 - Manual de Construccion, Fisica del Vuelo y Cuaderno de Campo},
+  pdfauthor={Proyecto AeroLab}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\renewcommand{\arraystretch}{1.24}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2.5pt,topsep=3pt}
+
+% Encabezados y pies
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{AeroTeal}{\textbf{AEROLAB v0.4}} \textcolor{gray}{$\cdot$ De planeador de espuma a avión radiocontrolado}}
+\fancyhead[R]{\small\textcolor{gray}{Guía didáctica y de taller}}
+\fancyfoot[L]{\footnotesize\textcolor{gray}{Material educativo $\cdot$ Adulto responsable de herramientas, LiPo y hélice}}
+\fancyfoot[R]{\footnotesize\textcolor{AeroNavy}{\textbf{Página \thepage}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Títulos de sección
+\titleformat{\section}
+  {\Large\bfseries\color{AeroNavy}}
+  {\colorbox{AeroNavy}{\textcolor{white}{\;\thesection\;}}\;}
+  {0.3em}
+  {}
+  [\vspace{2pt}{\color{AeroLine}\titlerule[1pt]}]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{AeroTeal}}
+  {\thesubsection.}
+  {0.45em}
+  {}
+
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+
+% Cajas pedagógicas tcolorbox
+\newtcolorbox{intuicion}[1][Idea fácil de entender]{
+  enhanced, breakable,
+  colback=AeroBgPurple, colframe=AeroPurple,
+  boxrule=0.6pt, leftrule=3.6pt, arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\small, coltitle=AeroPurple,
+  attach title to upper={:\enspace},
+  title={#1}
+}
+
+\newtcolorbox{ecuacionbox}[1]{
+  enhanced, breakable,
+  colback=AeroBgTeal, colframe=AeroTeal,
+  boxrule=0.7pt, arc=4pt,
+  left=9pt, right=9pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\small, colbacktitle=AeroTeal, coltitle=white,
+  title={#1}
+}
+
+\newtcolorbox{alerta}[1][Seguridad en taller y vuelo]{
+  enhanced, breakable,
+  colback=AeroBgRed, colframe=AeroRed,
+  boxrule=0.6pt, leftrule=3.6pt, arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\small, coltitle=AeroRed,
+  attach title to upper={:\enspace},
+  title={#1}
+}
+
+\newtcolorbox{puerta}[1][Puerta de avance]{
+  enhanced, breakable,
+  colback=AeroBgGreen, colframe=AeroGreen,
+  boxrule=0.6pt, leftrule=3.6pt, arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\small, coltitle=AeroGreen,
+  attach title to upper={:\enspace},
+  title={#1}
+}
+
+\newtcolorbox{consejo}[1][Consejo práctico]{
+  enhanced, breakable,
+  colback=AeroBgWarn, colframe=AeroGold,
+  boxrule=0.6pt, leftrule=3.6pt, arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\small, coltitle=AeroGold,
+  attach title to upper={:\enspace},
+  title={#1}
+}
+
+\begin{document}
+\color{AeroInk}
+
+% ==================== PORTADA / CAPÍTULO 1 ====================
+\begin{tcolorbox}[enhanced,colback=AeroNavy,colframe=AeroNavy,arc=6pt,left=14pt,right=14pt,top=12pt,bottom=12pt]
+  {\footnotesize\textcolor{AeroLine}{\textbf{AEROLAB v0.4 $\cdot$ MANUAL DE CONSTRUCCIÓN, FÍSICA FÁCIL Y CUADERNO DE CAMPO}}}\\[4pt]
+  {\LARGE\bfseries\textcolor{white}{De planeador de espuma a avión radiocontrolado}}\\[4pt]
+  {\normalsize\textcolor{AeroLine}{Guía paso a paso para un adulto y un joven de 10 a 13 años: aprende por qué vuelan los aviones, elige bien tu radio control y construye sin quemar piezas ni frustrarte.}}
+\end{tcolorbox}
+
+\section{Cómo funciona el proyecto (visión completa antes de empezar)}
+
+Convertir un planeador de espuma económico (de 35 a 50 cm de envergadura) en un verdadero avión radiocontrolado es uno de los proyectos más emocionantes para aprender física, electrónica y mecánica real. El error más común de los principiantes es comprar todo de golpe, pegar motor, batería y cables al mismo tiempo, lanzarlo con entusiasmo\dots\ y verlo estrellarse en dos segundos sin saber qué falló.
+
+En \textbf{AeroLab} hacemos exactamente lo que hacen los ingenieros aeronáuticos: \textbf{dividir el problema en 6 etapas pequeñas (Puertas de Avance)} donde solo agregamos una cosa nueva cuando la anterior ya funciona a la perfección.
+
+\begin{center}
+  \includegraphics[width=0.98\textwidth]{fig_01_avion_planta.pdf}
+\end{center}
+
+\subsection{El mapa de las 6 fases: de la espuma vacía al vuelo estabilizado}
+
+\begin{tabularx}{\textwidth}{>{\bfseries\color{AeroTeal}}l >{\bfseries}L{3.2cm} Y L{4.1cm}}
+\toprule
+Fase & Nombre & ¿Qué construimos en esta etapa? & Prueba para avanzar \\
+\midrule
+0 & Planeador puro & Nada de electrónica todavía: pesamos, medimos el ala, marcamos su equilibrio y lo lanzamos a mano en el parque. & 3 planeos rectos y suaves + prueba simulando 45 g de peso. \\
+1A & Radio en mesa & Armamos o enlazamos el mando y receptor sobre la mesa con dos microservos, \textbf{sin motor ni hélice}. & Servos suaves, corte instantáneo al apagar mando (\emph{failsafe}). \\
+1B & Planeo dirigido & Cortamos elevador y timón en la cola, ponemos bisagras de cinta y varillas, y planeamos a baja altura sin motor. & Sentidos correctos vistos desde atrás y aterrizaje controlado en pasto. \\
+1C & Motorización 1S & Instalamos motor en la nariz, batería LiPo 1S, verificamos que no caiga el voltaje, probamos alcance y volamos. & Sin reinicios bajo carga, alcance $\ge 60$--$80\text{ m}$ y despegue contra viento. \\
+2 & Alerones (4CH) & \emph{Opcional:} añadimos superficies en las alas para inclinar el avión directamente (alabeo). & Alerones moviéndose en sentido opuesto sin doblar el ala. \\
+3 & Sensor IMU y PID & \emph{Avanzado:} conectamos un giroscopio/acelerómetro MPU6050 en mesa para entender la estabilización automática. & Filtro contra vibración activo y corrección siempre opuesta al giro. \\
+\bottomrule
+\end{tabularx}
+
+\begin{intuicion}[Reparto de equipo Adulto + Joven (10--13 años)]
+El joven es el \textbf{ingeniero de ensayos}: pesa cada pieza, introduce los datos en el simulador web (\texttt{AeroLab\_Web\_v04.html}), predice hacia dónde debe moverse cada superficie y llena la bitácora. El adulto es el \textbf{jefe de seguridad de taller y vuelo}: maneja el cutter, el cautín, la carga supervisada de la batería LiPo, las pruebas fijas de hélice con gafas y los primeros lanzamientos con motor.
+\end{intuicion}
+
+\vspace{6pt}
+% ==================== CAPÍTULO 2: QUÉ RADIO ELEGIR + CASO 3B ====================
+\section{Antes de gastar: ¿Qué Radio Control conviene comprar o armar?}
+
+La pregunta más importante antes de abrir la cartera es: \emph{¿construimos nuestro propio mando con placas ESP32, compramos una radio comercial de aeromodelismo, o desarmamos un juguete barato como el helicóptero que venden en Tiendas 3B?} Aquí tienes la respuesta honesta con números reales en México.
+
+\subsection{Comparativa directa de las opciones reales}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}L{3.2cm} L{2.2cm} L{1.5cm} L{2.2cm} L{2.1cm} Y}
+\toprule
+Opción de Radio & Avión Et. 1 (MXN) & Masa avión & Alcance exterior & ¿Mueve servos? & Veredicto honesto \\
+\midrule
+Ruta B: Comercial 1S (\texttt{FlySky FS-i6X} + micro-RX \texttt{FS2A}) & \$1,750 -- \$2,569 & \textbf{44.0 g} & 300 -- 500+ m & \textbf{Sí} (4 canales + trims/expo) & \textbf{La mejor para VOLAR seguro}, practicar en PC y reusar en 10 aviones más. \\
+Ruta A: DIY AeroLab (\texttt{ESP32} + \texttt{ESP32-C3}) & \$913 -- \$1,821 & 47.4 g & 40 -- 80 m (vista limpia) & \textbf{Sí} (3--4 canales + telemetría) & \textbf{La mejor escuela de electrónica y código}; exige prueba estricta de alcance. \\
+Caso Tiendas 3B: Helicóptero \texttt{ULTRAX RC} & \$129 -- \$199 (solo juguete) & No aplica & 8 -- 15 m \textbf{solo interior} & \textbf{NO} (solo motores DC) & Divertido en sala y para estudiar piezas, \textbf{NO sirve para avión exterior}. \\
+Ruta C: Avión espuma donante 2CH exterior & \$380 -- \$680 & $\sim$38 g & 80 -- 120 m & \textbf{No} (vira con 2 motores) & Vuela barato en parque, pero no enseña elevador, timón ni alerones. \\
+Ruta D: Estándar Pro (\texttt{RadioMaster ELRS}) & \$2,100 -- \$2,950 & $\sim$47.5 g & $>$1,000 m & \textbf{Sí} (pide booster 5 V en 1S) & Ideal si luego pasarás a drones FPV o aviones medianos de 2 celdas (2S+). \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Análisis especial: El helicóptero plástico ULTRAX RC de Tiendas 3B (``Los Irrepetibles'')}
+
+Durante diciembre llega por lotes limitados a sucursales físicas de \textbf{Tiendas 3B} este helicóptero económico con batería interna recargable de $3.7\text{ V}$ por USB, control remoto de 2 pilas AAA, luces LED y estabilizador giroscópico para interiores. A primera vista parece una ganga para sacar piezas y ponérselas a nuestro planeador, pero \textbf{físicamente no es compatible con un avión de exterior por tres motivos clave}:
+
+\begin{enumerate}
+  \item \textbf{No tiene salidas para servos (PWM de 50 Hz):} Nuestro avión mueve el elevador y el timón mediante microservos de 3 cables que esperan un pulso de control preciso de $1.0\text{ a }2.0\text{ ms}$. La plaquita integrada del helicóptero no genera esa señal: solo tiene pequeños puentes de transistores que inyectan corriente directa a micromotores con engranes (rotor superior, rotor inferior y un motorcito horizontal en la cola).
+  \item \textbf{Enlace pensado para sala (peligro bajo el sol):} Los controles básicos de 2 pilas AAA utilizan luz infrarroja (como el control de una televisión) o radiofrecuencia de muy baja potencia. Si es infrarrojo, \textbf{la luz del sol en el parque ciega por completo al sensor} a los pocos metros y el avión se pierde sin control ni apagado de emergencia (\emph{failsafe}).
+  \item \textbf{Motores de engranes sin control de cabeceo:} Aunque existen videos donde ponen dos motores en las alas para girar acelerando uno más que otro (\emph{empuje diferencial}), los motores coaxiales de un helicóptero indoor están diseñados para trabajar con reductora mecánica y una micro-batería de $\sim 100\text{ mAh}$; al aire libre no logran vencer la brisa y dejan al avión sin elevador para evitar picados o pérdidas.
+\end{enumerate}
+
+\begin{consejo}[¿Cuándo SÍ conviene comprar el helicóptero del 3B?]
+Si lo encuentras en tienda (conservando tu ticket por la garantía en efectivo de Tiendas 3B), es estupendo como \textbf{entrenador de sala} para que el niño aprenda a mover el acelerador con milímetros de suavidad en lugar de dar golpes bruscos. Y si algún día se rompe el cuerpo plástico, úsenlo en mesa para una \textbf{``autopsia tecnológica''}: podrán identificar una celda LiPo de $3.7\text{ V}$, el cargador USB de $4.2\text{ V}$, los motores \emph{coreless} y el chip giróscopo.
+\end{consejo}
+
+\subsection{El secreto de la Ruta B Comercial 1S (cómo ahorrar 3.4 gramos en vuelo)}
+Si eliges la excelente radio \textbf{FlySky FS-i6X}, la caja incluye el receptor \texttt{FS-iA6B}. \textbf{¡No le pongas ese receptor grande a tu planeador de 45 cm!} Pesa unos $15\text{ g}$ y pide al menos $4.0\text{ V}$. Guárdalo para tu próximo avión grande y compra un \textbf{micro-receptor compatible \texttt{FS2A 4CH PWM}} (pesa apenas $\mathbf{0.9\text{ g}}$, cuesta $\sim$\$120--\$190 MXN y funciona directo con una celda LiPo 1S de $3.3\text{ a }4.2\text{ V}$) junto con un \textbf{micro-ESC brushed 1S de 5A} ($1.2\text{ g}$, $\sim$\$80 MXN). Así eliminas el regulador de $3.3\text{ V}$, bajas la masa total del avión a \textbf{44.0 g} y vuelas con más de 300 metros de alcance seguro.
+
+\vspace{6pt}
+% ==================== CAPÍTULO 3: FÍSICA DEL VUELO FÁCIL ====================
+\section{Física del vuelo fácil de entender: las 4 fuerzas, la pérdida y la altitud}
+
+Un avión en el aire participa en un juego permanente de cuatro fuerzas: el \textbf{Peso ($W$)} lo jala hacia la Tierra, la \textbf{Sustentación ($L$)} de las alas lo sostiene hacia arriba, la \textbf{Resistencia ($D$)} del aire intenta frenarlo y el \textbf{Empuje ($T$)} de la hélice lo impulsa hacia adelante. En un vuelo recto, nivelado y a velocidad constante, las fuerzas se empatan: $L \approx W$ y $T \approx D$.
+
+\begin{intuicion}[La regla de la mano por la ventana del coche]
+Saca la mano plana por la ventana de un coche a $20\text{ km/h}$: sientes una brisa suave. Cuando el coche sube al \textbf{doble} de velocidad ($40\text{ km/h}$), el aire no empuja el doble: \textbf{¡empuja cuatro veces más fuerte!} Eso ocurre porque la fuerza aerodinámica crece con la velocidad \textbf{al cuadrado ($V^2$)}. Si ahora inclinas un poco los dedos hacia arriba respecto al viento (\textbf{ángulo de ataque $\alpha$}), tu mano desvía aire hacia abajo y, por tercera ley de Newton y diferencia de presión, el aire empuja tu mano hacia arriba. Pero si inclinas la mano demasiado ($>13^\circ$), el aire choca, se despega formando remolinos en la parte superior y pierdes el sostén de golpe: eso es \textbf{entrar en pérdida (\emph{stall})}.
+\end{intuicion}
+
+\begin{ecuacionbox}{Ecuaciones fundamentales de sustentación, resistencia y velocidad de pérdida}
+\[
+  L = \frac{1}{2}\,\rho\,V^2\,S\,C_L(\alpha)
+  \qquad\qquad
+  D = \frac{1}{2}\,\rho\,V^2\,S\,C_D(\alpha)
+  \qquad\qquad
+  V_s = \sqrt{\frac{2\,m\,g}{\rho\,S\,C_{L,\text{máx}}}}
+\]
+\textbf{¿Qué significa cada letra y en qué unidades se mide?}
+\begin{itemize}
+  \item $L$ y $D$: \textbf{Sustentación} y \textbf{Resistencia} en newtons ($\text{N}$). Recuerda que $1\text{ N} \approx 102\text{ gramos-fuerza (gf)}$. Para nuestro avión de $m = 47.4\text{ g} = 0.0474\text{ kg}$, su peso es $W = m\,g = 0.0474 \times 9.81 = \mathbf{0.465\text{ N}}$.
+  \item $\rho$ (\emph{rho}): \textbf{Densidad del aire} en $\text{kg/m}^3$. Mide ``qué tan espeso'' está el aire. Al nivel del mar vale $1.225\text{ kg/m}^3$; en Guadalajara/Bajío ($\sim 1550\text{ m}$) baja a $\approx 1.05\text{ kg/m}^3$; y en \textbf{CDMX, Puebla o Toluca} ($2240\text{--}2660\text{ m}$) cae a $\mathbf{0.94\text{--}0.98\text{ kg/m}^3}$.
+  \item $V$ y $V_s$: \textbf{Velocidad respecto al aire} y \textbf{Velocidad mínima de pérdida} en $\text{m/s}$ (multiplica por $3.6$ para pasar a $\text{km/h}$). Si vuelas más lento que $V_s$, el ala no alcanza a sostener el peso aunque subas el ángulo al máximo.
+  \item $S$: \textbf{Área de las alas} en $\text{m}^2$. En aeromodelismo medimos en decímetros cuadrados ($\text{dm}^2$, cuadros de $10\times 10\text{ cm}$): divide entre $100$ para pasar a $\text{m}^2$. Ejemplo: $3.825\text{ dm}^2 = 0.03825\text{ m}^2$.
+  \item $C_L$ y $C_D$: \textbf{Coeficientes de sustentación y resistencia} (números sin unidades que dependen de la curvatura del perfil y del ángulo de ataque $\alpha$). Para espuma pequeña, $C_{L,\text{máx}} \approx 0.90$ cerca de $\alpha \approx 13^\circ$.
+\end{itemize}
+\end{ecuacionbox}
+
+\begin{center}
+  \includegraphics[width=0.99\textwidth]{fig_02_polar_altitud.pdf}
+\end{center}
+
+\subsection{¿Cuánto nos castiga subir el peso o volar en Ciudad de México?}
+Hagamos la cuenta real con la fórmula de $V_s$:
+\begin{itemize}
+  \item \textbf{Planeador original vacío ($20\text{ g}$, $\rho = 1.20\text{ kg/m}^3$):} $V_s = \sqrt{\frac{2 \times 0.020 \times 9.81}{1.20 \times 0.03825 \times 0.90}} = \mathbf{3.08\text{ m/s}}$ ($11.1\text{ km/h}$, paso de trote suave).
+  \item \textbf{Avión motorizado DIY ($47.4\text{ g}$, $\rho = 1.20\text{ kg/m}^3$):} Al multiplicar la masa por $2.37$, la velocidad mínima sube con su raíz cuadrada ($\sqrt{2.37} = 1.54$): $V_s = \mathbf{4.74\text{ m/s}}$ ($17.1\text{ km/h}$).
+  \item \textbf{El mismo avión de $47.4\text{ g}$ volando en CDMX ($\rho = 0.98\text{ kg/m}^3$):} Como el aire es más delgado, $V_s$ sube otro $11\%$ hasta $\mathbf{5.25\text{ m/s}}$ ($18.9\text{ km/h}$). Por eso en el altiplano debemos cuidar cada gramo y lanzar con decisión contra el viento.
+\end{itemize}
+
+\subsection{Eficiencia de planeo ($L/D$) y cómo medirla tú mismo en el parque}
+La resistencia total del avión suma el roce de su forma ($C_{D0}$) más la resistencia que cuesta fabricar sustentación en las puntas de las alas (que disminuye cuando el ala es larga y esbelta, es decir, con alto \textbf{alargamiento} $\text{AR} = b^2/S$):
+\[
+  C_D(\alpha) = C_{D0} + \frac{C_L(\alpha)^2}{\pi\,e\,\text{AR}}
+  \qquad\Longrightarrow\qquad
+  \text{Relación de planeo } \frac{L}{D} = \frac{C_L}{C_D} \approx \frac{\text{Distancia horizontal } d}{\text{Altura de lanzamiento } h}
+\]
+Si en la \textbf{Fase 0} lanzas tu planeador horizontalmente desde tus hombros ($h = 1.5\text{ m}$) y aterriza a $d = 11.0\text{ m}$ tardando $t = 2.1\text{ s}$, acabas de medir en vivo que tu avión tiene $L/D \approx 11/1.5 = \mathbf{7.3}$ y vuela a $V \approx \mathbf{5.3\text{ m/s}}$. Además, eso nos revela un secreto maravilloso: para mantener el vuelo sin perder altura no necesitas un motor que cargue los $47.4\text{ g}$ en vertical; ¡basta compensar la resistencia $D = W / (L/D) \approx 47.4 / 7.3 \approx \mathbf{6.5\text{ gf}}$! El empuje extra hasta $24\text{--}35\text{ gf}$ es tu reserva para subir y vencer el viento.
+
+\vspace{6pt}
+% ==================== CAPÍTULO 4: GEOMETRÍA, SUBIBAJA Y ESTABILIDAD ====================
+\section{El subibaja invisible: Geometría del ala, Centro de Gravedad y Estabilidad}
+
+\subsection{Cómo medir un ala que no es rectangular (ala trapezoidal)}
+Mide con una regla milimétrica tres datos: la \textbf{envergadura} $b$ de punta a punta, el ancho del ala pegada al fuselaje (\textbf{cuerda raíz} $c_r$) y el ancho cerca del extremo (\textbf{cuerda punta} $c_t$). Con la relación de estrechamiento $\lambda = c_t / c_r$, obtienes al instante el área real $S$ y la \textbf{Cuerda Media Aerodinámica (CMA)}, que es la cuerda de referencia donde medimos el equilibrio:
+
+\begin{ecuacionbox}{Área alar y Cuerda Media Aerodinámica (CMA) de un ala trapezoidal}
+\[
+  S = \frac{b\,(c_r + c_t)}{2}
+  \qquad\qquad
+  \lambda = \frac{c_t}{c_r}
+  \qquad\qquad
+  \text{CMA} = \frac{2}{3}\,c_r\,\frac{1 + \lambda + \lambda^2}{1 + \lambda}
+\]
+\textbf{Ejemplo práctico:} Si tu planeador mide $b = 450\text{ mm}$, $c_r = 100\text{ mm}$ y $c_t = 70\text{ mm}$, entonces $\lambda = 0.70$, el área es $S = \frac{450\times 170}{2} = 38\,250\text{ mm}^2 = \mathbf{3.825\text{ dm}^2}$ y $\text{CMA} = \mathbf{85.9\text{ mm}}$ (muy cercana a los $85\text{ mm}$ del ala rectangular equivalente).
+\end{ecuacionbox}
+
+\subsection{Centro de Gravedad (CG), Punto Neutro y la regla del dardo}
+
+\begin{intuicion}[El subibaja del parque y el dardo con plumas]
+\textbf{1. El subibaja:} En un subibaja, un niño pequeño sentado muy lejos del centro equilibra a un adulto sentado cerca del apoyo. Lo que equilibra el giro no es solo la masa $m_i$, sino el \textbf{momento} ($m_i \cdot x_i$, masa multiplicada por distancia). Por eso un motor de solo $6\text{ g}$ puesto en la punta de la nariz ($x = -60\text{ mm}$) jala hacia abajo con $-360\text{ g}\cdot\text{mm}$.\\[3pt]
+\textbf{2. El dardo:} Un dardo vuela recto porque su punta metálica pesada (\textbf{CG}) va \emph{delante} de sus plumas estabilizadoras (\textbf{Punto Neutro}, $x_{\text{NP}}$). Si intentas lanzar un dardo con las plumas hacia adelante, da un giro violento de $180^\circ$ en el aire. Un avión con el CG detrás del Punto Neutro hace exactamente lo mismo: levanta la nariz sin control, entra en pérdida y cae.
+\end{intuicion}
+
+Tomamos como origen ($x = 0\text{ mm}$) el \textbf{borde de ataque de la CMA}: todo lo que queda hacia la nariz lleva signo \textbf{negativo} ($x < 0$) y todo lo que va hacia la cola lleva signo \textbf{positivo} ($x > 0$).
+
+\begin{ecuacionbox}{Ecuación de balance longitudinal, posición de batería y margen estático}
+\[
+  x_{\text{CG}} = \frac{\sum m_i\,x_i}{\sum m_i}
+  \qquad\qquad
+  x_{\text{batería}} = \frac{M_{\text{total}}\,x_{\text{objetivo}} - M_{\text{resto}}\,x_{\text{resto}}}{m_{\text{batería}}}
+  \qquad\qquad
+  \text{Margen Estático} = \frac{x_{\text{NP}} - x_{\text{CG}}}{\text{CMA}}
+\]
+\begin{itemize}
+  \item \textbf{Rango seguro inicial:} Colocar $x_{\text{CG}}$ entre el \textbf{25\% y el 28\% de la CMA} (o exactamente en la marca donde planeaba perfecto en la Fase 0), dejando un Margen Estático positivo de $+8\%$ a $+15\%$.
+  \item \textbf{Carga alar ($m / S$):} En el ejemplo DIY ($47.4\text{ g}$ sobre $3.825\text{ dm}^2$) vale $\mathbf{12.39\text{ g/dm}^2}$ (en Ruta FlySky 1S baja a $\mathbf{11.50\text{ g/dm}^2}$). En aviones de 45 cm procura mantenerte debajo de $13\text{--}14\text{ g/dm}^2$ para que vuele lento y dócil.
+\end{itemize}
+\end{ecuacionbox}
+
+\subsection{¿Qué pasa si la fórmula pide poner la batería donde ya no hay hueco?}
+Mira el cálculo real de la hoja \texttt{Peso y CG}: si colocas el motor muy adelantado en la nariz ($x = -60\text{ mm}$) y dejas la batería de $7\text{ g}$ en $x = +5\text{ mm}$, el CG cae a $11.43\text{ mm}$ ($13.5\%$ CMA: demasiado adelantado, el avión picará). Para llevarlo al $27\%$ ($22.95\text{ mm}$) moviendo solo la batería, la ecuación pide $x_{\text{batería}} = \mathbf{82.98\text{ mm}}$\dots\ ¡pero en muchos planeadores de espuma la cabina termina a los $50\text{ mm}$!
+
+\begin{alerta}[Prohibido rellenar la cola con monedas o plomo si puedes mover piezas]
+Añadir $5\text{ g}$ de plomo en la cola empeora la carga alar y sube la velocidad de choque. La solución de buena ingeniería es: \textbf{1)} recortar el morro para acercar el motor unos $20\text{ mm}$ hacia el ala ($x \approx -38\text{ mm}$), o \textbf{2)} instalar los dos microservos ligeramente detrás del centro del ala. Compruébalo en segundos en la pestaña \emph{4. Peso y CG} de la app web.
+\end{alerta}
+
+\vspace{6pt}
+% ==================== CAPÍTULO 5: TALLER PASO A PASO (FASES 0, 1A, 1B) ====================
+\section{Guía práctica de taller: Fases 0, 1A y 1B (del planeador al control sin motor)}
+
+\subsection{Fase 0 en el parque: diagnóstico de vuelo en 4 lanzamientos}
+Lleva el planeador vacío, cinta de pintor (azul o de papel, que no arranca espuma) y unas monedas pequeñas:
+\begin{enumerate}
+  \item \textbf{Inspección de puntería:} Mira el avión de frente cerrando un ojo. Las dos alas deben formar una ligera ``V'' simétrica (\textbf{diedro positivo}, que ayuda a que el avión se enderece solo en alabeo) y el estabilizador trasero debe verse paralelo a las alas, sin torsiones.
+  \item \textbf{Lectura del planeo:} Lánzalo recto hacia el horizonte (nunca hacia el cielo):
+    \begin{itemize}
+      \item \emph{¿Sube brusco la nariz, se frena en el aire y cae de panza?} \textbf{CG atrasado} o cola doblada hacia arriba.
+      \item \emph{¿Cae clavado directo al pasto?} \textbf{CG muy adelantado} o lo lanzaste muy despacio.
+      \item \emph{¿Baja en línea recta recorriendo 6 a 9 veces la altura de tu mano?} \textbf{¡Equilibrio ideal!} Marca ese CG en el ala.
+    \end{itemize}
+  \item \textbf{Simulación de peso:} Pega monedas con cinta \textbf{justo encima de la marca del CG} de 10 en 10 gramos hasta llegar a $\sim 45\text{ g}$ totales. Notarás que ahora debes lanzarlo un poco más firme (recuerda la ecuación de $V_s$), pero debe seguir bajando recto sin doblar las alas.
+\end{enumerate}
+
+\subsection{Fase 1A en la mesa: cómo habla el receptor con un microservo}
+Un microservo tiene tres cables: \textbf{negro o café} (\texttt{GND}), \textbf{rojo} (alimentación positiva de potencia, en nuestros microservos 1S va a \texttt{BAT+} $3.0\text{--}4.2\text{ V}$) y \textbf{naranja/blanco/amarillo} (señal lógica de $3.3\text{ V}$). Cada $20\text{ ms}$ ($50\text{ Hz}$) el receptor envía un pequeño pulso alto cuya duración le dice al servo a qué ángulo colocarse:
+\[
+  1000\;\mu\text{s} \rightarrow \text{extremo A}
+  \qquad\qquad
+  \mathbf{1500\;\mu\text{s} \rightarrow \text{centro neutro (0}^\circ\text{)}}
+  \qquad\qquad
+  2000\;\mu\text{s} \rightarrow \text{extremo B}
+\]
+\textbf{Regla de montaje:} Primero enciende mando y receptor en mesa para que el servo se coloque solo en su centro electrónico ($1500\;\mu\text{s}$); \textbf{recién ahí} encaja y atornilla el bracito plástico a $90^\circ$. Nunca alimentes los servos desde el pin \texttt{3V3} de la placa ESP32-C3 ni conectes hélice durante esta fase.
+
+\subsection{Fase 1B: cortar superficies, bisagras de cinta y ventaja mecánica}
+
+\begin{ecuacionbox}{Cinemática del varillaje: Brazo del servo ($r_{\text{servo}}$) vs. Horn ($r_{\text{horn}}$)}
+\[
+  \delta_{\text{superficie}} \approx \frac{r_{\text{servo}}}{r_{\text{horn}}}\,\theta_{\text{servo}}
+  \qquad\qquad
+  \text{Multiplicación de fuerza} \approx \frac{r_{\text{horn}}}{r_{\text{servo}}}
+\]
+Igual que el piñón grande de una bicicleta para subir cuestas: engancha el alambre en el \textbf{agujero más interno del brazo del servo} ($r_{\text{servo}} \approx 5\text{--}6\text{ mm}$) y en un \textbf{agujero medio-alto del horn} ($r_{\text{horn}} \approx 12\text{--}14\text{ mm}$). Obtendrás un movimiento suave de $\pm 12^\circ\text{--}16^\circ$ sin ahogar al microservo.
+\end{ecuacionbox}
+
+\textbf{Pasos limpios de construcción mecánica:}
+\begin{enumerate}
+  \item \textbf{Trazo y corte con adulto:} En la parte trasera del estabilizador horizontal marca una franja de $\sim 18\text{--}22\text{ mm}$ de ancho para el \textbf{elevador} (dejando libre el centro para que no choque con el timón vertical). Haz lo mismo en el timón.
+  \item \textbf{Bisel en ``V'' y bisagra:} Con navaja nueva, rebaja un bisel de $\sim 30^\circ$ en el borde delantero de la pieza cortada para que pueda moverse arriba y abajo sin topar. Pega una tira continua de cinta transparente de buena calidad arriba (y dos pequeños refuerzos abajo con la superficie doblada) dejando $0.5\text{ mm}$ de holgura para que gire suelta sin esfuerzo.
+  \item \textbf{Varillas rectas sin pandeo:} Pega los microservos cerca del ala con adhesivo apto para espuma (\emph{foam-safe}; el pegamento instantáneo común derrite espumas EPS). Usa alambre de piano de $0.8\text{ mm}$ o varilla de carbono de $1\text{ mm}$ con doblez en ``Z''. Si la varilla es larga y se arquea al empujar, pégale al fuselaje un trocito de tubo de cotonete como guía intermedia.
+  \item \textbf{La prueba sagrada de sentidos (parado DETRÁS de la cola mirando hacia la nariz):}
+    \begin{itemize}
+      \item Jalar palanca de profundidad \textbf{hacia ti (atrás)} $\longrightarrow$ el \textbf{elevador SUBE} (empuja la cola abajo y levanta la nariz).
+      \item Mover dirección a la \textbf{derecha} $\longrightarrow$ el \textbf{timón se mueve a la DERECHA} (gira la nariz a la derecha).
+    \end{itemize}
+\end{enumerate}
+
+\begin{puerta}[Puerta 1B antes de poner motor]
+Con receptor, servos y batería bien sujetos (y el CG verificado en tu marca), lanza el avión a mano sobre pasto alto. Debes poder mantenerlo nivelado con toques milimétricos de elevador y dirigirlo suavemente con el timón.
+\end{puerta}
+
+\begin{center}
+  \includegraphics[width=0.98\textwidth]{fig_05_varillaje_y_esquema.pdf}
+\end{center}
+
+\vspace{4pt}
+% ==================== CAPÍTULO 6: PROPULSIÓN E INGENIERÍA ELÉCTRICA 1S ====================
+\section{Fase 1C: Propulsión 1S, caída de tensión y mapa de pines ESP32-C3}
+
+\subsection{Dimensionamiento del motor, la hélice y la batería LiPo 1S}
+Nuestra ruta base usa un \textbf{motor DC coreless 8520} ($8.5\times 20\text{ mm}$) con su hélice aérea emparejada para 1 celda ($3.7\text{ V}$). En un entrenador ligero buscamos una relación empuje estático / peso orientativa de $\mathbf{T/W \approx 0.50\text{ a }0.80}$: para $47.4\text{ g}$ equivalen a $\mathbf{24\text{--}38\text{ gf}}$ de empuje medido en báscula (recuerda que para sostener vuelo horizontal bastaban $\sim 6.5\text{ gf}$, así que $25\text{ gf}$ dan un ascenso tranquilo y seguro).
+
+\begin{ecuacionbox}{Balance eléctrico completo de una celda LiPo 1S (ejemplo 250 mAh, 25C)}
+\[
+  I_{\text{bat,lógica}} = \frac{V_{\text{out}}\,I_{\text{out}}}{\eta\,V_{\text{bat}}}
+  \qquad
+  I_{\text{diseño}} = 1.25\,I_{\text{pico}}
+  \qquad
+  \Delta V = I_{\text{pico}}\,R_{\text{total}}
+  \qquad
+  t_{\text{vuelo}} \approx \frac{60 \cdot Q_{\text{Ah}} \cdot 0.80}{I_{\text{media}}}
+\]
+\textbf{Cálculo paso a paso con los valores canónicos del proyecto:}
+\begin{itemize}
+  \item \textbf{Corriente pico sumada ($I_{\text{pico}}$):} Motor a fondo ($2.00\text{ A}$) $+$ 2 microservos moviéndose ($2 \times 0.25 = 0.50\text{ A}$) $+$ receptor ESP32-C3 a través del regulador Buck-Boost ($\frac{3.3\text{ V}\times 0.50\text{ A}}{0.85 \times 3.3\text{ V}} = 0.588\text{ A}$) $+$ LED/divisor ($0.010\text{ A}$) $= \mathbf{3.098\text{ A}}$.
+  \item \textbf{Tasa $C$ mínima de la batería:} Con margen de seguridad $\times 1.25$, $I_{\text{diseño}} = \mathbf{3.87\text{ A}}$. Para una batería de $250\text{ mAh} = 0.25\text{ Ah}$, exigimos al menos $3.87 / 0.25 = \mathbf{15.5\text{ C}}$ reales (una celda sana de $25\text{C}$ nominales entrega hasta $6.25\text{ A}$).
+  \item \textbf{Caída de tensión ($\Delta V$):} Si la resistencia interna de la batería más conectores y cables suma $R = 0.10\;\Omega$, al dar gas a fondo perdemos $\Delta V = 3.10 \times 0.10 = \mathbf{0.31\text{ V}}$ (de $3.70\text{ V}$ caemos a $3.39\text{ V}$).
+  \item \textbf{Autonomía con reserva del 20\%:} Volando a medio gas ($I_{\text{media}} = 1.40\text{ A}$) y usando solo el $80\%$ de la carga para no dañar la química LiPo: $t = \frac{60 \times 0.25 \times 0.80}{1.40} = \mathbf{8.57\text{ minutos}}$.
+\end{itemize}
+\end{ecuacionbox}
+
+\begin{center}
+  \includegraphics[width=0.96\textwidth]{fig_03_potencia_1s.pdf}
+\end{center}
+
+\subsection{Protecciones eléctricas obligatorias en la Ruta A DIY (\texttt{ESP32-C3 SuperMini})}
+Al trabajar con una sola celda LiPo ($3.0\text{--}4.2\text{ V}$), tres detalles marcan la diferencia entre un vuelo impecable y un avión que se reinicia en el aire:
+\begin{enumerate}
+  \item \textbf{Regulador Buck-Boost de 3.3 V ($\ge 600\text{ mA}$) + Capacitor \texttt{C\_bulk} de $220\;\mu\text{F}$:} Nunca uses un regulador lineal tipo \texttt{AMS1117} en 1S (necesita más de $4.3\text{ V}$ para regular). Suelda un capacitor de baja ESR de $\mathbf{220\;\mu\text{F} \ge 6.3\text{ V}}$ entre \texttt{BAT+} y \texttt{GND} junto a la etapa MOSFET (\texttt{AO3400A} + diodo Schottky \texttt{SS14/SS34} + \texttt{100 nF} en el motor).
+  \item \textbf{Interruptor maestro ANTES de todo (incluido el divisor de batería):} El divisor de telemetría ($100\text{ k}\Omega / 100\text{ k}\Omega + 100\text{ nF}$ hacia \texttt{GPIO0}) debe tomar corriente \textbf{después} del interruptor general; si apagas solo el regulador de $3.3\text{ V}$ y dejas el divisor conectado a la batería, inyectarás $2.1\text{ V}$ en un pin del chip apagado (\emph{back-powering}).
+  \item \textbf{Mapa de pines unificado (Etapas 1 a 3 sin desoldar nada):} En Arduino IDE activa \texttt{USB CDC On Boot: Enabled}. Evita siempre los pines de arranque \texttt{GPIO2}, \texttt{GPIO8} y \texttt{GPIO9}, así como los pines USB nativos \texttt{GPIO18} y \texttt{GPIO19}.
+\end{enumerate}
+
+\begin{tabularx}{\textwidth}{>{\ttfamily\bfseries\color{AeroNavy}}l >{\bfseries}L{3.5cm} Y}
+\toprule
+Pin ESP32-C3 & Función asignada & Detalle de conexión y protección \\
+\midrule
+GPIO0 & Telemetría \texttt{VBAT} (\texttt{ADC1}) & Recibe mitad de tensión LiPo ($1.5\text{--}2.1\text{ V}$) vía divisor $100\text{k}/100\text{k}$ tras el switch maestro. \\
+GPIO1 / GPIO10 & Bus \texttt{I²C SDA / SCL} & Reservados libres desde el día 1 para conectar el sensor \texttt{MPU6050} en Etapa 3. \\
+GPIO3 & \texttt{PWM Motor} ($10\text{ kHz}$) & Pasa por $R_g = 100\;\Omega$ a compuerta del MOSFET, con $R_{pd} = 100\text{ k}\Omega$ a \texttt{GND} (corte en arranque). \\
+GPIO4 & \texttt{LED externo} de estado & Resistencia $330\;\Omega$ a \texttt{GND}: pulso = desarmado; fijo = armado; rápido = batería baja ($<3.45\text{ V}$). \\
+GPIO5 / 6 / 7 & \texttt{PWM Servos} ($50\text{ Hz}$) & \texttt{GPIO5} Elevador, \texttt{GPIO6} Timón, \texttt{GPIO7} Alerones. Potencia de servos directo a \texttt{BAT+ 1S}. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{6pt}
+% ==================== CAPÍTULO 7: ALERONES (ETAPA 2) E IMU PID (ETAPA 3) ====================
+\section{Crecimiento progresivo: Alerones (Etapa 2) y Estabilización PID (Etapa 3)}
+
+\subsection{Etapa 2: Añadir el cuarto canal (alerones) y la física de los virajes}
+Cuando dominas el avión de 3 canales, puedes cortar dos pequeñas superficies en la mitad exterior del borde trasero de las alas: los \textbf{alerones}. Se mueven siempre en sentido opuesto: al mover la palanca a la \textbf{derecha}, el \textbf{alerón derecho SUBE} (baja la sustentación de esa ala) y el \textbf{izquierdo BAJA} (sube esa ala), inclinando el avión un ángulo de alabeo $\varphi$.
+
+\begin{ecuacionbox}{Aumento de carga y de velocidad de pérdida durante un viraje inclinado}
+\[
+  n = \frac{1}{\cos\varphi}
+  \qquad\qquad\qquad
+  V_{s,\varphi} = V_{s,0}\,\sqrt{n}
+\]
+Al inclinar las alas un ángulo $\varphi$, el vector de sustentación también se inclina: una parte empuja hacia el centro de la curva para girar y solo la parte vertical sostiene el peso. Para no caer, el ala debe generar más fuerza (\textbf{factor de carga $n$}).
+\begin{itemize}
+  \item En un giro suave de $\varphi = 30^\circ$: $n = 1.15\text{ G}$ y la velocidad de pérdida sube apenas $+7\%$.
+  \item En un giro cerrado de $\varphi = 45^\circ$: $n = 1.41\text{ G}$ y la velocidad de pérdida sube \textbf{$+19\%$} (de $4.74$ a $5.64\text{ m/s}$).
+  \item A $\varphi = 60^\circ$: $n = 2.00\text{ G}$ y la velocidad de pérdida sube \textbf{$+41\%$}. \textbf{Moraleja de piloto:} ¡Nunca cierres un giro lento cerca del suelo sin mantener velocidad con un poco de motor!
+\end{itemize}
+\end{ecuacionbox}
+
+\subsection{Etapa 3: ¿Cómo sabe un sensor IMU hacia dónde está inclinado el avión?}
+El módulo \textbf{MPU6050} combina dos sensores diminutos en el mismo chip, y ninguno de los dos basta por sí solo:
+\begin{itemize}
+  \item \textbf{El giroscopio} mide qué tan rápido está girando el avión en este instante ($\omega$, en grados/segundo). Es rapidísimo, pero si sumas su lectura minuto a minuto acumula un pequeño error (\emph{deriva}).
+  \item \textbf{El acelerómetro} siente hacia dónde apunta la gravedad en vuelo recto, pero se engaña con las aceleraciones de los giros y las vibraciones del motor.
+  \item \textbf{El filtro complementario} (en \texttt{IMU.ino}) combina lo mejor de ambos: confía el $98\%$ en la rapidez del giroscopio a corto plazo y usa un $2\%$ del acelerómetro para corregir suavemente la deriva a largo plazo.
+\end{itemize}
+
+\subsection{El controlador PID explicado sin misterio y el peligro de la vibración}
+
+\begin{ecuacionbox}{Ley de control PID con saturación y filtro digital anti-vibración}
+\[
+  e(t) = \theta_{\text{deseado}} - \theta_{\text{medido}}
+  \qquad\qquad
+  u(t) = \text{sat}\!\left(\, \underbrace{K_p\,e(t)}_{\text{Resorte}} \;+\; \underbrace{K_i \int e(t)\,dt}_{\text{Memoria}} \;-\; \underbrace{K_d\,\omega_{\text{filtrada}}(t)}_{\text{Amortiguador}} \,\right)
+\]
+\begin{itemize}
+  \item \textbf{Término $P$ (como un resorte):} Si una ráfaga baja la nariz $10^\circ$, mueve el elevador hacia arriba proporcionalmente a esos $10^\circ$. Si $K_p$ es excesivo, el avión rebota de arriba abajo.
+  \item \textbf{Término $D$ (como el amortiguador hidráulico de una puerta):} Se opone a la velocidad angular $\omega$ para frenar el movimiento justo antes de pasarse del centro.
+  \item \textbf{Término $I$ (la memoria):} Si el avión queda ligeramente pesado de nariz, acumula ese error persistente para compensarlo, siempre limitado (\emph{anti-windup}) para no trabar el servo en tierra.
+\end{itemize}
+\end{ecuacionbox}
+
+\begin{center}
+  \includegraphics[width=0.98\textwidth]{fig_04_pid_dlpf.pdf}
+\end{center}
+
+\textbf{Por qué el sketch \texttt{IMU.ino} v0.4 configura el registro \texttt{0x1A = 0x03} (\texttt{DLPF 44 Hz}):} Un motor brushed 8520 gira a más de $15\,000\text{ rpm}$ ($>250\text{ Hz}$ de vibración). Si dejas el MPU6050 con su ancho de banda por defecto ($260\text{ Hz}$), esa vibración entra cruda al término derivativo $K_d$ y hace temblar violentamente los servos (gráfica derecha), calentándolos y vaciando la batería.
+
+\vspace{6pt}
+% ==================== CAPÍTULO 8: BOM, PROTOCOLO DE VUELO Y BITÁCORA ====================
+\section{Resumen de compras, protocolo del primer vuelo y cuaderno de campo}
+
+\subsection{Presupuesto orientativo por etapas en México (sin envíos)}
+El desglose editable pieza por pieza con enlaces activos se encuentra en \texttt{Anexos\_tecnicos/Compras\_y\_balance.xlsx} y en la pestaña \emph{8. Compras (BOM)} de la aplicación web. Pon $\$0$ en las piezas o herramientas que ya tengas en casa:
+
+\begin{tabularx}{\textwidth}{>{\bfseries}L{5.2cm} L{2.5cm} L{2.0cm} Y}
+\toprule
+Configuración / Bloque & Rango MXN & Masa avión & Qué incluye \\
+\midrule
+Etapa 1 completa $\cdot$ Ruta A DIY (\texttt{ESP32}) & \$913 -- \$1,821 & 47.4 g & Mando ESP32, RX ESP32-C3, Buck-Boost, 2 servos 1S, motor 8520, MOSFET+\texttt{C\_bulk}, LiPo 1S + cargador y espuma (\$833+ sin power bank). \\
+Etapa 1 completa $\cdot$ Ruta B Comercial 1S & \$1,750 -- \$2,569 & \textbf{44.0 g} & Sustituye radio/driver DIY por \texttt{FlySky FS-i6X} + micro-RX \texttt{FS2A 0.9g} + \texttt{Micro-ESC 1S 5A} + 4 pilas AA (reutilizable por años). \\
+Incremento Etapa 2 (Alerones 4CH) & +\$95 -- \$205 & +3.7 g & Tercer microservo 1S + varillaje y horns de ala. \\
+Incremento Etapa 3 (IMU + telemetría) & +\$175 -- \$390 & +3.0 g & Sensor \texttt{MPU6050} + divisor \texttt{VBAT} (y placa S3 opcional en mesa). \\
+Herramientas básicas de taller (compra única) & \$499 -- \$919 & 0 g & Cautín, multímetro, báscula $0.1\text{ g}$, cutter, gafas y bolsa ignífuga LiPo. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Protocolo paso a paso para el día del estreno (Fase 1C)}
+\begin{enumerate}
+  \item \textbf{Elige bien el lugar y la hora:} Un campo abierto con pasto alto (amortigua aterrizajes), lejos de personas, árboles, cables, calles y aeropuertos (cumpliendo reglas AFAC en México). La mejor hora es temprano por la mañana o al atardecer, con viento menor a $8\text{--}10\text{ km/h}$.
+  \item \textbf{Prueba obligatoria de alcance en tierra (\emph{Range Check}):} Con el avión en el suelo (sujeto por el adulto, sin nadie delante de la hélice), camina $60\text{ a }80\text{ pasos}$ girando el mando en varias posiciones. Los servos deben responder al instante sin saltos ni apagados.
+  \item \textbf{Cómo lanzar para no entrar en pérdida:} Párate mirando \textbf{exactamente de frente al viento}. Sube el acelerador al $65\text{--}75\%$ y lanza con paso firme \textbf{horizontal hacia el horizonte} (nunca apuntando hacia arriba). Deja que gane velocidad recto 3 segundos antes de dar toques suavísimos al mando.
+  \item \textbf{Si algo sale raro:} Corta el acelerador a cero de inmediato y mantén las alas niveladas para que planee recto hacia el pasto. Un avión ligero sin motor que aterriza plano en pasto casi nunca se rompe.
+\end{enumerate}
+
+\subsection{Lista de verificación antes de cada vuelo (\emph{Pre-Flight Checklist})}
+\begin{tcolorbox}[enhanced,colback=white,colframe=AeroLine,boxrule=0.8pt,arc=4pt,left=8pt,right=8pt,top=6pt,bottom=6pt]
+\small
+$\square$ \textbf{1. Estructura y varillaje:} Alas firmes sin torsión, cinta de bisagras bien pegada, horns firmes y motor sólido.\\[2pt]
+$\square$ \textbf{2. Batería LiPo 1S:} Sana (sin hinchazón), cargada a $\le 1\text{C}$ y fija con velcro/cinta para que no se deslice en vuelo.\\[2pt]
+$\square$ \textbf{3. Centro de Gravedad:} Equilibrado sobre dos dedos en la marca validada ($25\text{--}28\%$ CMA) y alas niveladas de lado a lado.\\[2pt]
+$\square$ \textbf{4. Sentido de superficies (visto desde atrás):} Atrás $=$ elevador sube; derecha $=$ timón derecha (y alerón derecho sube).\\[2pt]
+$\square$ \textbf{5. Failsafe activo:} Comprobado hoy mismo: al apagar el transmisor, el motor corta al instante y no se rearma solo.\\[2pt]
+$\square$ \textbf{6. Alcance y entorno:} Prueba de distancia superada, motor desarmado al sujetarlo, gafas/área despejada y lanzamiento contra el viento.
+\end{tcolorbox}
+
+\subsection{Bitácora rápida de campo (imprime o registra en \texttt{AeroLab\_Web\_v04.html})}
+{\small
+\begin{tabularx}{\textwidth}{|L{1.8cm}|L{1.2cm}|L{2.2cm}|L{2.6cm}|Y|L{3.3cm}|}
+\hline
+\textbf{Fecha} & \textbf{Fase} & \textbf{Masa / CG} & \textbf{$V_{\text{mín}}$ / $I_{\text{pico}}$ o $L/D$} & \textbf{Comportamiento observado} & \textbf{Único cambio siguiente} \\
+\hline
+\rule{0pt}{18pt} & & & & & \\
+\hline
+\rule{0pt}{18pt} & & & & & \\
+\hline
+\rule{0pt}{18pt} & & & & & \\
+\hline
+\rule{0pt}{18pt} & & & & & \\
+\hline
+\end{tabularx}
+}
+
+\subsection{Diagnóstico rápido en taller y parque (¿Qué ocurrió y cómo se corrige?)}
+{\small
+\begin{tabularx}{\textwidth}{>{\bfseries}L{4.3cm} L{4.6cm} Y}
+\toprule
+Síntoma observado & Causa física más probable & Solución (un cambio a la vez) \\
+\midrule
+Sube la nariz casi vertical, se frena en el aire y cae & CG atrasado, lanzamiento hacia el cielo o motor sin ángulo hacia abajo & Adelanta la batería $4\text{--}6\text{ mm}$, lanza horizontal al horizonte y da $\sim 2^\circ$ de inclinación abajo al motor. \\
+Cae picando rápido hacia el pasto & CG muy adelantado o velocidad de lanzamiento insuficiente & Retrasa un poco la batería dentro de cabina (o acerca el motor al ala) y lanza de frente al viento. \\
+Gira siempre hacia el mismo lado & Ala/cola revirada o un ala más pesada que la otra & Endereza suavemente la torsión y equilibra el avión longitudinal y lateralmente. \\
+Un microservo zumba o se calienta en reposo & Varilla topando en el extremo o bisagra dura sin bisel & Recorta bisel en ``V'' de $30^\circ$, usa agujero interior del servo y reduce recorrido (\emph{Dual-Rate}). \\
+Se apaga un instante al acelerar a fondo (\emph{brownout}) & Caída $\Delta V = I\cdot R$ en LiPo fría/gastada o cables muy finos & Carga batería sana $\ge 25\text{C}$, acorta cables a 24--26 AWG y suelda \texttt{C\_bulk} de $220\;\mu\text{F}$ en \texttt{BAT+}. \\
+No aparece la MAC del \texttt{ESP32-C3} en Monitor Serie & Puerto USB nativo sin CDC activo al arrancar & En Arduino IDE activa \texttt{Tools $\rightarrow$ USB CDC On Boot $\rightarrow$ Enabled} y vuelve a cargar \texttt{RX.ino}. \\
+Con IMU activa el servo tiembla al prender motor & Vibración del motor amplificada por la ganancia $K_d$ & Verifica filtro \texttt{DLPF 44 Hz} (\texttt{0x1A = 0x03} en \texttt{IMU.ino}), aísla sensor con espuma y baja $K_d$. \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{6pt}
+\begin{puerta}[Regla final del buen ingeniero]
+Cambia \textbf{una sola variable por vuelo}, anota qué ocurrió y celebra cada avance. Si un paso se complica, regresa con calma a la fase anterior: así es exactamente como se diseñan los aviones reales.
+\end{puerta}
+
+\end{document}

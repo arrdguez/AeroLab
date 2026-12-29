@@ -1,7 +1,7 @@
-# Auditoría Técnica y Propuestas de Mejora — AeroLab (v0.3 → v0.4)
+# Auditoría Técnica y Mejoras Implementadas — AeroLab (v0.3 → v0.4)
 
-> **Rama:** `propuestas/mejoras-v04` (creada desde `main` @ baseline intacto `AeroLab v0.3`)
-> **Alcance auditado:** `AeroLab_Manual_v03.pdf` (12 págs.), `AeroLab_Web_v03.html`, `Anexos_tecnicos/Compras_y_balance.xlsx` (4 hojas), sketches `TX.ino` / `RX.ino` / `IMU.ino`, `esquematicos.py` + `.mmd`, `dimensionar.py` y `referencias.md`.
+> **Rama activa:** `propuestas/mejoras-v04` (creada desde `main` @ baseline intacto `AeroLab v0.3` `bc5adf8`)
+> **Estado:** Mejoras `P0`, `P1`, `P2` y `P3` **implementadas, compiladas y verificadas** con suite automatizada (`tests/test_consistencia.py`). Lista la matriz de la Sección 3 para contrastar con propuestas de un segundo modelo.
 
 ---
 

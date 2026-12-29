@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 375" width="680" height="375">
+  <style>
+    .bg { fill: #fbfdfe; stroke: #dce7ea; stroke-width: 1.5; rx: 12; }
+    .wire { stroke: #163747; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .pwr { stroke: #b8423b; stroke-width: 2.6; fill: none; stroke-linecap: round; }
+    .sig { stroke: #157e83; stroke-width: 2.2; fill: none; stroke-dasharray: 6 4; stroke-linecap: round; }
+    .comp { fill: #ffffff; stroke: #163747; stroke-width: 2.2; }
+    .node { fill: #163747; }
+    .port { fill: #ffffff; stroke: #157e83; stroke-width: 2.2; }
+    .title { font: 700 15px system-ui, -apple-system, sans-serif; fill: #123b50; }
+    .lbl { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #163747; }
+    .sub { font: 400 11px system-ui, -apple-system, sans-serif; fill: #597482; }
+    .warn { font: 600 11px system-ui, -apple-system, sans-serif; fill: #a94437; }
+    .ok { font: 600 11px system-ui, -apple-system, sans-serif; fill: #247b6c; }
+  </style>
+<rect class='bg' x='2' y='2' width='676' height='371'/>
+    <text class='title' x='24' y='30'>06 · Etapa de potencia Motor Brushed 1S + desacoplo anti-brownout</text>
+    <text class='sub' x='24' y='48'>MOSFET canal N lógico (RDS(on) especificado a VGS = 2.5–3.3 V, p. ej. AO3400A / IRLML6344) + diodo Schottky</text>
+
+    <line class='pwr' x1='80' y1='82' x2='490' y2='82'/>
+    <text class='lbl' x='24' y='86'>BAT+</text>
+
+    <!-- C_bulk -->
+    <circle class='node' cx='120' cy='82' r='4'/>
+    <line class='wire' x1='120' y1='82' x2='120' y2='175'/>
+    <line class='wire' x1='102' y1='175' x2='138' y2='175'/>
+    <line class='wire' x1='102' y1='185' x2='138' y2='185'/>
+    <text class='lbl' x='30' y='165'>C_bulk</text>
+    <text class='ok' x='24' y='204'>220 µF ≥6.3V</text>
+    <text class='sub' x='24' y='219'>Low-ESR</text>
+    <line class='wire' x1='120' y1='185' x2='120' y2='330'/>
+    <line class='wire' x1='120' y1='330' x2='120' y2='340'/><line class='wire' x1='106' y1='340' x2='134' y2='340'/><line class='wire' x1='111' y1='345' x2='129' y2='345'/><line class='wire' x1='116' y1='350' x2='124' y2='350'/>
+
+    <!-- C1 100nF across motor -->
+    <circle class='node' cx='220' cy='82' r='4'/>
+    <line class='wire' x1='220' y1='82' x2='220' y2='132'/>
+    <line class='wire' x1='204' y1='132' x2='236' y2='132'/>
+    <line class='wire' x1='204' y1='141' x2='236' y2='141'/>
+    <text class='sub' x='152' y='140'>C1 100 nF</text>
+    <line class='wire' x1='220' y1='141' x2='220' y2='196'/>
+
+    <!-- D1 Schottky freewheeling -->
+    <circle class='node' cx='310' cy='82' r='4'/>
+    <line class='wire' x1='310' y1='82' x2='310' y2='122'/>
+    <line class='wire' x1='296' y1='122' x2='324' y2='122'/>
+    <polygon class='comp' points='296,150 324,150 310,122'/>
+    <text class='lbl' x='242' y='168'>D1 SS14/SS34</text>
+    <line class='wire' x1='310' y1='150' x2='310' y2='196'/>
+
+    <!-- Motor -->
+    <circle class='node' cx='420' cy='82' r='4'/>
+    <line class='pwr' x1='420' y1='82' x2='420' y2='112'/>
+    <circle class='comp' cx='420' cy='139' r='27'/>
+    <text class='title' x='411' y='145'>M</text>
+    <text class='lbl' x='456' y='136'>Motor 8520 1S</text>
+    <text class='sub' x='456' y='152'>+ hélice emparejada</text>
+    <line class='wire' x1='420' y1='166' x2='420' y2='196'/>
+
+    <!-- Drain node -->
+    <line class='wire' x1='220' y1='196' x2='420' y2='196'/>
+    <circle class='node' cx='310' cy='196' r='4'/>
+    <circle class='node' cx='420' cy='196' r='4'/>
+    <text class='sub' x='430' y='194'>Drenador (D)</text>
+
+    <!-- NMOS Q1 -->
+    <line class='wire' x1='420' y1='196' x2='420' y2='236'/>
+    <line class='wire' x1='395' y1='236' x2='420' y2='236'/>
+    <line class='wire' x1='395' y1='228' x2='395' y2='276'/>
+    <line class='wire' x1='385' y1='232' x2='385' y2='272'/>
+    <line class='wire' x1='395' y1='268' x2='420' y2='268'/>
+    <line class='wire' x1='420' y1='268' x2='420' y2='330'/>
+    <line class='wire' x1='420' y1='330' x2='420' y2='340'/><line class='wire' x1='406' y1='340' x2='434' y2='340'/><line class='wire' x1='411' y1='345' x2='429' y2='345'/><line class='wire' x1='416' y1='350' x2='424' y2='350'/>
+    <text class='lbl' x='432' y='256'>Q1 NMOS lógico</text>
+    <text class='sub' x='432' y='272'>Fuente (S) a GND potencia</text>
+
+    <!-- Gate network -->
+    <line class='wire' x1='385' y1='252' x2='300' y2='252'/>
+    <circle class='node' cx='332' cy='252' r='4'/>
+    <line class='wire' x1='332' y1='252' x2='332' y2='274'/>
+    <rect class='comp' x='320' y='274' width='24' height='44' rx='3'/>
+    <text class='sub' x='246' y='300'>Rpd 100 kΩ</text>
+    <line class='wire' x1='332' y1='318' x2='332' y2='330'/>
+    <line class='wire' x1='332' y1='330' x2='332' y2='340'/><line class='wire' x1='318' y1='340' x2='346' y2='340'/><line class='wire' x1='323' y1='345' x2='341' y2='345'/><line class='wire' x1='328' y1='350' x2='336' y2='350'/>
+
+    <rect class='comp' x='232' y='240' width='68' height='24' rx='3'/>
+    <text class='lbl' x='240' y='256'>Rg 100 Ω</text>
+    <line class='sig' x1='180' y1='252' x2='232' y2='252'/>
+    <circle class='port' cx='175' cy='252' r='5'/>
+    <text class='lbl' x='162' y='236'>GPIO3 PWM (10 kHz)</text>
+    </svg>

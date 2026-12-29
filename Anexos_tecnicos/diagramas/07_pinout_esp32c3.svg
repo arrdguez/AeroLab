@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 350" width="740" height="350">
+  <style>
+    .bg { fill: #fbfdfe; stroke: #dce7ea; stroke-width: 1.5; rx: 12; }
+    .wire { stroke: #163747; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .pwr { stroke: #b8423b; stroke-width: 2.6; fill: none; stroke-linecap: round; }
+    .sig { stroke: #157e83; stroke-width: 2.2; fill: none; stroke-dasharray: 6 4; stroke-linecap: round; }
+    .comp { fill: #ffffff; stroke: #163747; stroke-width: 2.2; }
+    .node { fill: #163747; }
+    .port { fill: #ffffff; stroke: #157e83; stroke-width: 2.2; }
+    .title { font: 700 15px system-ui, -apple-system, sans-serif; fill: #123b50; }
+    .lbl { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #163747; }
+    .sub { font: 400 11px system-ui, -apple-system, sans-serif; fill: #597482; }
+    .warn { font: 600 11px system-ui, -apple-system, sans-serif; fill: #a94437; }
+    .ok { font: 600 11px system-ui, -apple-system, sans-serif; fill: #247b6c; }
+  </style>
+<rect class='bg' x='2' y='2' width='736' height='346'/>
+    <text class='title' x='24' y='30'>07 · Mapa de pines unificado ESP32-C3 SuperMini (Etapas 1 a 3 sin recablear)</text>
+    <text class='sub' x='24' y='48'>Evita pines de strapping (GPIO2, GPIO8, GPIO9) y pines USB nativos (GPIO18, GPIO19). Habilita USB CDC On Boot.</text>
+
+    <rect class='comp' x='240' y='72' width='200' height='256' rx='10'/>
+    <rect x='305' y='62' width='70' height='18' rx='3' fill='#dce7ea' stroke='#163747' stroke-width='1.5'/>
+    <text class='sub' x='318' y='75'>USB-C</text>
+    <text class='title' x='275' y='192'>ESP32-C3</text>
+    <text class='sub' x='295' y='212'>SuperMini</text>
+
+    <!-- Left side pins -->
+    <text class='ok' x='32' y='108'>PWM Elevador (50 Hz) ← GPIO5</text>
+    <line class='sig' x1='212' y1='104' x2='240' y2='104'/>
+
+    <text class='ok' x='48' y='138'>PWM Timón (50 Hz) ← GPIO6</text>
+    <line class='sig' x1='212' y1='134' x2='240' y2='134'/>
+
+    <text class='ok' x='34' y='168'>PWM Alerones (Et. 2) ← GPIO7</text>
+    <line class='sig' x1='212' y1='164' x2='240' y2='164'/>
+
+    <text class='warn' x='28' y='198'>NO USAR (Strapping/LED) · GPIO8</text>
+    <line class='wire' x1='222' y1='194' x2='240' y2='194'/>
+
+    <text class='warn' x='32' y='228'>NO USAR (Strapping BOOT) · GPIO9</text>
+    <line class='wire' x1='222' y1='224' x2='240' y2='224'/>
+
+    <text class='ok' x='42' y='258'>I²C SCL (IMU Et. 3) ← GPIO10</text>
+    <line class='sig' x1='212' y1='254' x2='240' y2='254'/>
+
+    <text class='warn' x='50' y='288'>UART0 RX/TX · GPIO20 / 21</text>
+    <line class='wire' x1='222' y1='284' x2='240' y2='284'/>
+
+    <!-- Right side pins -->
+    <line class='pwr' x1='440' y1='104' x2='468' y2='104'/>
+    <text class='lbl' x='474' y='108'>3V3 ← Salida Buck-Boost 3.3 V (≥600 mA)</text>
+
+    <line class='wire' x1='440' y1='134' x2='468' y2='134'/>
+    <text class='lbl' x='474' y='138'>GND ← Estrella común con batería y servos</text>
+
+    <line class='sig' x1='440' y1='164' x2='468' y2='164'/>
+    <text class='ok' x='474' y='168'>GPIO0 (ADC1_CH0) ← Divisor VBAT 100k/100k</text>
+
+    <line class='sig' x1='440' y1='194' x2='468' y2='194'/>
+    <text class='ok' x='474' y='198'>GPIO1 → I²C SDA (IMU MPU6050 Et. 3)</text>
+
+    <line class='wire' x1='440' y1='224' x2='458' y2='224'/>
+    <text class='warn' x='474' y='228'>GPIO2 · NO USAR (Strapping pin)</text>
+
+    <line class='sig' x1='440' y1='254' x2='468' y2='254'/>
+    <text class='ok' x='474' y='258'>GPIO3 → PWM Motor 10 kHz (Rpd 100k a GND)</text>
+
+    <line class='sig' x1='440' y1='284' x2='468' y2='284'/>
+    <text class='ok' x='474' y='288'>GPIO4 → LED estado externo (330 Ω a GND)</text>
+    </svg>

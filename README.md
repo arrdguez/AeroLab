@@ -1,0 +1,28 @@
+# AeroLab v0.4 — De planeador de espuma a avión radiocontrolado
+
+Plataforma educativa e interactiva (pensada para un adulto y un joven de 10 a 13 años) que guía paso a paso la conversión de un planeador comercial de espuma (35–50 cm) en un entrenador radiocontrolado, integrando física del vuelo fácil de entender, electrónica 1S, control mecánico y estabilización con IMU.
+
+## Dos recursos principales (listos para usar sin conexión)
+1. **`AeroLab_Manual_v04.pdf`** (12 páginas): Manual de taller, teoría intuitiva con ecuaciones explicadas símbolo por símbolo, comparativa real de sistemas de Radio Control en México (incluyendo el análisis técnico del helicóptero plástico **ULTRAX RC** de Tiendas 3B, la **Ruta Comercial 1S** con micro-receptor `FS2A` y la **Ruta DIY `ESP32`**), protocolo del primer vuelo y bitácora de campo.
+2. **`AeroLab_Web_v04.html`**: Laboratorio interactivo 100% offline en un solo archivo HTML. Ábrelo directamente en Chrome, Edge o Firefox:
+   - **1. Ruta y Taller**: 6 puertas de avance con instrucciones prácticas de corte, bisagras y montaje + asistente geométrico de **ala trapezoidal** + importación/exportación JSON e impresión.
+   - **2. ¿Qué Radio Elegir?**: Selector interactivo de rutas RC y radiografía técnica del helicóptero **ULTRAX RC** de Tiendas 3B.
+   - **3. Aerodinámica**: Flujo animado, curvas $C_L$, $C_D$ y $L/D$, presets de altitud en México (playa vs. Bajío vs. CDMX/Toluca), viraje inclinado y **calculadora real de lanzamiento en el parque (Fase 0)**.
+   - **4. Peso y CG**: Subibaja de momentos con verificación del hueco real de cabina, plantillas DIY (`47.4 g`) y Comercial FlySky 1S (`44.0 g`), y estimador de Punto Neutro / Margen Estático.
+   - **5. Mandos 3D y Varillaje**: Modelo 3D orbital, Dual-Rates/Expo, osciloscopio PWM de 20 ms y simulador mecánico `r_servo` vs. `r_horn`.
+   - **6. Potencia 1S y Pines**: Calculadora de picos, gráfica de caída de tensión (*brownout*) y esquemas vectoriales integrados con el **pinout unificado del ESP32-C3 SuperMini**.
+   - **7. Estabilización PID**: Respuesta comparada con/sin PID + efecto de las vibraciones del motor 8520 con y sin filtro digital `DLPF 44 Hz`.
+   - **8. Compras (BOM)** y **9. Bitácora y Videos**: Presupuesto editable en MXN y cuaderno de campo exportable a CSV/JSON.
+
+## Estructura reproducible del repositorio
+- `manual_src/`: Código fuente reproducible en XeLaTeX (`AeroLab_Manual_v04.tex`) y generador de figuras vectoriales (`generar_figuras_manual.py`).
+- `web_src/`: Módulos legibles (`template.html`, `styles.css`, `data.js`, `app.js`) y ensamblador `build_web.py` que produce `AeroLab_Web_v04.html`.
+- `Anexos_tecnicos/`:
+  - `Compras_y_balance.xlsx` (5 hojas con fórmulas dinámicas, incluida `Rutas RC`) y su generador `codigo/actualizar_excel.py`.
+  - `codigo/datos_referencia.json` y `codigo/dimensionar.py`: Fuente canónica y calculadora CLI.
+  - `diagramas/`: Diagramas Mermaid (`.mmd`), `esquematicos.py` (sin dependencias externas) y los 4 esquemáticos `.svg` pre-renderizados.
+  - `firmware/`: Sketches `TX/TX.ino`, `RX/RX.ino`, `IMU/IMU.ino` con CRC16, pinout unificado ESP32-C3, telemetría `VBAT`, `DLPF 44 Hz` y `platformio.ini`.
+- `tests/test_consistencia.py`: Suite automatizada que valida paridad física, fórmulas Excel, sintaxis/DOM de la Web, firmware y PDF (`python3 -m unittest discover -s tests -v`).
+- `PROPUESTAS_MEJORAS.md`: Registro de auditoría `v0.3 → v0.4` y matriz lista para contrastar propuestas de otros modelos.
+
+> **Rama base `main`**: Conserva intacta la versión original `AeroLab v0.3` tal como se recibió.

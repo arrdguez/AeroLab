@@ -1,17 +1,18 @@
 graph LR
- B[LiPo 1S] ==> P[Distribucion]
- P ==> E[ESC brushless 1S sin BEC requerido]
- E ==>|U V W| M[Motor BLDC]
+ B[LiPo 1S 3.0-4.2 V] ==> SW[Interruptor / Conector Maestro]
+ SW ==> P[Distribucion BAT+ + C_bulk]
+ P ==> E[ESC brushless 1S]
+ E ==>|Fases U V W| M[Motor BLDC 0802/1102]
  P ==> R[Buck-boost 3.3 V]
- R ==> C[Receptor compatible]
+ R ==> C[Receptor ESP32-C3 o FS2A 1S]
  P ==> S[Servos 1S]
- C -. Protocolo ESC verificado .-> E
- C -. PWM servo .-> S
- P ==> G[GND comun]
+ C -. PWM 50 Hz / Protocolo ESC .-> E
+ C -. PWM 50 Hz servos .-> S
+ B ==> G[GND estrella comun]
  R ==> G
  C ==> G
  S ==> G
  E ==> G
- linkStyle 0,1,2,3,4,5 stroke:#b91c1c,stroke-width:3px
- linkStyle 6,7 stroke:#2563eb,stroke-dasharray:5 4
- linkStyle 8,9,10,11,12 stroke:#222,stroke-width:3px
+ linkStyle 0,1,2,3,4,5,6 stroke:#b91c1c,stroke-width:3px
+ linkStyle 7,8 stroke:#2563eb,stroke-dasharray:5 4
+ linkStyle 9,10,11,12,13 stroke:#222,stroke-width:3px

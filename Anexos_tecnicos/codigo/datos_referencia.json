@@ -1,0 +1,67 @@
+{
+  "version": "0.4",
+  "fecha": "2026-12-28",
+  "avion_ejemplo": {
+    "nombre": "Planeador EPP 45 cm (ejemplo didáctico)",
+    "envergadura_mm": 450.0,
+    "cuerda_raiz_mm": 100.0,
+    "cuerda_punta_mm": 70.0,
+    "cma_mm": 85.0,
+    "area_dm2": 3.825,
+    "masa_vacia_g": 20.0,
+    "cg_original_mm": 27.0,
+    "cg_objetivo_pct": 27.0,
+    "masa_etapa_1c_g": 47.4
+  },
+  "aerodinamica": {
+    "cl_0": 0.15,
+    "cl_max": 0.90,
+    "alpha_crit_deg": 13.0,
+    "cd0": 0.045,
+    "oswald_e": 0.75,
+    "rho_ref_kg_m3": 1.20,
+    "altitudes_preset": [
+      {"nombre": "Nivel del mar (0 m)", "altitud_m": 0, "rho": 1.225},
+      {"nombre": "Referencia estándar laboratorio (~200 m)", "altitud_m": 200, "rho": 1.200},
+      {"nombre": "Bajío / Guadalajara (~1,550 m)", "altitud_m": 1550, "rho": 1.050},
+      {"nombre": "CDMX / Puebla / Valle de México (~2,240 m)", "altitud_m": 2240, "rho": 0.980},
+      {"nombre": "Toluca / Alta montaña (~2,660 m)", "altitud_m": 2660, "rho": 0.940}
+    ]
+  },
+  "potencia_1s": {
+    "capacidad_mah": 250.0,
+    "tasa_c": 25.0,
+    "v_oc": 3.70,
+    "v_min_diseno": 3.30,
+    "resistencia_total_ohm": 0.10,
+    "i_motor_pico_a": 2.00,
+    "n_servos": 2,
+    "i_servo_pico_a": 0.25,
+    "i_logica_3v3_pico_a": 0.50,
+    "eficiencia_buck_boost": 0.85,
+    "i_extra_a": 0.01,
+    "margen_seguridad": 1.25,
+    "i_media_crucero_a": 1.40,
+    "fraccion_utilizable": 0.80,
+    "empuje_estatico_ejemplo_gf": 25.0
+  },
+  "pinout_esp32c3_supermini": {
+    "VBAT_ADC": 0,
+    "I2C_SDA": 1,
+    "PWM_MOTOR": 3,
+    "LED_ESTADO": 4,
+    "PWM_ELEVADOR": 5,
+    "PWM_TIMON": 6,
+    "PWM_ALERON": 7,
+    "I2C_SCL": 10,
+    "RESERVADOS_NO_USAR": {
+      "GPIO2": "Strapping pin (modo arranque)",
+      "GPIO8": "Strapping pin + LED onboard activo en bajo",
+      "GPIO9": "Strapping pin (botón BOOT)",
+      "GPIO18": "USB D- nativo",
+      "GPIO19": "USB D+ nativo",
+      "GPIO20": "UART0 RX",
+      "GPIO21": "UART0 TX"
+    }
+  }
+}

@@ -1,7 +1,11 @@
-AEROLAB v0.3 - Dos recursos principales
-1. AeroLab_Manual_v03.pdf: manual de campo, 12 paginas.
-2. AeroLab_Web_v03.html: laboratorio interactivo independiente, sin instalacion. Extrae el ZIP y abre el HTML en Chrome, Edge o Firefox. No necesita servidor ni internet para las simulaciones; los videos y enlaces de compra abren sitios externos. Los datos de avance y ficha se guardan localmente si el navegador lo permite. Exporta JSON/CSV para tener copias.
+AEROLAB v0.4 - Dos recursos principales (100% sin conexion)
+1. AeroLab_Manual_v04.pdf: manual de construccion, fisica del vuelo facil de entender, comparativa de radios RC (incluyendo analisis del helicoptero ULTRAX RC de Tiendas 3B y Ruta Comercial 1S con micro-receptor FS2A) y cuaderno de campo (12 paginas).
+2. AeroLab_Web_v04.html: laboratorio interactivo en un solo archivo HTML. Abrelo en Chrome, Edge o Firefox sin servidor ni internet. Incluye guia de taller por fases, asistente de ala trapezoidal, comparador de radios, calculadora del experimento de planeo en parque, presets de altitud en Mexico, verificador de cabina en Peso/CG, simulador de varillaje y Dual-Rates/Expo, esquematicos y pinout ESP32-C3, PID con filtro DLPF contra vibraciones, BOM editable y Bitacora exportable/imprimible (JSON/CSV).
 
-Anexos_tecnicos: material previo reutilizado (Excel, firmware Arduino de banco, Mermaid, Python/Schemdraw, calculadora y referencias). No es necesario leerlos para comenzar. El firmware no se ha compilado ni probado fisicamente; esquemas Schemdraw no renderizados. No usar firmware experimental para volar sin validacion. Precios previos/estimaciones, no cotizacion actual. El planeador de 45 cm, 20 g es un ejemplo, no el avion real del usuario. La aplicacion es didactica, no un simulador de vuelo validado ni CFD. Se verificaron en Chromium las interacciones, calculos y representacion visual con HTML cargado en memoria; la navegacion directa a archivos locales estaba bloqueada por el entorno de QA. No se ha probado en el equipo del usuario.
+Todo el repositorio es reproducible desde codigo fuente:
+- manual_src/: fuente XeLaTeX + figuras Matplotlib del manual PDF.
+- web_src/: codigo fuente modular legible + build_web.py.
+- Anexos_tecnicos/: Excel con 5 hojas dinamicas, calculadora dimensionar.py, esquemas SVG/Mermaid y firmware Arduino/ESP32 v0.4 (CRC16, pinout unificado C3, DLPF 44 Hz, telemetria VBAT).
+- tests/: suite de validacion cruzada (python3 -m unittest discover -s tests -v).
 
-Primero: fase 0. Medir, pesar, fotografiar y registrar planeo antes de comprar.
+Regla de inicio: Fase 0 primero. Medir, pesar y lograr 3 planeos rectos en parque antes de comprar o cortar. La helice, LiPo, cautin y cutter son responsabilidad exclusiva del adulto.

@@ -1,46 +1,251 @@
-// AeroLab - banco, NO vuelo. Arduino-ESP32 3.0.7, ESP32C3 Dev Module.
-// GPIO4: LED + 330 ohm a GND. No conectar motor en las primeras pruebas.
+// AeroLab v0.4 - Receptor ESP32-C3 SuperMini con Pinout Unificado (Etapas 1 a 3)
+// Arduino-ESP32 3.0.7, placa "ESP32C3 Dev Module" con "USB CDC On Boot: Enabled".
+// Mapa de pines libre de conflictos con strapping (GPIO2/8/9) y USB nativo (GPIO18/19):
+//   GPIO0  = ADC1_CH0 divisor VBAT (100k/100k + 100nF tras interruptor maestro)
+//   GPIO1  = I2C SDA (reservado para MPU6050 en Etapa 3)
+//   GPIO3  = PWM Motor brushed 10 kHz (con Rpd 100k externo a GND)
+//   GPIO4  = LED externo de estado (330 ohm a GND)
+//   GPIO5  = PWM Servo Elevador (50 Hz)
+//   GPIO6  = PWM Servo Timón (50 Hz)
+//   GPIO7  = PWM Servo Alerones (50 Hz, Etapa 2)
+//   GPIO10 = I2C SCL (reservado para MPU6050 en Etapa 3)
 #include <WiFi.h>
 #include <esp_now.h>
 #include <esp_wifi.h>
-struct __attribute__((packed)) Packet {uint32_t magic,session,seq;uint16_t gas,elev,rud,ail;uint8_t arm;};
-uint8_t peer[]={0,0,0,0,0,0}; // MAC TX
-uint8_t pmk[16]={0xA1,0x22,0xC3,0x44,0x55,0x66,0x77,0x88,0x99,0xAA,0xBB,0xCC,0xDD,0xEE,0xF0,0x10};
-uint8_t lmk[16]={0x19,0x28,0x37,0x46,0x55,0x64,0x73,0x82,0x91,0xA0,0xB1,0xC2,0xD3,0xE4,0xF5,0x06};
-const int MOTOR=4, E=5, R=6, A=7; const bool ENABLE_MOTOR_PWM=false; // LED test: change true only for LED
-portMUX_TYPE mux=portMUX_INITIALIZER_UNLOCKED; Packet pending={}; bool fresh=false;
-uint32_t lastGood=0,session=0,seq=0;bool seen=false,armed=false,allowArm=false,ready=false;
-void servo(int pin,int us){ledcWrite(pin,uint32_t(us)*16384/20000);}
-void safe(){ledcWrite(MOTOR,0);servo(E,1500);servo(R,1500);servo(A,1500);}
-void receive(const esp_now_recv_info_t* info,const uint8_t* data,int len){
- if(len!=sizeof(Packet)||memcmp(info->src_addr,peer,6))return;Packet p;memcpy(&p,data,sizeof(p));
- if(p.magic!=0x4145524F||p.arm>1||p.gas>1000||p.elev<1000||p.elev>2000||p.rud<1000||p.rud>2000||p.ail<1000||p.ail>2000)return;
- portENTER_CRITICAL(&mux);pending=p;fresh=true;portEXIT_CRITICAL(&mux);
-}
-void setup(){
- Serial.begin(115200);pinMode(MOTOR,OUTPUT);digitalWrite(MOTOR,LOW);
- bool ok=ledcAttach(MOTOR,10000,8);ok=ledcAttach(E,50,14)&&ok;ok=ledcAttach(R,50,14)&&ok;ok=ledcAttach(A,50,14)&&ok;
- safe(); WiFi.mode(WIFI_STA);Serial.println(WiFi.macAddress()); if(!ok)return;
- if(esp_wifi_set_channel(6,WIFI_SECOND_CHAN_NONE)!=ESP_OK)return;
- if(esp_now_init()!=ESP_OK||esp_now_set_pmk(pmk)!=ESP_OK)return;
- esp_now_peer_info_t p={};memcpy(p.peer_addr,peer,6);memcpy(p.lmk,lmk,16);p.channel=6;p.ifidx=WIFI_IF_STA;p.encrypt=true;
- if(esp_now_add_peer(&p)!=ESP_OK)return;
- ready=esp_now_register_recv_cb(receive)==ESP_OK;
-}
-void loop(){
- uint32_t now=millis();if(!ready){safe();delay(10);return;}
- if(!seen||now-lastGood>200){armed=false;allowArm=false;safe();}
- Packet p;bool got=false;portENTER_CRITICAL(&mux);if(fresh){p=pending;fresh=false;got=true;}portEXIT_CRITICAL(&mux);
- if(got){
-  if(!seen||p.session!=session){session=p.session;seq=0;armed=false;allowArm=false;seen=true;safe();}
-  if(int32_t(p.seq-seq)>0){seq=p.seq;lastGood=now;
-   if(!p.arm){armed=false;allowArm=true;}
-   else if(!armed){if(allowArm&&p.gas<=30)armed=true;allowArm=false;}
-   // Servos stay neutral until armed; limited initial throw. Motor output disabled by default.
-   if(armed){servo(E,constrain(p.elev,1300,1700));servo(R,constrain(p.rud,1300,1700));servo(A,constrain(p.ail,1300,1700));ledcWrite(MOTOR,ENABLE_MOTOR_PWM?uint32_t(p.gas)*255/1000:0);}
-   else safe();
+
+struct __attribute__((packed)) Packet {
+  uint32_t magic;    // 0x41455234 ("AER4")
+  uint32_t session;
+  uint32_t seq;
+  uint16_t gas;      // 0..1000
+  uint16_t elev;     // 1000..2000 us
+  uint16_t rud;      // 1000..2000 us
+  uint16_t ail;      // 1000..2000 us
+  uint8_t  flags;    // bit0: arm, bit1: highRate, bit2: sensorFault
+  uint16_t crc16;
+};
+
+struct __attribute__((packed)) TelemetryPacket {
+  uint32_t magic;    // 0x54454C34 ("TEL4")
+  uint32_t rxSeq;
+  uint16_t vbatMv;
+  uint8_t  state;    // bit0: armed, bit1: lowBat
+  uint16_t crc16;
+};
+
+// 1) REEMPLAZAR con la MAC real impresa por el ESP32 transmisor (TX.ino)
+uint8_t peer[] = {0, 0, 0, 0, 0, 0};
+// 2) Claves privadas idénticas en TX.ino y RX.ino
+uint8_t pmk[16] = {0xA1,0x22,0xC3,0x44,0x55,0x66,0x77,0x88,0x99,0xAA,0xBB,0xCC,0xDD,0xEE,0xF0,0x10};
+uint8_t lmk[16] = {0x19,0x28,0x37,0x46,0x55,0x64,0x73,0x82,0x91,0xA0,0xB1,0xC2,0xD3,0xE4,0xF5,0x06};
+
+const int PIN_VBAT  = 0;
+const int PIN_MOTOR = 3;
+const int PIN_LED   = 4;
+const int PIN_ELEV  = 5;
+const int PIN_RUD   = 6;
+const int PIN_AIL   = 7;
+
+// Por seguridad en Fase 1A (mesa), la salida de motor inicia deshabilitada.
+// Cámbiala a true SOLO en Fase 1C con bancada fija, gafas y sin personas en el plano de hélice.
+const bool ENABLE_MOTOR_OUTPUT = false;
+const bool ENABLE_VBAT_ADC     = true;
+const uint16_t LOW_BAT_MV      = 3450; // Alerta bajo carga en 1S
+const uint32_t FAILSAFE_MS     = 200;
+
+portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+Packet pending = {};
+bool fresh = false;
+
+uint32_t lastGood = 0, session = 0, seq = 0, lastLog = 0, lastTelem = 0;
+uint8_t goodStreak = 0;
+bool seen = false, armed = false, allowArm = false, ready = false, peerIsZero = true;
+float vbatFiltMv = 3700.0f;
+
+uint16_t crc16_ccitt(const uint8_t* data, size_t len) {
+  uint16_t crc = 0xFFFF;
+  for (size_t i = 0; i < len; i++) {
+    crc ^= uint16_t(data[i]) << 8;
+    for (uint8_t b = 0; b < 8; b++) {
+      crc = (crc & 0x8000) ? (crc << 1) ^ 0x1021 : (crc << 1);
+    }
   }
- }
- static uint32_t logT=0;if(now-logT>=250){logT=now;Serial.printf("enlace=%d armado=%d\n",seen&&now-lastGood<=200,armed);}
- delay(1);
+  return crc;
+}
+
+void writeServoUs(int pin, int us) {
+  int clamped = constrain(us, 1000, 2000);
+  ledcWrite(pin, uint32_t(clamped) * 16384 / 20000);
+}
+
+void applySafeOutputs() {
+  ledcWrite(PIN_MOTOR, 0);
+  writeServoUs(PIN_ELEV, 1500);
+  writeServoUs(PIN_RUD, 1500);
+  writeServoUs(PIN_AIL, 1500);
+}
+
+void onReceive(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
+  if (len != sizeof(Packet) || memcmp(info->src_addr, peer, 6) != 0) return;
+  Packet p;
+  memcpy(&p, data, sizeof(p));
+  if (p.magic != 0x41455234) return;
+  if (crc16_ccitt((const uint8_t*)&p, sizeof(p) - sizeof(uint16_t)) != p.crc16) return;
+  if (p.gas > 1000 || p.elev < 1000 || p.elev > 2000 || p.rud < 1000 || p.rud > 2000 || p.ail < 1000 || p.ail > 2000) return;
+  portENTER_CRITICAL(&mux);
+  pending = p;
+  fresh = true;
+  portEXIT_CRITICAL(&mux);
+}
+
+uint16_t sampleVbatMv() {
+  if (!ENABLE_VBAT_ADC) return 0;
+  // Divisor 100k / 100k => VBAT = 2 * V_GPIO0
+  uint32_t mv = analogReadMilliVolts(PIN_VBAT) * 2;
+  if (mv < 1500) return 0; // Divisor no conectado
+  vbatFiltMv = 0.85f * vbatFiltMv + 0.15f * float(mv);
+  return uint16_t(vbatFiltMv + 0.5f);
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(600); // Permite enumeración de USB CDC nativo en ESP32-C3 SuperMini
+
+  pinMode(PIN_MOTOR, OUTPUT);
+  digitalWrite(PIN_MOTOR, LOW);
+  pinMode(PIN_LED, OUTPUT);
+  digitalWrite(PIN_LED, LOW);
+
+  if (ENABLE_VBAT_ADC) {
+    analogReadResolution(12);
+    analogSetPinAttenuation(PIN_VBAT, ADC_11db);
+  }
+
+  bool pwmOk = ledcAttach(PIN_MOTOR, 10000, 8);
+  pwmOk = ledcAttach(PIN_ELEV, 50, 14) && pwmOk;
+  pwmOk = ledcAttach(PIN_RUD, 50, 14) && pwmOk;
+  pwmOk = ledcAttach(PIN_AIL, 50, 14) && pwmOk;
+  applySafeOutputs();
+
+  WiFi.mode(WIFI_STA);
+  for (int i = 0; i < 6; i++) if (peer[i] != 0) peerIsZero = false;
+  if (!pwmOk) return;
+  if (esp_wifi_set_channel(6, WIFI_SECOND_CHAN_NONE) != ESP_OK) return;
+  if (esp_now_init() != ESP_OK || esp_now_set_pmk(pmk) != ESP_OK) return;
+
+  if (!peerIsZero) {
+    esp_now_peer_info_t p = {};
+    memcpy(p.peer_addr, peer, 6);
+    memcpy(p.lmk, lmk, 16);
+    p.channel = 6;
+    p.ifidx = WIFI_IF_STA;
+    p.encrypt = true;
+    if (esp_now_add_peer(&p) == ESP_OK) {
+      ready = (esp_now_register_recv_cb(onReceive) == ESP_OK);
+    }
+  }
+  Serial.printf("AeroLab RX v0.4 | MAC local: %s | Listo: %d\n", WiFi.macAddress().c_str(), ready);
+}
+
+void loop() {
+  uint32_t now = millis();
+
+  // Si aún no se configuró peer[], parpadea lento e imprime la MAC periódicamente por USB CDC
+  if (!ready) {
+    applySafeOutputs();
+    digitalWrite(PIN_LED, (now / 800) % 2);
+    if (now - lastLog >= 2000) {
+      lastLog = now;
+      Serial.printf("[CONFIG] RX ESP32-C3 MAC=%s | Configura peer[] con la MAC del TX\n", WiFi.macAddress().c_str());
+    }
+    delay(15);
+    return;
+  }
+
+  // Failsafe por pérdida de enlace (>200 ms sin paquete válido)
+  bool linkActive = seen && (now - lastGood <= FAILSAFE_MS);
+  if (!linkActive) {
+    armed = false;
+    allowArm = false;
+    goodStreak = 0;
+    applySafeOutputs();
+  }
+
+  Packet p;
+  bool got = false;
+  portENTER_CRITICAL(&mux);
+  if (fresh) { p = pending; fresh = false; got = true; }
+  portEXIT_CRITICAL(&mux);
+
+  if (got) {
+    if (!seen || p.session != session) {
+      session = p.session;
+      seq = 0;
+      armed = false;
+      allowArm = false;
+      goodStreak = 0;
+      seen = true;
+      applySafeOutputs();
+    }
+    if (int32_t(p.seq - seq) > 0) {
+      seq = p.seq;
+      lastGood = now;
+      linkActive = true;
+      if (goodStreak < 10) goodStreak++;
+
+      bool txArmSwitch = (p.flags & 0x01) != 0;
+      bool txFault     = (p.flags & 0x04) != 0;
+
+      // Exigimos al menos 3 paquetes consecutivos sanos antes de habilitar armado
+      if (txFault || !txArmSwitch) {
+        armed = false;
+        if (!txFault && goodStreak >= 3) allowArm = true;
+      } else if (!armed) {
+        if (allowArm && goodStreak >= 3 && p.gas <= 30) armed = true;
+        allowArm = false;
+      }
+
+      if (armed) {
+        writeServoUs(PIN_ELEV, p.elev);
+        writeServoUs(PIN_RUD, p.rud);
+        writeServoUs(PIN_AIL, p.ail);
+        uint32_t duty = ENABLE_MOTOR_OUTPUT ? (uint32_t(p.gas) * 255 / 1000) : 0;
+        ledcWrite(PIN_MOTOR, duty);
+      } else {
+        applySafeOutputs();
+      }
+    }
+  }
+
+  uint16_t vbatMv = sampleVbatMv();
+  bool lowBat = (vbatMv > 0 && vbatMv < LOW_BAT_MV);
+
+  // Patrón visual en PIN_LED: fijo = armado OK; rápido = batería baja; corto = enlace desarmado
+  if (armed && !lowBat) {
+    digitalWrite(PIN_LED, HIGH);
+  } else if (lowBat) {
+    digitalWrite(PIN_LED, (now / 100) % 2);
+  } else if (linkActive) {
+    digitalWrite(PIN_LED, (now % 1000) < 120 ? HIGH : LOW);
+  } else {
+    digitalWrite(PIN_LED, LOW);
+  }
+
+  // Telemetría bidireccional hacia el TX (4 Hz)
+  if (linkActive && (now - lastTelem >= 250)) {
+    lastTelem = now;
+    TelemetryPacket t = {};
+    t.magic = 0x54454C34;
+    t.rxSeq = seq;
+    t.vbatMv = vbatMv;
+    t.state = (armed ? 0x01 : 0x00) | (lowBat ? 0x02 : 0x00);
+    t.crc16 = crc16_ccitt((const uint8_t*)&t, sizeof(t) - sizeof(uint16_t));
+    esp_now_send(peer, (const uint8_t*)&t, sizeof(t));
+  }
+
+  if (now - lastLog >= 250) {
+    lastLog = now;
+    Serial.printf("enlace=%d armado=%d motorPWM=%d vbat=%umV\n", linkActive, armed, ENABLE_MOTOR_OUTPUT, vbatMv);
+  }
+  delay(1);
 }

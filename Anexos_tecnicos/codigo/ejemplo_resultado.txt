@@ -1,7 +1,8 @@
 Peso: 0.465 N; carga alar: 12.39 g/dm2
-Empuje orientativo: 23.70-37.92 gf
-Velocidad de perdida (modelo): 4.98 m/s
-Pico estimado bateria: 3.098 A; con margen: 3.873 A
+Empuje orientativo entrenador (T/W 0.5-0.8): 23.70-37.92 gf (sostener nivelado: ~5.7 gf)
+Velocidad de perdida (CLmax=0.90, rho=1.200): 4.74 m/s (17.1 km/h)
+Planeo estimado (AR=5.29): L/D max ~8.3 a 5.20 m/s (descenso ~0.62 m/s)
+Pico estimado bateria: 3.098 A; con margen (x1.25): 3.873 A
 C minimo de diseno: 15.49 C
-Autonomia estimada: 8.57 min
-Caida de tension bateria+cables: 0.310 V
+Autonomia estimada (80% util a 1.40 A): 8.57 min
+Caida de tension bateria+cables: 0.310 V (tension estimada bajo pico: 3.39 V)

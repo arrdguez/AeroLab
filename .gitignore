@@ -14,6 +14,14 @@ build/
 *.elf
 *.hex
 
+# LaTeX temporales
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+
 # OS / Editor
 .DS_Store
 Thumbs.db

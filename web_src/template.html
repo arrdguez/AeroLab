@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AeroLab v0.4 · Del planeador de espuma al avión radiocontrolado</title>
+  <style>
+/*__STYLES__*/
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <strong>AeroLab <span style="font-weight:400;color:#9cd2d1">/ v0.4</span></strong>
+    <small>Laboratorio interactivo y guía de taller · Del planeador de espuma al avión RC</small>
+  </div>
+  <div class="right">Edición revisada · Diciembre 2026<br>100% sin conexión · Adulto + joven (10–13 años)</div>
+</header>
+
+<nav aria-label="Laboratorios" id="nav"></nav>
+
+<main>
+  <!-- 1. RUTA Y CONSTRUCCIÓN -->
+  <section class="panel" id="ruta">
+    <div class="intro">
+      <div class="label">Guía paso a paso · 6 puertas de avance</div>
+      <h1>Construye y valida una sola cosa a la vez</h1>
+      <p class="muted">En ingeniería aeronáutica nunca se cambian tres cosas al mismo tiempo. Sigue las fases en orden: el joven mide, predice en el simulador y registra; el adulto ejecuta cortes, soldadura, carga de LiPo y pruebas con hélice.</p>
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <h2>Mapa de fases del proyecto</h2>
+        <div class="bar"><div id="routebar" style="width:0%"></div></div>
+        <p class="small" id="progress"></p>
+        <div class="phase-list" id="phaselist"></div>
+      </div>
+
+      <div class="card">
+        <div class="label" id="phaseid"></div>
+        <h2 id="phasetitle"></h2>
+        <p id="phasegoal"></p>
+        <div class="theory" id="phasewhy"></div>
+        <h3>¿Qué hacemos paso a paso en el taller?</h3>
+        <ol class="steps-ol" id="phasesteps"></ol>
+        <h3>Pruebas físicas antes de avanzar</h3>
+        <div id="checks"></div>
+        <div class="warn" id="phasegate"></div>
+        <div class="row no-print">
+          <button class="btn" id="complete">Registrar fase superada</button>
+          <button class="btn secondary" id="openlab">Ir al simulador de esta fase</button>
+        </div>
+        <p class="small" id="phasehint" style="margin-top:8px"></p>
+      </div>
+
+      <div class="card span">
+        <h2>Ficha geométrica de tu avión + Asistente de ala trapezoidal</h2>
+        <p class="small muted">Casi ningún planeador comercial tiene un ala rectangular perfecta: suele ser más ancha junto al fuselaje (<b>cuerda raíz</b>) y más estrecha en la punta (<b>cuerda punta</b>). Ingresa ambas medidas y pulsa <em>Calcular trapecio</em>, o escribe tu área medida directamente.</p>
+        <div class="grid wide" style="margin-top:12px;margin-bottom:0">
+          <div>
+            <div class="grid three" id="measuregrid"></div>
+            <div class="row no-print" style="margin-top:10px">
+              <button class="btn secondary" id="calctrap">Calcular Área y CMA del trapecio</button>
+              <button class="btn" id="applymeasure">Aplicar medidas a los simuladores</button>
+              <button class="btn secondary" id="example">Restaurar ejemplo (45 cm)</button>
+            </div>
+            <div class="row no-print" style="margin-top:8px">
+              <button class="btn secondary" id="export">Exportar respaldo (.json)</button>
+              <button class="btn secondary" id="importbtn">Importar respaldo (.json)</button>
+              <input type="file" id="importfile" accept=".json,application/json" hidden>
+              <button class="btn secondary" id="printbtn">Imprimir ficha y checklist</button>
+            </div>
+            <p class="small" id="measuremsg" style="margin-top:8px"></p>
+          </div>
+          <div>
+            <canvas id="wingcanvas" class="mini" aria-label="Vista en planta a escala del ala y ubicación de la CMA y el CG"></canvas>
+            <div class="formula" id="wingformula" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. QUÉ RADIO ELEGIR (COMPARADOR + CASO 3B ULTRAX RC) -->
+  <section class="panel" id="radio" hidden>
+    <div class="intro">
+      <div class="label">Decisión estratégica antes de comprar</div>
+      <h1>¿Fabricar el mando, comprar una radio real o usar un juguete de Tiendas 3B?</h1>
+      <p class="muted">Elegir bien el sistema de Radio Control (RC) evita gastar doble o perder el avión en el primer lanzamiento. Filtra según tu objetivo principal.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="label">Filtra según tu prioridad</div>
+      <div class="pill-group" id="rcgoals">
+        <button class="pill active" data-goal="all">Ver todas las opciones</button>
+        <button class="pill" data-goal="volar">Volar seguro en parque sin frustración</button>
+        <button class="pill" data-goal="aprender">Aprender electrónica, ESP32 y código</button>
+        <button class="pill" data-goal="3b">¿Sirve el helicóptero ULTRAX RC de Tiendas 3B?</button>
+        <button class="pill" data-goal="presupuesto">Presupuesto mínimo</button>
+        <button class="pill" data-goal="reutilizar">Invertir a largo plazo (simulador + futuros aviones)</button>
+      </div>
+      <div class="grid" id="rccards" style="margin-top:12px;margin-bottom:0"></div>
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <div class="label">Análisis a fondo · "Los Irrepetibles"</div>
+        <h2>Radiografía técnica del helicóptero ULTRAX RC de Tiendas 3B</h2>
+        <p>En temporada llega a sucursales físicas de Tiendas 3B este helicóptero de iniciación (~$129–$199 MXN) con batería interna recargable de <b>3.7 V (1S) por USB</b>, mando de <b>2 pilas AAA</b>, luces LED y <b>estabilizador giroscópico</b>. Es tentador pensar en desarmarlo para nuestro avión, pero veamos qué tiene realmente por dentro:</p>
+        <div class="danger-box">
+          <strong>3 razones físicas por las que NO sirve como radio donante de un avión exterior:</strong>
+          <ol class="steps-ol" style="margin-bottom:0">
+            <li><b>Cero salidas para servos (PWM 50 Hz):</b> Un avión entrenador necesita mover superficies (elevador y timón) con servos de 3 cables. La plaquita del helicóptero solo tiene transistores para girar micromotores DC con engranes (rotor superior, inferior y un diminuto motor de cola).</li>
+            <li><b>Enlace de sala (infrarrojo o RF ultracorta):</b> Los controles económicos de 2×AAA suelen usar LEDs infrarrojos (cuyo sensor en el helicóptero <b>queda totalmente cegado bajo la luz del sol</b> a pocos metros) o radio de juguete sin alcance ni <em>failsafe</em> para un parque abierto.</li>
+            <li><b>Motores pensados para engranes, no para hélice directa:</b> Aunque en YouTube existen aviones que giran acelerando dos motores en las alas (<em>empuje diferencial</em>), los motores coaxiales de sala y su mini-celda (~100 mAh) carecen de empuje directo y dejan al avión sin control de cabeceo (elevador) ante cualquier brisa.</li>
+          </ol>
+        </div>
+        <div class="good">
+          <strong>¿Cuándo SÍ es una gran compra en el 3B?</strong>
+          1) Para que el niño entrene en la sala <b>suavidad en el dedo del acelerador</b> sin riesgo (¡y guarda tu ticket, 3B respeta garantía en tienda!).
+          2) Si algún día se rompe el chasis plástico, sirve como <b>práctica de disección en mesa</b> para observar en vivo una celda LiPo 3.7 V, su circuito de carga USB de 4.2 V, motores <em>coreless</em> y un giróscopo MEMS.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Recomendación práctica AeroLab</div>
+        <h2>La regla de oro para decidir en 1 minuto</h2>
+        <div class="note">
+          <strong>Si tu meta principal es que el avión VUELE bien a la primera y dure:</strong><br>
+          Ve por la <b>Ruta B Comercial 1S</b>: Radio <code>FlySky FS-i6X</code> + micro-receptor <code>FS2A 4CH PWM</code> (0.9 g, soporta 1S directo sin regulador Buck-Boost) + <code>Micro-ESC brushed 1S 5A</code> (1.2 g). El avión queda pesando <b>44.0 g</b> (3.4 g menos que el DIY), tienes >300 m de alcance real, trims en los dedos y puedes conectar el mando a la PC para entrenar gratis en <em>PicaSim</em>.
+        </div>
+        <div class="theory">
+          <strong>Si tu meta principal es un laboratorio padre-hijo de programación y circuitos:</strong><br>
+          Construye la <b>Ruta A DIY (`ESP32 + ESP32-C3`)</b> en las Fases 1A y 1B sobre la mesa. Entenderán desde adentro cómo viajan los paquetes cifrados con CRC16, cómo funciona un pulso de 1500 µs y cómo actúa un failsafe. Antes de volar al aire libre, completen sin atajos la prueba de 60–80 m en tierra.
+        </div>
+        <div class="warn">
+          <strong>¿Y mezclar ambas? (Ruta Híbrida):</strong><br>
+          Muchos constructores vuelan seguros con el micro-receptor <code>FS2A</code> de 0.9 g y usan el <code>ESP32-C3 + MPU6050</code> en mesa (Etapa 3) como banco de telemetría y control PID sin arriesgar la aeronave.
+        </div>
+      </div>
+
+      <div class="card span">
+        <h2>Tabla comparativa directa de las 5 opciones</h2>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ruta</th>
+                <th>Costo avión Et. 1</th>
+                <th>Masa avión</th>
+                <th>Alcance exterior</th>
+                <th>Mueve servos 50 Hz</th>
+                <th>Veredicto</th>
+              </tr>
+            </thead>
+            <tbody id="rctable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. AERODINÁMICA Y PLANEO -->
+  <section class="panel" id="vuelo" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 01 · Física del vuelo fácil de entender</div>
+      <h1>¿Cómo sostiene el aire a un avión y por qué entra en pérdida?</h1>
+      <p class="muted">Explora cómo interactúan la velocidad, el ángulo del ala y la altitud de tu ciudad (¡no es lo mismo volar en la playa que en CDMX o Toluca!).</p>
+    </div>
+
+    <div class="theory">
+      <strong>La idea intuitiva (la mano por la ventana del coche):</strong> Si sacas la mano plana a 20 km/h apenas sientes fuerza; a 40 km/h (el doble de velocidad) el aire empuja <b>cuatro veces más fuerte</b> porque la sustentación crece con la velocidad al cuadrado (<b>V²</b>). Si inclinas un poco los dedos hacia arriba (<b>ángulo de ataque α</b>), el aire es desviado hacia abajo y empuja tu mano hacia arriba. Pero si la inclinas demasiado (>13°), el aire ya no puede seguir la curva, se despega formando remolinos (<b>entrada en pérdida</b>), la sustentación se desploma y la resistencia se dispara.
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <h2>Flujo sobre el perfil y equilibrio de fuerzas</h2>
+        <canvas id="flow" class="plot" aria-label="Simulación conceptual de líneas de flujo, sustentación, resistencia y pérdida"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#157e83"></i>Sustentación (L)</span>
+          <span><i class="dot" style="background:#a94437"></i>Resistencia (D)</span>
+          <span><i class="dot" style="background:#b77b36"></i>Ángulo de ataque (α)</span>
+        </div>
+        <div class="metrics four" id="aerometrics"></div>
+        <div id="aerostatus" class="note"></div>
+
+        <h3>Eficiencia de planeo (L / D) según el ángulo</h3>
+        <canvas id="ldplot" class="mini" aria-label="Curva de relación planeo L sobre D"></canvas>
+        <p class="small muted">El pico de la curva <b>L/D</b> indica el ángulo donde el avión recorre más metros horizontales por cada metro que desciende, y donde necesita menos motor para mantenerse en el aire.</p>
+      </div>
+
+      <div class="card">
+        <h2>Condiciones de vuelo y altitud</h2>
+        <div class="label">Presets de densidad del aire (ρ) por altitud</div>
+        <div class="pill-group" id="altpresets"></div>
+        <div id="aeroctrl"></div>
+        <div class="formula">
+          L = ½ · ρ · V² · S · C<sub>L</sub>(α) &nbsp;|&nbsp; D = ½ · ρ · V² · S · C<sub>D</sub>(α)<br>
+          C<sub>D</sub> = C<sub>D0</sub> + C<sub>L</sub>² / (π · e · AR) &nbsp;|&nbsp; V<sub>pérdida</sub> = √[ 2·m·g / (ρ·S·C<sub>Lmáx</sub>) ]
+        </div>
+        <h3>Curva de sustentación C<sub>L</sub> y resistencia C<sub>D</sub></h3>
+        <canvas id="clplot" class="mini" aria-label="Curvas de CL y CD en función del ángulo de ataque"></canvas>
+        <p class="small muted">Verde: C<sub>L</sub> (máx. 0.90 a 13°). Rojo: C<sub>D</sub>×3 ampliado para visualizar cómo se dispara la resistencia al entrar en pérdida.</p>
+      </div>
+
+      <div class="card">
+        <div class="label">Puente con el mundo real · Fase 0</div>
+        <h2>Calculadora de tu lanzamiento en el parque</h2>
+        <p class="small muted">Lanza tu planeador sin electrónica en línea recta desde la altura de tus hombros, mide con pasos largos o cinta dónde tocó el pasto y cronometra el vuelo:</p>
+        <div class="grid three">
+          <div><label class="small" for="exp_h">Altura mano h (m)</label><input type="number" id="exp_h" step="0.1" min="0.3" max="10" value="1.5"></div>
+          <div><label class="small" for="exp_d">Distancia d (m)</label><input type="number" id="exp_d" step="0.1" min="0.5" max="80" value="11.0"></div>
+          <div><label class="small" for="exp_t">Tiempo t (s)</label><input type="number" id="exp_t" step="0.1" min="0.2" max="20" value="2.1"></div>
+        </div>
+        <div class="metrics" id="expmetrics"></div>
+        <div class="note" id="expnote"></div>
+        <button class="btn secondary no-print" id="exp_log_btn">Guardar este planeo en la Bitácora</button>
+      </div>
+
+      <div class="card">
+        <div class="label">Etapa 2 · Maniobras</div>
+        <h2>¿Por qué el avión entra antes en pérdida al girar?</h2>
+        <p class="small muted">Al inclinar las alas un ángulo <b>φ</b> para virar, la sustentación se inclina: solo la parte vertical sostiene el peso, así que el ala debe cargar más fuerza (factor de carga <b>n = 1/cos φ</b>) y necesita volar más rápido.</p>
+        <div id="bankctrl"></div>
+        <div class="metrics" id="bankmetrics"></div>
+        <div class="formula">n = 1 / cos(φ) &nbsp;→&nbsp; V<sub>pérdida,giro</sub> = V<sub>pérdida,recto</sub> · √n</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PESO, CG Y ESTABILIDAD -->
+  <section class="panel" id="balance" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 02 · Equilibrio longitudinal y espacio físico</div>
+      <h1>El subibaja invisible: Centro de Gravedad y Punto Neutro</h1>
+      <p class="muted">Un avión bien construido con el CG atrasado es casi imposible de volar. Aprende a equilibrarlo moviendo la batería dentro del hueco real de la cabina, sin añadir peso muerto.</p>
+    </div>
+
+    <div class="theory">
+      <strong>Dos reglas simples (el subibaja y el dardo):</strong><br>
+      1) <b>El subibaja (momentos):</b> Un motor de 6 g colocado 60 mm delante del ala empuja la nariz hacia abajo tanto como 12 g colocados a 30 mm detrás (<code>6×60 = 12×30 = 360 g·mm</code>).<br>
+      2) <b>El dardo con plumas (estabilidad):</b> Lanza un dardo al revés (con el peso atrás y las plumas adelante) y se dará vuelta solo en el aire. En un avión, el <b>Centro de Gravedad (CG)</b> debe ir siempre un poco <b>delante del Punto Neutro</b> aerodinámico (típicamente entre <b>25% y 30% de la CMA</b>) para que la cola actúe como las plumas del dardo y enderece el avión ante una ráfaga.
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <h2>Mapa de masas y espacio disponible en cabina</h2>
+        <canvas id="balancecanvas" class="scene" aria-label="Distribución longitudinal de componentes, hueco de cabina y CG"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#248879"></i>CG objetivo</span>
+          <span><i class="dot" style="background:#b5443f"></i>CG actual</span>
+          <span><i class="dot" style="background:#6b4e9b"></i>Punto Neutro est.</span>
+          <span><i class="dot" style="background:#dca655"></i>Batería LiPo</span>
+          <span><i class="dot" style="background:#cbe7d8"></i>Hueco cabina</span>
+        </div>
+        <div class="metrics" id="cgmetrics"></div>
+        <div id="cgstatus" class="warn"></div>
+        <div class="row no-print">
+          <button class="btn" id="solvebat">Calcular dónde poner la batería</button>
+          <button class="btn secondary" id="applybat" disabled>Mover batería a esa posición</button>
+          <button class="btn secondary" id="usemass">Enviar masa total a Aerodinámica</button>
+          <button class="btn secondary" id="resetcg">Restaurar ejemplo</button>
+        </div>
+        <p class="small" id="batsolve" style="margin-top:8px"></p>
+
+        <h3>Estimador de estabilidad de cola (Punto Neutro y Margen Estático)</h3>
+        <div class="grid">
+          <div><label class="small" for="tail_sh">Área estabilizador horiz. S<sub>h</sub> (dm²)</label><input type="number" id="tail_sh" step="0.05" min="0.1" max="5" value="0.75"></div>
+          <div><label class="small" for="tail_lh">Brazo a la cola l<sub>h</sub> (mm desde ¼ CMA)</label><input type="number" id="tail_lh" step="5" min="50" max="600" value="210"></div>
+        </div>
+        <div class="metrics" id="tailmetrics"></div>
+      </div>
+
+      <div class="card">
+        <h2>Componentes embarcados (se guardan automáticamente)</h2>
+        <label class="small" for="configphase">Cargar plantilla por etapa / ruta de radio</label>
+        <select id="configphase">
+          <option value="0">Fase 0 · Planeador vacío (20.0 g)</option>
+          <option value="1B">Fase 1B · Planeador RC con servos, sin motor (37.9 g)</option>
+          <option value="1C" selected>Fase 1C · Ruta A DIY ESP32-C3 completa (47.4 g)</option>
+          <option value="1C_FS2A">Fase 1C · Ruta B Comercial FlySky FS2A 1S (44.0 g)</option>
+          <option value="2">Etapa 2 · Cuarto canal con alerones (51.1 g)</option>
+          <option value="3">Etapa 3 · Con IMU MPU6050 embarcada (54.1 g)</option>
+        </select>
+        <div id="cgctrl"></div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Componente</th><th>Masa (g)</th><th>x (mm)</th><th>Momento</th></tr></thead>
+            <tbody id="cgrows"></tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top:8px">Datum <code>x = 0 mm</code> en el borde de ataque de la CMA: valores negativos están hacia la nariz y positivos hacia la cola.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MANDOS 3D, DUAL-RATES/EXPO Y VARILLAJE -->
+  <section class="panel" id="mandos" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 03 · Cinemática 3D, pulsos PWM y ventaja mecánica</div>
+      <h1>Cómo viaja tu orden desde el dedo hasta el aire</h1>
+      <p class="muted">Comprueba el sentido correcto de cada superficie parándote detrás del avión, ajusta Dual-Rates/Expo para suavizar reacciones y diseña tu varillaje sin forzar los servos.</p>
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>Avión interactivo 3D</h2>
+          <div class="row" id="views">
+            <button class="btn secondary selected" data-view="iso">3D libre</button>
+            <button class="btn secondary" data-view="top">Superior</button>
+            <button class="btn secondary" data-view="side">Lateral</button>
+            <button class="btn secondary" data-view="front">Frontal</button>
+          </div>
+        </div>
+        <canvas id="plane" class="scene" aria-label="Modelo 3D interactivo del avión con elevador, timón y alerones"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#e4a45b"></i>Alerones (alabeo)</span>
+          <span><i class="dot" style="background:#6ba0cc"></i>Elevador (cabeceo)</span>
+          <span><i class="dot" style="background:#a689cf"></i>Timón (guiñada)</span>
+          <span><i class="dot" style="background:#2c8e78"></i>CG</span>
+        </div>
+        <div class="note" id="cmdnote"></div>
+        <p class="small muted">Arrastra con el ratón o el dedo para girar la cámara 3D. Regla de campo: ponte <b>detrás de la cola mirando hacia la nariz</b>; la superficie debe subir o moverse hacia el mismo lado al que tiras de la palanca.</p>
+      </div>
+
+      <div class="card">
+        <h2>Estación de mando, Dual-Rates y señal PWM</h2>
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn secondary selected" id="mode3">Etapa 1 · 3 Canales</button>
+          <button class="btn secondary" id="mode4">Etapa 2 · 4 Canales</button>
+        </div>
+        <div class="label">Recorrido electrónico (Dual-Rate)</div>
+        <div class="pill-group" id="ratesel">
+          <button class="pill active" data-rate="0.4">Entrenador ±40% (1300–1700 µs)</button>
+          <button class="pill" data-rate="0.75">Normal ±75% (1125–1875 µs)</button>
+          <button class="pill" data-rate="1">Máximo 100% (1000–2000 µs)</button>
+        </div>
+        <div id="cmdctrl"></div>
+        <div class="row">
+          <button class="btn secondary" id="neutral">Soltar palancas al centro</button>
+          <button class="btn" id="attitude">Mostrar giro del avión</button>
+        </div>
+
+        <h3 style="margin-top:14px">Osciloscopio de pulso PWM al servo (50 Hz = 20 ms)</h3>
+        <select id="wavechannel">
+          <option value="pitch">Canal Elevador (GPIO5)</option>
+          <option value="yaw">Canal Timón (GPIO6)</option>
+          <option value="roll">Canal Alerones (GPIO7)</option>
+        </select>
+        <canvas id="wave" class="wave" style="margin-top:8px" aria-label="Onda PWM de 20 ms"></canvas>
+        <div id="waveout" class="formula"></div>
+      </div>
+
+      <div class="card span">
+        <h2>Simulador mecánico: Brazo del servo vs. Horn de la superficie</h2>
+        <p class="small muted">Igual que los cambios de una bicicleta: usar un <b>agujero cercano al centro en el servo (r<sub>servo</sub> pequeño)</b> y un <b>agujero alto en el horn (r<sub>horn</sub> grande)</b> mueve la superficie con más suavidad, multiplica la fuerza del microservo y evita que se trabe o consuma corriente de más.</p>
+        <div class="grid wide" style="margin-bottom:0">
+          <div class="diagram" id="linkage_svg"></div>
+          <div>
+            <div id="linkctrl"></div>
+            <div class="metrics" id="linkmetrics"></div>
+            <div class="formula">δ<sub>superficie</sub> ≈ (r<sub>servo</sub> / r<sub>horn</sub>) · θ<sub>servo</sub> &nbsp;|&nbsp; Ventaja de fuerza ≈ r<sub>horn</sub> / r<sub>servo</sub></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. POTENCIA 1S Y ESQUEMAS -->
+  <section class="panel" id="potencia" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 04 · Ingeniería eléctrica 1S y mapa de pines</div>
+      <h1>Evita el enemigo silencioso: caída de tensión y reinicio en vuelo</h1>
+      <p class="muted">Toda la energía proviene de una sola celda LiPo (3.0 a 4.2 V). Calcula picos de corriente, observa qué pasa cuando la batería va a media carga y revisa los esquemas reales.</p>
+    </div>
+
+    <div class="theory">
+      <strong>La analogía de la manguera (caída de tensión y <em>brownout</em>):</strong> Imagina que la batería es un tinaco y los cables/conectores son una tubería estrecha con resistencia <b>R</b>. Si abres de golpe la llave del motor y los servos al mismo tiempo (corriente pico <b>I ≈ 3.1 A</b>), se pierde presión en el camino (<b>ΔV = I · R</b>). Si la batería estaba a 3.5 V y pierdes 0.45 V en cables finos o conectores malos, llegan solo 3.05 V: el receptor puede apagarse un instante en pleno vuelo (<em>brownout</em>). Por eso usamos cables cortos 24–26 AWG, un regulador <b>Buck-Boost 3.3 V</b> y un capacitor de reserva <b>C<sub>bulk</sub> de 220 µF</b>.
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <h2>Esquemáticos y mapa de pines unificado</h2>
+        <div class="pill-group" id="schem_tabs">
+          <button class="pill active" data-schem="pinout">Pinout ESP32-C3 (Et. 1–3)</button>
+          <button class="pill" data-schem="mosfet">Driver Motor + C_bulk 220µF</button>
+          <button class="pill" data-schem="divisor">Divisor VBAT + Corte Maestro</button>
+          <button class="pill" data-schem="led">Indicador LED GPIO4</button>
+        </div>
+        <div class="diagram" id="schem_view"></div>
+
+        <h3>Tensión real bajo carga pico según estado de la batería</h3>
+        <canvas id="sagcanvas" class="mini" aria-label="Gráfica de caída de tensión al 100%, 50% y 20% de batería"></canvas>
+        <div class="metrics" id="powmetrics"></div>
+        <div class="note" id="powstatus"></div>
+      </div>
+
+      <div class="card">
+        <h2>Calculadora eléctrica 1S</h2>
+        <div id="powctrl"></div>
+        <div class="formula" id="powformula"></div>
+        <div class="warn">
+          <strong>Seguridad LiPo 1S:</strong> Nunca cargues una celda de 250 mAh con un cargador genérico de 1 A (4C): usa <b>100–250 mA (≤1C)</b> sobre superficie no inflamable y con un adulto presente. Jamás perfores, cortocircuites ni vueles una celda hinchada.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ESTABILIZACIÓN PID -->
+  <section class="panel" id="estab" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 05 · Sensores inerciales, vibración y control realimentado</div>
+      <h1>Cómo endereza un controlador PID una ráfaga de viento</h1>
+      <p class="muted">Compara en vivo el avión libre (línea gris punteada) frente al avión asistido por PID (línea verde) y descubre por qué el filtro digital DLPF del MPU6050 es vital cuando gira el motor.</p>
+    </div>
+
+    <div class="theory">
+      <strong>¿Qué hace cada letra del PID en palabras sencillas?</strong><br>
+      • <b>P (Proporcional = un resorte):</b> Empuja el elevador en contra del error actual. Si es muy pequeño corrige flojo; si es enorme rebota.<br>
+      • <b>D (Derivativo = un amortiguador de puerta):</b> Frena la velocidad de cabeceo antes de pasarse del centro. <em>Peligro:</em> amplifica las vibraciones del motor si no activas el filtro paso-bajo (<b>DLPF 44 Hz</b>).<br>
+      • <b>I (Integral = la memoria):</b> Corrige errores pequeños que persisten (como un ligero desajuste de trim), con límite anti-saturación (<em>anti-windup</em>).
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <h2>Respuesta ante perturbación (Con PID vs. Sin control)</h2>
+        <canvas id="pidscene" class="scene" aria-label="Animación lateral del avión corrigiendo cabeceo"></canvas>
+        <canvas id="pidplot" class="plot" style="margin-top:10px" aria-label="Comparativa temporal con PID y sin control"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#157e83"></i>Ángulo con PID activo</span>
+          <span><i class="dot" style="background:#8b9da6"></i>Respuesta natural sin control</span>
+          <span><i class="dot" style="background:#b77b36"></i>Deflexión mando u</span>
+        </div>
+        <div class="metrics" id="pidmetrics"></div>
+        <div class="row no-print">
+          <button class="btn" id="pidstart">Reiniciar ensayo (15°)</button>
+          <button class="btn secondary" id="pidpause">Pausar / Continuar</button>
+          <button class="btn secondary" id="pidkick">Ráfaga de viento (+12°)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ajuste de ganancias y vibración de motor</h2>
+        <div id="pidctrl"></div>
+        <label class="check"><input type="checkbox" id="pidon" checked> Activar lazo de estabilización PID</label>
+        <label class="check"><input type="checkbox" id="dlpfon" checked> Activar filtro digital MPU6050 (<code>DLPF = 44 Hz</code> contra vibración)</label>
+        <div class="formula">
+          e = θ<sub>ref</sub> − θ<sub>medido</sub> &nbsp;|&nbsp; u = sat( K<sub>p</sub>·e + K<sub>i</sub>·∫e dt − K<sub>d</sub>·ω<sub>filtrada</sub> )<br>
+          Planta didáctica: θ̈ = −0.85·θ − 0.55·θ̇ + 3.0·u
+        </div>
+        <div class="note" id="pidhint">Prueba subir la <b>Vibración de motor</b> y desactivar la casilla <b>DLPF 44 Hz</b> con K<sub>d</sub> alto: verás cómo el elevador tiembla violentamente igual que ocurre en banco real si olvidas configurar el registro <code>0x1A</code> del MPU6050.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. COMPRAS (BOM) -->
+  <section class="panel" id="compras" hidden>
+    <div class="intro">
+      <div class="label">Presupuesto incremental en MXN</div>
+      <h1>Compra por etapas, solo después de superar la Fase 0</h1>
+      <p class="muted">Pon en cantidad <code>0</code> o precio <code>$0</code> lo que ya tengas en casa (por ejemplo planeador, power bank o cautín). Los cambios se guardan en este navegador.</p>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div style="min-width:240px">
+          <label for="filterbom" class="small">Filtrar lista de materiales</label>
+          <select id="filterbom">
+            <option value="all">Ruta A DIY · Etapas 1–3 + Herramientas</option>
+            <option value="1">Solo Etapa 1 DIY (avión 3 canales completo)</option>
+            <option value="2">Solo Etapa 2 (cuarto canal: alerones)</option>
+            <option value="3">Solo Etapa 3 (IMU + telemetría)</option>
+            <option value="Herramientas">Solo Herramientas de taller</option>
+            <option value="Alternativa RC">Ruta B Comercial 1S (FlySky FS-i6X + FS2A + ESC 1S)</option>
+            <option value="Juguete 3B">Caso Tiendas 3B (Helicóptero ULTRAX RC)</option>
+          </select>
+        </div>
+        <div class="row no-print">
+          <button class="btn secondary" id="resetbom">Restaurar precios base</button>
+          <button class="btn" id="exportbom">Exportar selección (.csv)</button>
+        </div>
+      </div>
+      <div class="metrics" id="bommetrics"></div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Etapa</th><th>Pieza / búsqueda</th><th>Cant.</th><th>MXN/u</th><th>g/u avión</th><th>Subtotal</th></tr>
+          </thead>
+          <tbody id="bomrows"></tbody>
+        </table>
+      </div>
+      <div class="note">No sumes la Ruta Comercial encima de los bloques de radio DIY: si eliges FlySky + micro-RX <code>FS2A 1S</code> + <code>Micro-ESC 1S</code>, ahorras el ESP32 TX, el ESP32-C3 RX, el Buck-Boost 3.3 V y la etapa MOSFET (~$538–$931 MXN y 3.4 g menos en el avión).</div>
+    </div>
+  </section>
+
+  <!-- 9. BITÁCORA DE CAMPO Y RECURSOS -->
+  <section class="panel" id="bitacora" hidden>
+    <div class="intro">
+      <div class="label">Protocolo de vuelo, cuaderno de campo y biblioteca</div>
+      <h1>Lista pre-vuelo, bitácora de ensayos y referencias</h1>
+      <p class="muted">Cada vuelo enseña algo si anotas un dato real y haces un único ajuste a la vez.</p>
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>Verificación obligatoria antes de cada vuelo</h2>
+          <button class="btn secondary no-print" id="reset_preflight">Limpiar casillas para nuevo vuelo</button>
+        </div>
+        <div id="preflight_list"></div>
+        <div class="good" id="preflight_msg" hidden>¡Lista pre-vuelo completa! Lanza nivelado hacia el horizonte contra el viento y disfruta el vuelo.</div>
+      </div>
+
+      <div class="card no-print">
+        <h2>Registrar ensayo en Bitácora</h2>
+        <div class="grid">
+          <div><label class="small" for="log_date">Fecha</label><input type="date" id="log_date"></div>
+          <div>
+            <label class="small" for="log_phase">Fase</label>
+            <select id="log_phase">
+              <option value="Fase 0 · Planeo">Fase 0 · Planeo</option>
+              <option value="Fase 1A · Banco">Fase 1A · Banco</option>
+              <option value="Fase 1B · Planeo RC">Fase 1B · Planeo RC</option>
+              <option value="Fase 1C · Motor">Fase 1C · Motor / Vuelo</option>
+              <option value="Etapa 2 · Alerones">Etapa 2 · Alerones</option>
+              <option value="Etapa 3 · IMU">Etapa 3 · IMU</option>
+            </select>
+          </div>
+          <div><label class="small" for="log_mass">Masa (g)</label><input type="number" id="log_mass" step="0.1" placeholder="47.4"></div>
+          <div><label class="small" for="log_cg">CG (mm)</label><input type="number" id="log_cg" step="0.5" placeholder="23.0"></div>
+          <div><label class="small" for="log_elec">V_mín / I_pico o L/D</label><input type="text" id="log_elec" placeholder="3.45 V / 2.9 A o L/D=7.3"></div>
+          <div><label class="small" for="log_next">Único cambio siguiente</label><input type="text" id="log_next" placeholder="Adelantar batería 4 mm"></div>
+          <div class="span"><label class="small" for="log_note">Observación del ensayo</label><input type="text" id="log_note" placeholder="Planeo recto 11 m en 2.1 s, aterrizaje suave en pasto"></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="add_log">Añadir registro</button>
+          <button class="btn secondary" id="export_log_csv">Exportar bitácora (.csv)</button>
+        </div>
+      </div>
+
+      <div class="card span">
+        <h2>Historial de tu Bitácora</h2>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Fecha</th><th>Fase</th><th>Masa / CG</th><th>Medición</th><th>Resultado</th><th>Siguiente cambio</th><th class="no-print"></th></tr>
+            </thead>
+            <tbody id="log_rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h2>Videos fundamentales antes de cortar</h2>
+        <div id="vid1"></div>
+      </div>
+      <div class="card no-print">
+        <h2>Conversiones reales y documentación técnica</h2>
+        <div id="vid2"></div>
+        <h3 style="margin-top:16px">Referencias de ingeniería</h3>
+        <div id="refs"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="safety">
+    <strong>Aviso de seguridad y alcance educativo:</strong> AeroLab v0.4 es una plataforma didáctica de física e ingeniería práctica, no una certificación aeronáutica ni un simulador CFD. El adulto es responsable directo del manejo de baterías LiPo, cautín, navajas y pruebas de hélice (siempre con gafas y sin personas en el plano de giro). Respeta las disposiciones vigentes de la AFAC en México: vuela únicamente a la vista, a baja altura, en espacios abiertos autorizados y lejos de personas, fauna, vialidades y aeródromos.
+  </div>
+</main>
+
+<footer>AeroLab v0.4 · Manual PDF + Laboratorio interactivo sin conexión · Tus datos se guardan localmente en este navegador y puedes respaldarlos en JSON/CSV.</footer>
+
+<script>
+'use strict';
+/*__SCHEMATICS__*/
+/*__DATA__*/
+/*__APP__*/
+</script>
+</body>
+</html>

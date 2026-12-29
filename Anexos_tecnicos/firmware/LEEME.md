@@ -1,11 +1,41 @@
-# Firmware de laboratorio — no validado en vuelo
-Arduino IDE, Arduino-ESP32 3.0.7. Instala el paquete Espressif desde el gestor de placas. TX ESP32 Dev Module, RX ESP32C3 Dev Module; IMU ESP32 Dev Module. Carga con la batería desconectada. El monitor serie a 115200 muestra la MAC. Copia ambas MAC cruzadas, reemplaza PMK/LMK por 16 bytes privados y comunes a las dos placas. Canal Wi-Fi fijo 6. No es interoperable con FlySky ni ELRS.
+# Firmware AeroLab v0.4 — Banco e Integración Progresiva
 
-1. TX: alimentar potenciómetros a 3.3 V. Medir límites ADC y centro; ajustar arrays mn/mid/mx. GPIO32 gas (potenciómetro), 33 elevador, 34 timón, 35 alerón; GPIO27 interruptor a tierra. Joysticks Steren especificados a 5 V: probar operación pasiva a 3.3 V y no introducir 5 V en ADC. Verificar gas 0 al mínimo, desconexión de cables y arranque desarmado. El ADC abierto puede fluctuar; se requieren resistencias y detección de falla para vuelo.
-2. RX: GPIO4 LED con 330 ohm a GND; GPIO5/6/7 señales servo. Servos con fuente independiente de 1S compatible, tierra común. Confirmar que la señal de 3.3 V sea aceptada y la frecuencia 50 Hz admitida. No conectar motor ni hélice. Cambiar ENABLE_MOTOR_PWM a true SOLO con LED para observar respuesta. Potencia por USB solo durante prueba de lógica; no alimentar servos desde USB de la placa. Motor necesita circuito driver separado y ensayos adicionales.
-3. Activar interruptor con gas bajo solo después de recibir desarmado. Subir gas, mover servos, cortar TX: LED apagado en ~200 ms desde último paquete válido; servos neutros. Reconectar TX con switch armado: no se debe rearmar. Volver a desarmar, gas bajo, armar. Repetir con RX reiniciado. Verificar con medición real, no confiar en este tiempo teórico.
-4. IMU: conectar SDA=21 SCL=22, VCC=3.3 V, GND; comprobar dirección 0x68 y pull-ups a 3.3 V. Sensor inmóvil al inicio. Abrir Serial Plotter. Inclinar lentamente. Solo actitud aproximada en banco; no es control PID ni orientación tridimensional completa.
+Diseñado para **Arduino IDE 2.x** con el paquete **Arduino-ESP32 `3.0.7`** (o PlatformIO).
 
-Limitaciones: no compilado en Arduino IDE ni probado en hardware; no incluye telemetría, detección de brownout/batería, control de frecuencia de RF adaptativo, detección robusta de cables rotos, watchdog externo ni redundancia. Secuencia y claves ilustrativas. No usar para volar hasta que un especialista haya revisado hardware/firmware y pasado pruebas documentadas. No se garantiza seguridad ante toda falla. Para vuelo inicial preferir radio comercial o conjunto donante comprobado.
+## 1. Configuración indispensable de placas en Arduino IDE
+- **`TX/TX.ino` (Mando en tierra)**: Placa `ESP32 Dev Module`, velocidad `115200`.
+- **`RX/RX.ino` (Receptor embarcado)**: Placa `ESP32C3 Dev Module`, **activar obligatoriamente `Tools -> USB CDC On Boot -> Enabled`** (el ESP32-C3 SuperMini usa USB nativo en `GPIO18/19`; sin esta opción el Monitor Serie no mostrará la dirección MAC).
+- **`IMU/IMU.ino` (Laboratorio Etapa 3)**: Compila tanto para `ESP32C3 Dev Module` (usando automáticamente `SDA=GPIO1`, `SCL=GPIO10`) como para `ESP32 Dev Module` (`SDA=GPIO21`, `SCL=GPIO22`).
 
-Referencias: https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/espnow.html ; https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html ; https://madflight.com/Getting-Started/
+## 2. Mapa de pines unificado del `ESP32-C3 SuperMini` (Etapas 1 a 3 sin recablear)
+| Pin | Función en AeroLab v0.4 | Notas eléctricas críticas |
+|---|---|---|
+| `3V3` | Salida regulada Buck-Boost `3.3 V` (`≥600 mA`) | No alimentar desde USB y `3V3` externo simultáneamente. |
+| `GND` | Retorno común en estrella | Unir con batería, servos y fuente de `Q1` (MOSFET). |
+| `GPIO0` | `ADC1_CH0` ← Divisor `VBAT` (`100k / 100k + 100nF`) | Conectar **después** del interruptor maestro para no inyectar tensión con `VDD=0`. |
+| `GPIO1` | `I²C SDA` ↔ `MPU6050` (Etapa 3) | Lógica `3.3 V` exclusivamente. |
+| `GPIO3` | `PWM Motor` (`10 kHz`) → `Rg 100 Ω` a puerta MOSFET | Colocar `Rpd 100 kΩ` a `GND` para mantener motor apagado durante el reset. |
+| `GPIO4` | `LED estado externo` → `330 Ω` + LED rojo a `GND` | Parpadeo lento = sin MAC; pulso corto = enlace desarmado; fijo = armado; rápido = batería baja. |
+| `GPIO5` | `PWM Elevador` (`50 Hz`, `1000–2000 µs`) | Alimentar potencia del servo directo desde `BAT+ 1S` (no desde el pin `3V3`). |
+| `GPIO6` | `PWM Timón` (`50 Hz`, `1000–2000 µs`) | Ídem. |
+| `GPIO7` | `PWM Alerones` (`50 Hz`, Etapa 2) | Ídem. |
+| `GPIO10` | `I²C SCL` ↔ `MPU6050` (Etapa 3) | Lógica `3.3 V`. |
+| `GPIO2, 8, 9` | **RESERVADOS (NO USAR)** | Pines de *strapping* del arranque del ESP32-C3 (`GPIO8` tiene el LED onboard invertido). |
+| `GPIO18, 19` | **RESERVADOS (NO USAR)** | Líneas `USB D-` y `USB D+` nativas. |
+
+## 3. Emparejamiento y pruebas de seguridad en Fase 1A (SIN hélice)
+1. Carga `TX.ino` y `RX.ino` con la batería desconectada. Abre el Monitor Serie (`115200`): cada placa imprime su `MAC local` cada 2 segundos mientras `peer[]` siga en ceros.
+2. Copia la MAC del `RX` en `peer[]` de `TX.ino`, y la MAC del `TX` en `peer[]` de `RX.ino`. Personaliza los 16 bytes de `pmk` y `lmk` con valores idénticos en ambos sketches y vuelve a cargar.
+3. En `TX`, alimenta los potenciómetros y joysticks **únicamente a `3.3 V`**. Verifica en el Monitor Serie los valores `ADC[gas, elev, rud, ail]` y ajusta `mn[]`, `mid[]` y `mx[]`. El pin `GPIO26` a `GND` selecciona **Dual-Rate alto (`±75%`)**; abierto deja **modo Entrenador (`±40%`)** con Expo suave del `25%`.
+4. **Prueba obligatoria de Failsafe y Anti-rearme** (con `ENABLE_MOTOR_OUTPUT = false`, observando LED y servos):
+   - Con gas al mínimo y switch de armado (`GPIO27`) desactivado, verifica `armado=0` y pulso corto en el LED del RX.
+   - Activa switch de armado con gas `≤ 3%` → el LED queda fijo (`armado=1`) y los servos responden.
+   - Apaga o desconecta el `TX` → en `≤ 200 ms` el `RX` pasa a `armado=0`, centra servos a `1500 µs` y apaga motor.
+   - Vuelve a encender el `TX` dejando el switch en posición *armado* → **el `RX` NO debe armarse** hasta que pases primero el switch a *desarmado*, bajes gas al mínimo y vuelvas a armar.
+
+## 4. Mejoras respecto a v0.3
+- **Integridad `CRC-16/CCITT`** en cada paquete de control y telemetría.
+- **Histéresis de reconexión** (`3` paquetes válidos consecutivos antes de permitir rearme).
+- **Telemetría bidireccional ESP-NOW (`4 Hz`)**: el `RX` devuelve `VBAT (mV)` y alerta de batería baja (`< 3.45 V` bajo carga) al Monitor Serie del `TX` y mediante parpadeo rápido del LED.
+- **Filtro `DLPF 44 Hz` en `IMU.ino`** y compatibilidad dual automática con `ESP32-C3` y `ESP32`.
+- **Nota importante de vuelo**: No habilitar `ENABLE_MOTOR_OUTPUT = true` hasta la Fase 1C en bancada fija. Para el primer vuelo al aire libre, realiza siempre una prueba de alcance en tierra (*Range Check* ≥ 60–80 m en distintas orientaciones) o considera la **Ruta Comercial 1S (`FlySky FS-i6X + micro-RX FS2A`)** descrita en el manual.

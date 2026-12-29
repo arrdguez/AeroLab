@@ -1,0 +1,2578 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AeroLab v0.4 · Del planeador de espuma al avión radiocontrolado</title>
+  <style>
+:root {
+  --ink: #163747;
+  --muted: #54707e;
+  --teal: #157e83;
+  --teal-dark: #0f5f63;
+  --navy: #123b50;
+  --paper: #f1f6f7;
+  --line: #d8e5e8;
+  --gold: #b77b36;
+  --green: #247b6c;
+  --red: #a94437;
+  --purple: #6b4e9b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.55;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+  outline: 3px solid #efb76e;
+  outline-offset: 2px;
+}
+a { color: #126b80; }
+header {
+  background: linear-gradient(135deg, #103447 0%, #164c64 100%);
+  color: #fff;
+  padding: 20px max(20px, calc((100vw - 1240px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+header strong { font-size: 25px; letter-spacing: 0.3px; }
+header small { display: block; color: #c4dee8; font-size: 13px; margin-top: 2px; }
+header .right { font-size: 12.5px; color: #c4dee8; text-align: right; line-height: 1.4; }
+nav {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 9px max(15px, calc((100vw - 1240px) / 2));
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 6px rgba(18, 59, 80, 0.05);
+}
+nav button {
+  white-space: nowrap;
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 13px;
+  background: transparent;
+  color: #466472;
+  font-weight: 650;
+  font-size: 13.5px;
+  transition: background 0.15s, color 0.15s;
+}
+nav button:hover { background: #f0f7f7; }
+nav button[aria-selected="true"] {
+  background: #e2f2f2;
+  color: #0e656c;
+}
+main { max-width: 1240px; margin: auto; padding: 24px 18px 52px; }
+.panel[hidden] { display: none; }
+.intro { margin: 0 0 18px; }
+h1 { font-size: 29px; letter-spacing: -0.6px; margin: 0 0 6px; line-height: 1.2; color: var(--navy); }
+h2 { font-size: 19.5px; margin: 0 0 10px; line-height: 1.3; color: var(--navy); }
+h3 { font-size: 15.5px; margin: 14px 0 7px; color: var(--ink); }
+p { margin: 0 0 10px; }
+.muted, small { color: var(--muted); }
+.small { font-size: 12.5px; }
+.label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  font-weight: 750;
+  color: var(--teal);
+  margin-bottom: 4px;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 18px;
+  box-shadow: 0 2px 8px rgba(23, 60, 81, 0.05);
+  min-width: 0;
+}
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.grid.wide { grid-template-columns: 1.35fr 1fr; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+.grid.four { grid-template-columns: repeat(4, 1fr); }
+.span { grid-column: 1 / -1; }
+.note, .warn, .good, .theory {
+  border-left: 4px solid var(--teal);
+  padding: 11px 14px;
+  background: #edf6f6;
+  border-radius: 5px;
+  font-size: 13.5px;
+  margin: 12px 0;
+}
+.warn { border-color: var(--gold); background: #fff5e6; }
+.good { border-color: var(--green); background: #eaf6ef; }
+.theory { border-color: var(--purple); background: #f4f1fa; }
+.danger-box { border-left: 4px solid var(--red); padding: 11px 14px; background: #fdf0ee; border-radius: 5px; font-size: 13.5px; margin: 12px 0; }
+.danger { color: var(--red); }
+.ok { color: var(--green); }
+.metric {
+  background: #f1f6f8;
+  border: 1px solid #e2ecef;
+  border-radius: 9px;
+  padding: 11px 12px;
+  min-width: 0;
+}
+.metric small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.metric strong {
+  display: block;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  margin-top: 5px;
+  color: var(--navy);
+}
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.metrics.four { grid-template-columns: repeat(4, 1fr); }
+.control { margin: 10px 0; }
+.control label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.control output {
+  color: var(--teal-dark);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+input[type="range"] { width: 100%; accent-color: var(--teal); }
+input[type="number"], input[type="text"], input[type="date"], select, textarea {
+  width: 100%;
+  border: 1px solid #c5d8dd;
+  border-radius: 6px;
+  padding: 7px 9px;
+  color: var(--ink);
+  background: #fff;
+}
+input[type="checkbox"] { accent-color: var(--teal); width: 17px; height: 17px; flex: none; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn {
+  background: var(--teal);
+  color: #fff;
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 13px;
+  font-weight: 650;
+  font-size: 13.5px;
+}
+.btn:hover:not(:disabled) { background: var(--teal-dark); }
+.btn.secondary {
+  background: #fff;
+  border: 1px solid #c4d7dc;
+  color: var(--ink);
+}
+.btn.secondary:hover:not(:disabled) { background: #f2f8f9; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.selected { background: #dff0f0; color: #0d6269; border-color: #8cc6c9; }
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border-bottom: 1px solid #e7eff1;
+  padding: 8px 0;
+  font-size: 13.8px;
+}
+.check input { margin-top: 3px; }
+.bar { height: 9px; border-radius: 8px; background: #dae7e9; overflow: hidden; margin: 10px 0; }
+.bar div { height: 100%; background: linear-gradient(90deg, #157e83, #249b87); transition: width 0.2s; }
+.phase-list { display: grid; gap: 8px; }
+.phase {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  text-align: left;
+  background: #fff;
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+}
+.phase.active { border: 2px solid var(--teal); background: #eef8f7; }
+.phase .num { font-weight: 800; color: var(--teal); font-size: 17px; }
+.phase .state { font-size: 11px; color: var(--muted); font-weight: 600; }
+.phase.done .state { color: var(--green); }
+.phase b, .phase small { display: block; }
+.steps-ol { margin: 8px 0 12px; padding-left: 20px; font-size: 13.6px; }
+.steps-ol li { margin-bottom: 6px; }
+.diagram { width: 100%; height: auto; display: block; background: #f2f8f9; border-radius: 10px; border: 1px solid #e1ecef; }
+.diagram svg { display: block; width: 100%; height: auto; }
+canvas { display: block; width: 100%; border-radius: 10px; background: #edf5f7; border: 1px solid #dfecee; }
+canvas.scene { height: 340px; }
+canvas.plot { height: 225px; }
+canvas.wave { height: 155px; }
+canvas.mini { height: 170px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th {
+  background: #e6f0f2;
+  text-align: left;
+  color: #24485a;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 9px 8px;
+}
+td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+td input[type="number"] { min-width: 68px; width: 84px !important; }
+td a { font-weight: 650; }
+td small { display: block; }
+.formula {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12.8px;
+  background: #ecf3f5;
+  border: 1px solid #d7e5e9;
+  padding: 11px 13px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+.pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.pill {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #c5d9de;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+}
+.pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+.rc-card {
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  padding: 14px;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.rc-card.highlight {
+  border-color: var(--teal);
+  background: #f3fbfa;
+  box-shadow: 0 3px 12px rgba(21, 126, 131, 0.12);
+}
+.badge {
+  font-size: 11px;
+  color: var(--navy);
+  display: inline-block;
+  background: #e5eff2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 650;
+}
+.badge.green { background: #dff2e8; color: #196152; }
+.badge.warn { background: #fcecd2; color: #8c5818; }
+.badge.red { background: #fae1dd; color: #8f2d22; }
+.video { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.video .play {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: #e5f1f3;
+  border-radius: 8px;
+  font-size: 17px;
+  color: var(--teal);
+}
+.video a { font-weight: 700; }
+.legend { display: flex; gap: 13px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 8px 0; }
+.dot { width: 10px; height: 10px; display: inline-block; border-radius: 2px; margin-right: 4px; }
+.safety { font-size: 12px; color: #4c6471; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 20px; }
+footer { padding: 18px; text-align: center; font-size: 12px; color: var(--muted); }
+details summary { cursor: pointer; font-weight: 650; color: var(--navy); padding: 6px 0; }
+
+@media (max-width: 820px) {
+  .grid, .grid.wide, .grid.three, .grid.four { grid-template-columns: 1fr; }
+  .metrics, .metrics.four { grid-template-columns: repeat(2, 1fr); }
+  header .right { display: none; }
+  main { padding: 16px 12px; }
+  .card { padding: 14px; }
+  h1 { font-size: 24px; }
+  canvas.scene { height: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
+@media print {
+  header, nav, .no-print, footer { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  main { max-width: 100%; padding: 0; }
+  .panel[hidden] { display: none !important; }
+  #ruta, #bitacora { display: block !important; }
+  .card { box-shadow: none; border: 1px solid #999; break-inside: avoid; margin-bottom: 12px; }
+}
+
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <strong>AeroLab <span style="font-weight:400;color:#9cd2d1">/ v0.4</span></strong>
+    <small>Laboratorio interactivo y guía de taller · Del planeador de espuma al avión RC</small>
+  </div>
+  <div class="right">Edición revisada · Diciembre 2026<br>100% sin conexión · Adulto + joven (10–13 años)</div>
+</header>
+
+<nav aria-label="Laboratorios" id="nav"></nav>
+
+<main>
+  <!-- 1. RUTA Y CONSTRUCCIÓN -->
+  <section class="panel" id="ruta">
+    <div class="intro">
+      <div class="label">Guía paso a paso · 6 puertas de avance</div>
+      <h1>Construye y valida una sola cosa a la vez</h1>
+      <p class="muted">En ingeniería aeronáutica nunca se cambian tres cosas al mismo tiempo. Sigue las fases en orden: el joven mide, predice en el simulador y registra; el adulto ejecuta cortes, soldadura, carga de LiPo y pruebas con hélice.</p>
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <h2>Mapa de fases del proyecto</h2>
+        <div class="bar"><div id="routebar" style="width:0%"></div></div>
+        <p class="small" id="progress"></p>
+        <div class="phase-list" id="phaselist"></div>
+      </div>
+
+      <div class="card">
+        <div class="label" id="phaseid"></div>
+        <h2 id="phasetitle"></h2>
+        <p id="phasegoal"></p>
+        <div class="theory" id="phasewhy"></div>
+        <h3>¿Qué hacemos paso a paso en el taller?</h3>
+        <ol class="steps-ol" id="phasesteps"></ol>
+        <h3>Pruebas físicas antes de avanzar</h3>
+        <div id="checks"></div>
+        <div class="warn" id="phasegate"></div>
+        <div class="row no-print">
+          <button class="btn" id="complete">Registrar fase superada</button>
+          <button class="btn secondary" id="openlab">Ir al simulador de esta fase</button>
+        </div>
+        <p class="small" id="phasehint" style="margin-top:8px"></p>
+      </div>
+
+      <div class="card span">
+        <h2>Ficha geométrica de tu avión + Asistente de ala trapezoidal</h2>
+        <p class="small muted">Casi ningún planeador comercial tiene un ala rectangular perfecta: suele ser más ancha junto al fuselaje (<b>cuerda raíz</b>) y más estrecha en la punta (<b>cuerda punta</b>). Ingresa ambas medidas y pulsa <em>Calcular trapecio</em>, o escribe tu área medida directamente.</p>
+        <div class="grid wide" style="margin-top:12px;margin-bottom:0">
+          <div>
+            <div class="grid three" id="measuregrid"></div>
+            <div class="row no-print" style="margin-top:10px">
+              <button class="btn secondary" id="calctrap">Calcular Área y CMA del trapecio</button>
+              <button class="btn" id="applymeasure">Aplicar medidas a los simuladores</button>
+              <button class="btn secondary" id="example">Restaurar ejemplo (45 cm)</button>
+            </div>
+            <div class="row no-print" style="margin-top:8px">
+              <button class="btn secondary" id="export">Exportar respaldo (.json)</button>
+              <button class="btn secondary" id="importbtn">Importar respaldo (.json)</button>
+              <input type="file" id="importfile" accept=".json,application/json" hidden>
+              <button class="btn secondary" id="printbtn">Imprimir ficha y checklist</button>
+            </div>
+            <p class="small" id="measuremsg" style="margin-top:8px"></p>
+          </div>
+          <div>
+            <canvas id="wingcanvas" class="mini" aria-label="Vista en planta a escala del ala y ubicación de la CMA y el CG"></canvas>
+            <div class="formula" id="wingformula" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. QUÉ RADIO ELEGIR (COMPARADOR + CASO 3B ULTRAX RC) -->
+  <section class="panel" id="radio" hidden>
+    <div class="intro">
+      <div class="label">Decisión estratégica antes de comprar</div>
+      <h1>¿Fabricar el mando, comprar una radio real o usar un juguete de Tiendas 3B?</h1>
+      <p class="muted">Elegir bien el sistema de Radio Control (RC) evita gastar doble o perder el avión en el primer lanzamiento. Filtra según tu objetivo principal.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="label">Filtra según tu prioridad</div>
+      <div class="pill-group" id="rcgoals">
+        <button class="pill active" data-goal="all">Ver todas las opciones</button>
+        <button class="pill" data-goal="volar">Volar seguro en parque sin frustración</button>
+        <button class="pill" data-goal="aprender">Aprender electrónica, ESP32 y código</button>
+        <button class="pill" data-goal="3b">¿Sirve el helicóptero ULTRAX RC de Tiendas 3B?</button>
+        <button class="pill" data-goal="presupuesto">Presupuesto mínimo</button>
+        <button class="pill" data-goal="reutilizar">Invertir a largo plazo (simulador + futuros aviones)</button>
+      </div>
+      <div class="grid" id="rccards" style="margin-top:12px;margin-bottom:0"></div>
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <div class="label">Análisis a fondo · "Los Irrepetibles"</div>
+        <h2>Radiografía técnica del helicóptero ULTRAX RC de Tiendas 3B</h2>
+        <p>En temporada llega a sucursales físicas de Tiendas 3B este helicóptero de iniciación (~$129–$199 MXN) con batería interna recargable de <b>3.7 V (1S) por USB</b>, mando de <b>2 pilas AAA</b>, luces LED y <b>estabilizador giroscópico</b>. Es tentador pensar en desarmarlo para nuestro avión, pero veamos qué tiene realmente por dentro:</p>
+        <div class="danger-box">
+          <strong>3 razones físicas por las que NO sirve como radio donante de un avión exterior:</strong>
+          <ol class="steps-ol" style="margin-bottom:0">
+            <li><b>Cero salidas para servos (PWM 50 Hz):</b> Un avión entrenador necesita mover superficies (elevador y timón) con servos de 3 cables. La plaquita del helicóptero solo tiene transistores para girar micromotores DC con engranes (rotor superior, inferior y un diminuto motor de cola).</li>
+            <li><b>Enlace de sala (infrarrojo o RF ultracorta):</b> Los controles económicos de 2×AAA suelen usar LEDs infrarrojos (cuyo sensor en el helicóptero <b>queda totalmente cegado bajo la luz del sol</b> a pocos metros) o radio de juguete sin alcance ni <em>failsafe</em> para un parque abierto.</li>
+            <li><b>Motores pensados para engranes, no para hélice directa:</b> Aunque en YouTube existen aviones que giran acelerando dos motores en las alas (<em>empuje diferencial</em>), los motores coaxiales de sala y su mini-celda (~100 mAh) carecen de empuje directo y dejan al avión sin control de cabeceo (elevador) ante cualquier brisa.</li>
+          </ol>
+        </div>
+        <div class="good">
+          <strong>¿Cuándo SÍ es una gran compra en el 3B?</strong>
+          1) Para que el niño entrene en la sala <b>suavidad en el dedo del acelerador</b> sin riesgo (¡y guarda tu ticket, 3B respeta garantía en tienda!).
+          2) Si algún día se rompe el chasis plástico, sirve como <b>práctica de disección en mesa</b> para observar en vivo una celda LiPo 3.7 V, su circuito de carga USB de 4.2 V, motores <em>coreless</em> y un giróscopo MEMS.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Recomendación práctica AeroLab</div>
+        <h2>La regla de oro para decidir en 1 minuto</h2>
+        <div class="note">
+          <strong>Si tu meta principal es que el avión VUELE bien a la primera y dure:</strong><br>
+          Ve por la <b>Ruta B Comercial 1S</b>: Radio <code>FlySky FS-i6X</code> + micro-receptor <code>FS2A 4CH PWM</code> (0.9 g, soporta 1S directo sin regulador Buck-Boost) + <code>Micro-ESC brushed 1S 5A</code> (1.2 g). El avión queda pesando <b>44.0 g</b> (3.4 g menos que el DIY), tienes >300 m de alcance real, trims en los dedos y puedes conectar el mando a la PC para entrenar gratis en <em>PicaSim</em>.
+        </div>
+        <div class="theory">
+          <strong>Si tu meta principal es un laboratorio padre-hijo de programación y circuitos:</strong><br>
+          Construye la <b>Ruta A DIY (`ESP32 + ESP32-C3`)</b> en las Fases 1A y 1B sobre la mesa. Entenderán desde adentro cómo viajan los paquetes cifrados con CRC16, cómo funciona un pulso de 1500 µs y cómo actúa un failsafe. Antes de volar al aire libre, completen sin atajos la prueba de 60–80 m en tierra.
+        </div>
+        <div class="warn">
+          <strong>¿Y mezclar ambas? (Ruta Híbrida):</strong><br>
+          Muchos constructores vuelan seguros con el micro-receptor <code>FS2A</code> de 0.9 g y usan el <code>ESP32-C3 + MPU6050</code> en mesa (Etapa 3) como banco de telemetría y control PID sin arriesgar la aeronave.
+        </div>
+      </div>
+
+      <div class="card span">
+        <h2>Tabla comparativa directa de las 5 opciones</h2>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ruta</th>
+                <th>Costo avión Et. 1</th>
+                <th>Masa avión</th>
+                <th>Alcance exterior</th>
+                <th>Mueve servos 50 Hz</th>
+                <th>Veredicto</th>
+              </tr>
+            </thead>
+            <tbody id="rctable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. AERODINÁMICA Y PLANEO -->
+  <section class="panel" id="vuelo" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 01 · Física del vuelo fácil de entender</div>
+      <h1>¿Cómo sostiene el aire a un avión y por qué entra en pérdida?</h1>
+      <p class="muted">Explora cómo interactúan la velocidad, el ángulo del ala y la altitud de tu ciudad (¡no es lo mismo volar en la playa que en CDMX o Toluca!).</p>
+    </div>
+
+    <div class="theory">
+      <strong>La idea intuitiva (la mano por la ventana del coche):</strong> Si sacas la mano plana a 20 km/h apenas sientes fuerza; a 40 km/h (el doble de velocidad) el aire empuja <b>cuatro veces más fuerte</b> porque la sustentación crece con la velocidad al cuadrado (<b>V²</b>). Si inclinas un poco los dedos hacia arriba (<b>ángulo de ataque α</b>), el aire es desviado hacia abajo y empuja tu mano hacia arriba. Pero si la inclinas demasiado (>13°), el aire ya no puede seguir la curva, se despega formando remolinos (<b>entrada en pérdida</b>), la sustentación se desploma y la resistencia se dispara.
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <h2>Flujo sobre el perfil y equilibrio de fuerzas</h2>
+        <canvas id="flow" class="plot" aria-label="Simulación conceptual de líneas de flujo, sustentación, resistencia y pérdida"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#157e83"></i>Sustentación (L)</span>
+          <span><i class="dot" style="background:#a94437"></i>Resistencia (D)</span>
+          <span><i class="dot" style="background:#b77b36"></i>Ángulo de ataque (α)</span>
+        </div>
+        <div class="metrics four" id="aerometrics"></div>
+        <div id="aerostatus" class="note"></div>
+
+        <h3>Eficiencia de planeo (L / D) según el ángulo</h3>
+        <canvas id="ldplot" class="mini" aria-label="Curva de relación planeo L sobre D"></canvas>
+        <p class="small muted">El pico de la curva <b>L/D</b> indica el ángulo donde el avión recorre más metros horizontales por cada metro que desciende, y donde necesita menos motor para mantenerse en el aire.</p>
+      </div>
+
+      <div class="card">
+        <h2>Condiciones de vuelo y altitud</h2>
+        <div class="label">Presets de densidad del aire (ρ) por altitud</div>
+        <div class="pill-group" id="altpresets"></div>
+        <div id="aeroctrl"></div>
+        <div class="formula">
+          L = ½ · ρ · V² · S · C<sub>L</sub>(α) &nbsp;|&nbsp; D = ½ · ρ · V² · S · C<sub>D</sub>(α)<br>
+          C<sub>D</sub> = C<sub>D0</sub> + C<sub>L</sub>² / (π · e · AR) &nbsp;|&nbsp; V<sub>pérdida</sub> = √[ 2·m·g / (ρ·S·C<sub>Lmáx</sub>) ]
+        </div>
+        <h3>Curva de sustentación C<sub>L</sub> y resistencia C<sub>D</sub></h3>
+        <canvas id="clplot" class="mini" aria-label="Curvas de CL y CD en función del ángulo de ataque"></canvas>
+        <p class="small muted">Verde: C<sub>L</sub> (máx. 0.90 a 13°). Rojo: C<sub>D</sub>×3 ampliado para visualizar cómo se dispara la resistencia al entrar en pérdida.</p>
+      </div>
+
+      <div class="card">
+        <div class="label">Puente con el mundo real · Fase 0</div>
+        <h2>Calculadora de tu lanzamiento en el parque</h2>
+        <p class="small muted">Lanza tu planeador sin electrónica en línea recta desde la altura de tus hombros, mide con pasos largos o cinta dónde tocó el pasto y cronometra el vuelo:</p>
+        <div class="grid three">
+          <div><label class="small" for="exp_h">Altura mano h (m)</label><input type="number" id="exp_h" step="0.1" min="0.3" max="10" value="1.5"></div>
+          <div><label class="small" for="exp_d">Distancia d (m)</label><input type="number" id="exp_d" step="0.1" min="0.5" max="80" value="11.0"></div>
+          <div><label class="small" for="exp_t">Tiempo t (s)</label><input type="number" id="exp_t" step="0.1" min="0.2" max="20" value="2.1"></div>
+        </div>
+        <div class="metrics" id="expmetrics"></div>
+        <div class="note" id="expnote"></div>
+        <button class="btn secondary no-print" id="exp_log_btn">Guardar este planeo en la Bitácora</button>
+      </div>
+
+      <div class="card">
+        <div class="label">Etapa 2 · Maniobras</div>
+        <h2>¿Por qué el avión entra antes en pérdida al girar?</h2>
+        <p class="small muted">Al inclinar las alas un ángulo <b>φ</b> para virar, la sustentación se inclina: solo la parte vertical sostiene el peso, así que el ala debe cargar más fuerza (factor de carga <b>n = 1/cos φ</b>) y necesita volar más rápido.</p>
+        <div id="bankctrl"></div>
+        <div class="metrics" id="bankmetrics"></div>
+        <div class="formula">n = 1 / cos(φ) &nbsp;→&nbsp; V<sub>pérdida,giro</sub> = V<sub>pérdida,recto</sub> · √n</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PESO, CG Y ESTABILIDAD -->
+  <section class="panel" id="balance" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 02 · Equilibrio longitudinal y espacio físico</div>
+      <h1>El subibaja invisible: Centro de Gravedad y Punto Neutro</h1>
+      <p class="muted">Un avión bien construido con el CG atrasado es casi imposible de volar. Aprende a equilibrarlo moviendo la batería dentro del hueco real de la cabina, sin añadir peso muerto.</p>
+    </div>
+
+    <div class="theory">
+      <strong>Dos reglas simples (el subibaja y el dardo):</strong><br>
+      1) <b>El subibaja (momentos):</b> Un motor de 6 g colocado 60 mm delante del ala empuja la nariz hacia abajo tanto como 12 g colocados a 30 mm detrás (<code>6×60 = 12×30 = 360 g·mm</code>).<br>
+      2) <b>El dardo con plumas (estabilidad):</b> Lanza un dardo al revés (con el peso atrás y las plumas adelante) y se dará vuelta solo en el aire. En un avión, el <b>Centro de Gravedad (CG)</b> debe ir siempre un poco <b>delante del Punto Neutro</b> aerodinámico (típicamente entre <b>25% y 30% de la CMA</b>) para que la cola actúe como las plumas del dardo y enderece el avión ante una ráfaga.
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <h2>Mapa de masas y espacio disponible en cabina</h2>
+        <canvas id="balancecanvas" class="scene" aria-label="Distribución longitudinal de componentes, hueco de cabina y CG"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#248879"></i>CG objetivo</span>
+          <span><i class="dot" style="background:#b5443f"></i>CG actual</span>
+          <span><i class="dot" style="background:#6b4e9b"></i>Punto Neutro est.</span>
+          <span><i class="dot" style="background:#dca655"></i>Batería LiPo</span>
+          <span><i class="dot" style="background:#cbe7d8"></i>Hueco cabina</span>
+        </div>
+        <div class="metrics" id="cgmetrics"></div>
+        <div id="cgstatus" class="warn"></div>
+        <div class="row no-print">
+          <button class="btn" id="solvebat">Calcular dónde poner la batería</button>
+          <button class="btn secondary" id="applybat" disabled>Mover batería a esa posición</button>
+          <button class="btn secondary" id="usemass">Enviar masa total a Aerodinámica</button>
+          <button class="btn secondary" id="resetcg">Restaurar ejemplo</button>
+        </div>
+        <p class="small" id="batsolve" style="margin-top:8px"></p>
+
+        <h3>Estimador de estabilidad de cola (Punto Neutro y Margen Estático)</h3>
+        <div class="grid">
+          <div><label class="small" for="tail_sh">Área estabilizador horiz. S<sub>h</sub> (dm²)</label><input type="number" id="tail_sh" step="0.05" min="0.1" max="5" value="0.75"></div>
+          <div><label class="small" for="tail_lh">Brazo a la cola l<sub>h</sub> (mm desde ¼ CMA)</label><input type="number" id="tail_lh" step="5" min="50" max="600" value="210"></div>
+        </div>
+        <div class="metrics" id="tailmetrics"></div>
+      </div>
+
+      <div class="card">
+        <h2>Componentes embarcados (se guardan automáticamente)</h2>
+        <label class="small" for="configphase">Cargar plantilla por etapa / ruta de radio</label>
+        <select id="configphase">
+          <option value="0">Fase 0 · Planeador vacío (20.0 g)</option>
+          <option value="1B">Fase 1B · Planeador RC con servos, sin motor (37.9 g)</option>
+          <option value="1C" selected>Fase 1C · Ruta A DIY ESP32-C3 completa (47.4 g)</option>
+          <option value="1C_FS2A">Fase 1C · Ruta B Comercial FlySky FS2A 1S (44.0 g)</option>
+          <option value="2">Etapa 2 · Cuarto canal con alerones (51.1 g)</option>
+          <option value="3">Etapa 3 · Con IMU MPU6050 embarcada (54.1 g)</option>
+        </select>
+        <div id="cgctrl"></div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Componente</th><th>Masa (g)</th><th>x (mm)</th><th>Momento</th></tr></thead>
+            <tbody id="cgrows"></tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top:8px">Datum <code>x = 0 mm</code> en el borde de ataque de la CMA: valores negativos están hacia la nariz y positivos hacia la cola.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MANDOS 3D, DUAL-RATES/EXPO Y VARILLAJE -->
+  <section class="panel" id="mandos" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 03 · Cinemática 3D, pulsos PWM y ventaja mecánica</div>
+      <h1>Cómo viaja tu orden desde el dedo hasta el aire</h1>
+      <p class="muted">Comprueba el sentido correcto de cada superficie parándote detrás del avión, ajusta Dual-Rates/Expo para suavizar reacciones y diseña tu varillaje sin forzar los servos.</p>
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>Avión interactivo 3D</h2>
+          <div class="row" id="views">
+            <button class="btn secondary selected" data-view="iso">3D libre</button>
+            <button class="btn secondary" data-view="top">Superior</button>
+            <button class="btn secondary" data-view="side">Lateral</button>
+            <button class="btn secondary" data-view="front">Frontal</button>
+          </div>
+        </div>
+        <canvas id="plane" class="scene" aria-label="Modelo 3D interactivo del avión con elevador, timón y alerones"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#e4a45b"></i>Alerones (alabeo)</span>
+          <span><i class="dot" style="background:#6ba0cc"></i>Elevador (cabeceo)</span>
+          <span><i class="dot" style="background:#a689cf"></i>Timón (guiñada)</span>
+          <span><i class="dot" style="background:#2c8e78"></i>CG</span>
+        </div>
+        <div class="note" id="cmdnote"></div>
+        <p class="small muted">Arrastra con el ratón o el dedo para girar la cámara 3D. Regla de campo: ponte <b>detrás de la cola mirando hacia la nariz</b>; la superficie debe subir o moverse hacia el mismo lado al que tiras de la palanca.</p>
+      </div>
+
+      <div class="card">
+        <h2>Estación de mando, Dual-Rates y señal PWM</h2>
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn secondary selected" id="mode3">Etapa 1 · 3 Canales</button>
+          <button class="btn secondary" id="mode4">Etapa 2 · 4 Canales</button>
+        </div>
+        <div class="label">Recorrido electrónico (Dual-Rate)</div>
+        <div class="pill-group" id="ratesel">
+          <button class="pill active" data-rate="0.4">Entrenador ±40% (1300–1700 µs)</button>
+          <button class="pill" data-rate="0.75">Normal ±75% (1125–1875 µs)</button>
+          <button class="pill" data-rate="1">Máximo 100% (1000–2000 µs)</button>
+        </div>
+        <div id="cmdctrl"></div>
+        <div class="row">
+          <button class="btn secondary" id="neutral">Soltar palancas al centro</button>
+          <button class="btn" id="attitude">Mostrar giro del avión</button>
+        </div>
+
+        <h3 style="margin-top:14px">Osciloscopio de pulso PWM al servo (50 Hz = 20 ms)</h3>
+        <select id="wavechannel">
+          <option value="pitch">Canal Elevador (GPIO5)</option>
+          <option value="yaw">Canal Timón (GPIO6)</option>
+          <option value="roll">Canal Alerones (GPIO7)</option>
+        </select>
+        <canvas id="wave" class="wave" style="margin-top:8px" aria-label="Onda PWM de 20 ms"></canvas>
+        <div id="waveout" class="formula"></div>
+      </div>
+
+      <div class="card span">
+        <h2>Simulador mecánico: Brazo del servo vs. Horn de la superficie</h2>
+        <p class="small muted">Igual que los cambios de una bicicleta: usar un <b>agujero cercano al centro en el servo (r<sub>servo</sub> pequeño)</b> y un <b>agujero alto en el horn (r<sub>horn</sub> grande)</b> mueve la superficie con más suavidad, multiplica la fuerza del microservo y evita que se trabe o consuma corriente de más.</p>
+        <div class="grid wide" style="margin-bottom:0">
+          <div class="diagram" id="linkage_svg"></div>
+          <div>
+            <div id="linkctrl"></div>
+            <div class="metrics" id="linkmetrics"></div>
+            <div class="formula">δ<sub>superficie</sub> ≈ (r<sub>servo</sub> / r<sub>horn</sub>) · θ<sub>servo</sub> &nbsp;|&nbsp; Ventaja de fuerza ≈ r<sub>horn</sub> / r<sub>servo</sub></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. POTENCIA 1S Y ESQUEMAS -->
+  <section class="panel" id="potencia" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 04 · Ingeniería eléctrica 1S y mapa de pines</div>
+      <h1>Evita el enemigo silencioso: caída de tensión y reinicio en vuelo</h1>
+      <p class="muted">Toda la energía proviene de una sola celda LiPo (3.0 a 4.2 V). Calcula picos de corriente, observa qué pasa cuando la batería va a media carga y revisa los esquemas reales.</p>
+    </div>
+
+    <div class="theory">
+      <strong>La analogía de la manguera (caída de tensión y <em>brownout</em>):</strong> Imagina que la batería es un tinaco y los cables/conectores son una tubería estrecha con resistencia <b>R</b>. Si abres de golpe la llave del motor y los servos al mismo tiempo (corriente pico <b>I ≈ 3.1 A</b>), se pierde presión en el camino (<b>ΔV = I · R</b>). Si la batería estaba a 3.5 V y pierdes 0.45 V en cables finos o conectores malos, llegan solo 3.05 V: el receptor puede apagarse un instante en pleno vuelo (<em>brownout</em>). Por eso usamos cables cortos 24–26 AWG, un regulador <b>Buck-Boost 3.3 V</b> y un capacitor de reserva <b>C<sub>bulk</sub> de 220 µF</b>.
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <h2>Esquemáticos y mapa de pines unificado</h2>
+        <div class="pill-group" id="schem_tabs">
+          <button class="pill active" data-schem="pinout">Pinout ESP32-C3 (Et. 1–3)</button>
+          <button class="pill" data-schem="mosfet">Driver Motor + C_bulk 220µF</button>
+          <button class="pill" data-schem="divisor">Divisor VBAT + Corte Maestro</button>
+          <button class="pill" data-schem="led">Indicador LED GPIO4</button>
+        </div>
+        <div class="diagram" id="schem_view"></div>
+
+        <h3>Tensión real bajo carga pico según estado de la batería</h3>
+        <canvas id="sagcanvas" class="mini" aria-label="Gráfica de caída de tensión al 100%, 50% y 20% de batería"></canvas>
+        <div class="metrics" id="powmetrics"></div>
+        <div class="note" id="powstatus"></div>
+      </div>
+
+      <div class="card">
+        <h2>Calculadora eléctrica 1S</h2>
+        <div id="powctrl"></div>
+        <div class="formula" id="powformula"></div>
+        <div class="warn">
+          <strong>Seguridad LiPo 1S:</strong> Nunca cargues una celda de 250 mAh con un cargador genérico de 1 A (4C): usa <b>100–250 mA (≤1C)</b> sobre superficie no inflamable y con un adulto presente. Jamás perfores, cortocircuites ni vueles una celda hinchada.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ESTABILIZACIÓN PID -->
+  <section class="panel" id="estab" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 05 · Sensores inerciales, vibración y control realimentado</div>
+      <h1>Cómo endereza un controlador PID una ráfaga de viento</h1>
+      <p class="muted">Compara en vivo el avión libre (línea gris punteada) frente al avión asistido por PID (línea verde) y descubre por qué el filtro digital DLPF del MPU6050 es vital cuando gira el motor.</p>
+    </div>
+
+    <div class="theory">
+      <strong>¿Qué hace cada letra del PID en palabras sencillas?</strong><br>
+      • <b>P (Proporcional = un resorte):</b> Empuja el elevador en contra del error actual. Si es muy pequeño corrige flojo; si es enorme rebota.<br>
+      • <b>D (Derivativo = un amortiguador de puerta):</b> Frena la velocidad de cabeceo antes de pasarse del centro. <em>Peligro:</em> amplifica las vibraciones del motor si no activas el filtro paso-bajo (<b>DLPF 44 Hz</b>).<br>
+      • <b>I (Integral = la memoria):</b> Corrige errores pequeños que persisten (como un ligero desajuste de trim), con límite anti-saturación (<em>anti-windup</em>).
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <h2>Respuesta ante perturbación (Con PID vs. Sin control)</h2>
+        <canvas id="pidscene" class="scene" aria-label="Animación lateral del avión corrigiendo cabeceo"></canvas>
+        <canvas id="pidplot" class="plot" style="margin-top:10px" aria-label="Comparativa temporal con PID y sin control"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#157e83"></i>Ángulo con PID activo</span>
+          <span><i class="dot" style="background:#8b9da6"></i>Respuesta natural sin control</span>
+          <span><i class="dot" style="background:#b77b36"></i>Deflexión mando u</span>
+        </div>
+        <div class="metrics" id="pidmetrics"></div>
+        <div class="row no-print">
+          <button class="btn" id="pidstart">Reiniciar ensayo (15°)</button>
+          <button class="btn secondary" id="pidpause">Pausar / Continuar</button>
+          <button class="btn secondary" id="pidkick">Ráfaga de viento (+12°)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ajuste de ganancias y vibración de motor</h2>
+        <div id="pidctrl"></div>
+        <label class="check"><input type="checkbox" id="pidon" checked> Activar lazo de estabilización PID</label>
+        <label class="check"><input type="checkbox" id="dlpfon" checked> Activar filtro digital MPU6050 (<code>DLPF = 44 Hz</code> contra vibración)</label>
+        <div class="formula">
+          e = θ<sub>ref</sub> − θ<sub>medido</sub> &nbsp;|&nbsp; u = sat( K<sub>p</sub>·e + K<sub>i</sub>·∫e dt − K<sub>d</sub>·ω<sub>filtrada</sub> )<br>
+          Planta didáctica: θ̈ = −0.85·θ − 0.55·θ̇ + 3.0·u
+        </div>
+        <div class="note" id="pidhint">Prueba subir la <b>Vibración de motor</b> y desactivar la casilla <b>DLPF 44 Hz</b> con K<sub>d</sub> alto: verás cómo el elevador tiembla violentamente igual que ocurre en banco real si olvidas configurar el registro <code>0x1A</code> del MPU6050.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. COMPRAS (BOM) -->
+  <section class="panel" id="compras" hidden>
+    <div class="intro">
+      <div class="label">Presupuesto incremental en MXN</div>
+      <h1>Compra por etapas, solo después de superar la Fase 0</h1>
+      <p class="muted">Pon en cantidad <code>0</code> o precio <code>$0</code> lo que ya tengas en casa (por ejemplo planeador, power bank o cautín). Los cambios se guardan en este navegador.</p>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div style="min-width:240px">
+          <label for="filterbom" class="small">Filtrar lista de materiales</label>
+          <select id="filterbom">
+            <option value="all">Ruta A DIY · Etapas 1–3 + Herramientas</option>
+            <option value="1">Solo Etapa 1 DIY (avión 3 canales completo)</option>
+            <option value="2">Solo Etapa 2 (cuarto canal: alerones)</option>
+            <option value="3">Solo Etapa 3 (IMU + telemetría)</option>
+            <option value="Herramientas">Solo Herramientas de taller</option>
+            <option value="Alternativa RC">Ruta B Comercial 1S (FlySky FS-i6X + FS2A + ESC 1S)</option>
+            <option value="Juguete 3B">Caso Tiendas 3B (Helicóptero ULTRAX RC)</option>
+          </select>
+        </div>
+        <div class="row no-print">
+          <button class="btn secondary" id="resetbom">Restaurar precios base</button>
+          <button class="btn" id="exportbom">Exportar selección (.csv)</button>
+        </div>
+      </div>
+      <div class="metrics" id="bommetrics"></div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Etapa</th><th>Pieza / búsqueda</th><th>Cant.</th><th>MXN/u</th><th>g/u avión</th><th>Subtotal</th></tr>
+          </thead>
+          <tbody id="bomrows"></tbody>
+        </table>
+      </div>
+      <div class="note">No sumes la Ruta Comercial encima de los bloques de radio DIY: si eliges FlySky + micro-RX <code>FS2A 1S</code> + <code>Micro-ESC 1S</code>, ahorras el ESP32 TX, el ESP32-C3 RX, el Buck-Boost 3.3 V y la etapa MOSFET (~$538–$931 MXN y 3.4 g menos en el avión).</div>
+    </div>
+  </section>
+
+  <!-- 9. BITÁCORA DE CAMPO Y RECURSOS -->
+  <section class="panel" id="bitacora" hidden>
+    <div class="intro">
+      <div class="label">Protocolo de vuelo, cuaderno de campo y biblioteca</div>
+      <h1>Lista pre-vuelo, bitácora de ensayos y referencias</h1>
+      <p class="muted">Cada vuelo enseña algo si anotas un dato real y haces un único ajuste a la vez.</p>
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>Verificación obligatoria antes de cada vuelo</h2>
+          <button class="btn secondary no-print" id="reset_preflight">Limpiar casillas para nuevo vuelo</button>
+        </div>
+        <div id="preflight_list"></div>
+        <div class="good" id="preflight_msg" hidden>¡Lista pre-vuelo completa! Lanza nivelado hacia el horizonte contra el viento y disfruta el vuelo.</div>
+      </div>
+
+      <div class="card no-print">
+        <h2>Registrar ensayo en Bitácora</h2>
+        <div class="grid">
+          <div><label class="small" for="log_date">Fecha</label><input type="date" id="log_date"></div>
+          <div>
+            <label class="small" for="log_phase">Fase</label>
+            <select id="log_phase">
+              <option value="Fase 0 · Planeo">Fase 0 · Planeo</option>
+              <option value="Fase 1A · Banco">Fase 1A · Banco</option>
+              <option value="Fase 1B · Planeo RC">Fase 1B · Planeo RC</option>
+              <option value="Fase 1C · Motor">Fase 1C · Motor / Vuelo</option>
+              <option value="Etapa 2 · Alerones">Etapa 2 · Alerones</option>
+              <option value="Etapa 3 · IMU">Etapa 3 · IMU</option>
+            </select>
+          </div>
+          <div><label class="small" for="log_mass">Masa (g)</label><input type="number" id="log_mass" step="0.1" placeholder="47.4"></div>
+          <div><label class="small" for="log_cg">CG (mm)</label><input type="number" id="log_cg" step="0.5" placeholder="23.0"></div>
+          <div><label class="small" for="log_elec">V_mín / I_pico o L/D</label><input type="text" id="log_elec" placeholder="3.45 V / 2.9 A o L/D=7.3"></div>
+          <div><label class="small" for="log_next">Único cambio siguiente</label><input type="text" id="log_next" placeholder="Adelantar batería 4 mm"></div>
+          <div class="span"><label class="small" for="log_note">Observación del ensayo</label><input type="text" id="log_note" placeholder="Planeo recto 11 m en 2.1 s, aterrizaje suave en pasto"></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="add_log">Añadir registro</button>
+          <button class="btn secondary" id="export_log_csv">Exportar bitácora (.csv)</button>
+        </div>
+      </div>
+
+      <div class="card span">
+        <h2>Historial de tu Bitácora</h2>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Fecha</th><th>Fase</th><th>Masa / CG</th><th>Medición</th><th>Resultado</th><th>Siguiente cambio</th><th class="no-print"></th></tr>
+            </thead>
+            <tbody id="log_rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h2>Videos fundamentales antes de cortar</h2>
+        <div id="vid1"></div>
+      </div>
+      <div class="card no-print">
+        <h2>Conversiones reales y documentación técnica</h2>
+        <div id="vid2"></div>
+        <h3 style="margin-top:16px">Referencias de ingeniería</h3>
+        <div id="refs"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="safety">
+    <strong>Aviso de seguridad y alcance educativo:</strong> AeroLab v0.4 es una plataforma didáctica de física e ingeniería práctica, no una certificación aeronáutica ni un simulador CFD. El adulto es responsable directo del manejo de baterías LiPo, cautín, navajas y pruebas de hélice (siempre con gafas y sin personas en el plano de giro). Respeta las disposiciones vigentes de la AFAC en México: vuela únicamente a la vista, a baja altura, en espacios abiertos autorizados y lejos de personas, fauna, vialidades y aeródromos.
+  </div>
+</main>
+
+<footer>AeroLab v0.4 · Manual PDF + Laboratorio interactivo sin conexión · Tus datos se guardan localmente en este navegador y puedes respaldarlos en JSON/CSV.</footer>
+
+<script>
+'use strict';
+const TOP_PLANE_SVG_DATA_URI = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgNDgwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlBsYW5lYWRvciBSQyB2aXN0byBkZXNkZSBhcnJpYmEsIG5hcml6IGEgbGEgaXpxdWllcmRhIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ3aW5nIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agc3RvcC1jb2xvcj0iI2VlZjhmYSIvPjxzdG9wIG9mZnNldD0iLjY1IiBzdG9wLWNvbG9yPSIjYjRkN2RmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNmZhOWJiIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImJvZHkiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZmZmIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2RjZTllYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdlOWFhNSIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJnbGFzcyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM4NWI0YzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMTRkNmEiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPGcgc3Ryb2tlPSIjNzk5NmE0IiBzdHJva2Utd2lkdGg9IjEuNCI+PHBhdGggZD0iTTQ3NiAyMzAgTDUxMiAxNTAgUTUyMCAxNDQgNTM0IDE0NyBMNTkyIDE2OSBRNjAwIDE3MiA2MDEgMTgxIEw1OTYgMjM1IEw1OTYgMjQ1IEw2MDEgMjk5IFE2MDAgMzA4IDU5MiAzMTEgTDUzNCAzMzMgUTUyMCAzMzYgNTEyIDMzMCBMNDc2IDI1MFoiIGZpbGw9InVybCgjd2luZykiLz48cGF0aCBkPSJNNTM1IDE1MiBMNTkyIDE2OSBRNjAwIDE3MiA2MDEgMTgxIEw1OTcgMjE4IEw1NzIgMjE4IEw1NzUgMTc3WiBNNTM1IDMyOCBMNTkyIDMxMSBRNjAwIDMwOCA2MDEgMjk5IEw1OTcgMjYyIEw1NzIgMjYyIEw1NzUgMzAzWiIgZmlsbD0iI2U5YjI2YSIgc3Ryb2tlPSIjYjg4NjQwIi8+CjxwYXRoIGQ9Ik0yNTcgMjMzIFEyODAgMTcwIDMxNSA2NiBRMzI3IDM3IDM0NCAzNSBMNDEzIDQ3IFE0MzAgNTAgNDMyIDY3IEw0MTAgMjA4IEwzOTEgMjQwIEw0MTAgMjcyIEw0MzIgNDEzIFE0MzAgNDMwIDQxMyA0MzMgTDM0NCA0NDUgUTMyNyA0NDMgMzE1IDQxNCBRMjgwIDMxMCAyNTcgMjQ3WiIgZmlsbD0idXJsKCN3aW5nKSIvPgo8cGF0aCBkPSJNNDA3IDY0IEw0MzEgNjggTDQxNCAxOTcgTDM4NiAxOTdaIE00MDcgNDE2IEw0MzEgNDEyIEw0MTQgMjgzIEwzODYgMjgzWiIgZmlsbD0iI2U5YjI2YSIgc3Ryb2tlPSIjYjg4NjQwIi8+CjxwYXRoIGQ9Ik0yNzAgMjEwIFEzMDAgMTM0IDMzMiA2MiBNMjcwIDI3MCBRMzAwIDM0NiAzMzIgNDE4IiBmaWxsPSJub25lIiBzdHJva2U9IiNhM2MyY2EiLz48cGF0aCBkPSJNMzM1IDIyMiBMMzY1IDU2IE0zMzUgMjU4IEwzNjUgNDI0IiBzdHJva2U9IiNiOGQxZDciIHN0cm9rZS1kYXNoYXJyYXk9IjQgNCIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMTAwIDI0MCBRMTAxIDIyNCAxMzAgMjE1IFExNTkgMjA1IDIwNSAyMDcgUTI0NiAyMDggMjgwIDIxOCBRMzYwIDIyMiA0MzggMjI5IEw1NzEgMjMzIFE2MTAgMjM0IDYzMCAyNDAgUTYxMCAyNDYgNTcxIDI0NyBMNDM4IDI1MSBRMzYwIDI1OCAyODAgMjYyIFEyNDYgMjcyIDIwNSAyNzMgUTE1OSAyNzUgMTMwIDI2NSBRMTAxIDI1NiAxMDAgMjQwWiIgZmlsbD0idXJsKCNib2R5KSIgc3Ryb2tlPSIjNDg2YjdjIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTE1NSAyMjMgUTE4MiAyMTEgMjI2IDIxNyBRMjQ5IDIyMCAyNjQgMjMwIEwyNzAgMjQwIEwyNjQgMjUwIFEyNDkgMjYwIDIyNiAyNjMgUTE4MiAyNjkgMTU1IDI1NyBRMTQzIDI0MCAxNTUgMjIzWiIgZmlsbD0idXJsKCNnbGFzcykiIHN0cm9rZT0iIzMxNWE3MCIvPjxwYXRoIGQ9Ik0xNTkgMjI5IFExODQgMjIwIDIyMSAyMjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M0ZTVlZiIgc3Ryb2tlLXdpZHRoPSIzIiBvcGFjaXR5PSIuOCIvPgo8cGF0aCBkPSJNNTA3IDI0MCBMNTU2IDIzMSBMNjA4IDIzNiBMNjMwIDI0MCBMNjA4IDI0NCBMNTU2IDI0OVoiIGZpbGw9IiM2Zjk5YWEiIHN0cm9rZT0iIzQ5NmQ3YyIvPjxwYXRoIGQ9Ik01NzUgMjM0IEw2MDggMjM2IEw2MzAgMjQwIEw2MDggMjQ0IEw1NzUgMjQ2WiIgZmlsbD0iI2I5YTNkOCIgc3Ryb2tlPSIjNzU2MzliIi8+CjxyZWN0IHg9IjkyIiB5PSIyMjkiIHdpZHRoPSIxNiIgaGVpZ2h0PSIyMiIgcng9IjQiIGZpbGw9IiM2MzdiODkiIHN0cm9rZT0iIzMwNGM2MCIvPjxwYXRoIGQ9Ik05MSAyMzkgUTgwIDIwNyA4MyAxODEgUTg4IDE3NyA5MiAxODkgTDk2IDIzMSBROTkgMjU5IDEwNSAyODggUTEwNiAzMDIgOTkgMzAwIEw5MCAyNzRaIiBmaWxsPSIjOWJhZGI1IiBzdHJva2U9IiM0YjY4NzciIG9wYWNpdHk9Ii44Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSIyNDAiIHI9IjUiIGZpbGw9IiMyMjNmNTAiLz48L2c+Cjwvc3ZnPg==";
+const EMBEDDED_SCHEMATICS = {"led": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 180\" width=\"520\" height=\"180\">\n  <style>\n    .bg { fill: #fbfdfe; stroke: #dce7ea; stroke-width: 1.5; rx: 12; }\n    .wire { stroke: #163747; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }\n    .pwr { stroke: #b8423b; stroke-width: 2.6; fill: none; stroke-linecap: round; }\n    .sig { stroke: #157e83; stroke-width: 2.2; fill: none; stroke-dasharray: 6 4; stroke-linecap: round; }\n    .comp { fill: #ffffff; stroke: #163747; stroke-width: 2.2; }\n    .node { fill: #163747; }\n    .port { fill: #ffffff; stroke: #157e83; stroke-width: 2.2; }\n    .title { font: 700 15px system-ui, -apple-system, sans-serif; fill: #123b50; }\n    .lbl { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #163747; }\n    .sub { font: 400 11px system-ui, -apple-system, sans-serif; fill: #597482; }\n    .warn { font: 600 11px system-ui, -apple-system, sans-serif; fill: #a94437; }\n    .ok { font: 600 11px system-ui, -apple-system, sans-serif; fill: #247b6c; }\n  </style>\n<rect class='bg' x='2' y='2' width='516' height='176'/>\n    <text class='title' x='24' y='30'>04 · Indicador LED de estado / enlace (ESP32-C3 GPIO4)</text>\n    <text class='sub' x='24' y='48'>Corriente I = (3.3 V − 2.0 V) / 330 Ω ≈ 3.9 mA (seguro para GPIO del ESP32-C3)</text>\n    <circle class='port' cx='95' cy='115' r='5'/>\n    <text class='lbl' x='24' y='119'>GPIO4 (3.3 V)</text>\n    <line class='wire' x1='100' y1='115' x2='175' y2='115'/>\n    <rect class='comp' x='175' y='103' width='84' height='24' rx='3'/>\n    <text class='lbl' x='190' y='119'>R1 330 Ω</text>\n    <line class='wire' x1='259' y1='115' x2='335' y2='115'/>\n    <polygon class='comp' points='335,101 335,129 365,115'/>\n    <line class='wire' x1='365' y1='100' x2='365' y2='130'/>\n    <text class='lbl' x='322' y='92'>LED rojo (Vf ≈ 2 V)</text>\n    <path class='sig' d='M348,96 L362,82 M358,96 L372,82'/>\n    <line class='wire' x1='365' y1='115' x2='430' y2='115'/>\n    <line class='wire' x1='430' y1='115' x2='430' y2='125'/><line class='wire' x1='416' y1='125' x2='444' y2='125'/><line class='wire' x1='421' y1='130' x2='439' y2='130'/><line class='wire' x1='426' y1='135' x2='434' y2='135'/>\n    <text class='sub' x='414' y='154'>GND</text>\n    </svg>\n", "divisor": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 365\" width=\"680\" height=\"365\">\n  <style>\n    .bg { fill: #fbfdfe; stroke: #dce7ea; stroke-width: 1.5; rx: 12; }\n    .wire { stroke: #163747; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }\n    .pwr { stroke: #b8423b; stroke-width: 2.6; fill: none; stroke-linecap: round; }\n    .sig { stroke: #157e83; stroke-width: 2.2; fill: none; stroke-dasharray: 6 4; stroke-linecap: round; }\n    .comp { fill: #ffffff; stroke: #163747; stroke-width: 2.2; }\n    .node { fill: #163747; }\n    .port { fill: #ffffff; stroke: #157e83; stroke-width: 2.2; }\n    .title { font: 700 15px system-ui, -apple-system, sans-serif; fill: #123b50; }\n    .lbl { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #163747; }\n    .sub { font: 400 11px system-ui, -apple-system, sans-serif; fill: #597482; }\n    .warn { font: 600 11px system-ui, -apple-system, sans-serif; fill: #a94437; }\n    .ok { font: 600 11px system-ui, -apple-system, sans-serif; fill: #247b6c; }\n  </style>\n<rect class='bg' x='2' y='2' width='676' height='361'/>\n    <text class='title' x='24' y='30'>05 · Telemetría de batería 1S con corte maestro (GPIO0 / ADC1_CH0)</text>\n    <text class='sub' x='24' y='48'>Conectar DESPUÉS del interruptor maestro evita inyectar tensión en GPIO0 con el ESP32-C3 apagado</text>\n    <circle class='port' cx='60' cy='90' r='5'/>\n    <text class='lbl' x='22' y='76'>LiPo 1S+</text>\n    <text class='sub' x='22' y='110'>3.0–4.2 V</text>\n    <line class='pwr' x1='65' y1='90' x2='120' y2='90'/>\n    <circle class='node' cx='120' cy='90' r='3.5'/>\n    <line class='pwr' x1='120' y1='90' x2='158' y2='74'/>\n    <circle class='node' cx='164' cy='90' r='3.5'/>\n    <text class='warn' x='108' y='66'>SW1 Maestro</text>\n    <line class='pwr' x1='164' y1='90' x2='250' y2='90'/>\n    <circle class='node' cx='250' cy='90' r='4'/>\n    <text class='lbl' x='262' y='86'>Bus BAT+ conmutado (a Buck-Boost 3.3 V y potencia)</text>\n\n    <line class='wire' x1='250' y1='90' x2='250' y2='122'/>\n    <rect class='comp' x='236' y='122' width='28' height='62' rx='3'/>\n    <text class='lbl' x='136' y='156'>R1 100 kΩ 1%</text>\n    <line class='wire' x1='250' y1='184' x2='250' y2='210'/>\n    <circle class='node' cx='250' cy='210' r='4'/>\n\n    <line class='wire' x1='250' y1='210' x2='250' y2='236'/>\n    <rect class='comp' x='236' y='236' width='28' height='62' rx='3'/>\n    <text class='lbl' x='136' y='271'>R2 100 kΩ 1%</text>\n    <line class='wire' x1='250' y1='298' x2='250' y2='316'/>\n    <line class='wire' x1='250' y1='316' x2='250' y2='326'/><line class='wire' x1='236' y1='326' x2='264' y2='326'/><line class='wire' x1='241' y1='331' x2='259' y2='331'/><line class='wire' x1='246' y1='336' x2='254' y2='336'/>\n\n    <line class='sig' x1='250' y1='210' x2='440' y2='210'/>\n    <circle class='node' cx='360' cy='210' r='4'/>\n    <line class='wire' x1='360' y1='210' x2='360' y2='256'/>\n    <line class='wire' x1='342' y1='256' x2='378' y2='256'/>\n    <line class='wire' x1='342' y1='266' x2='378' y2='266'/>\n    <text class='lbl' x='386' y='265'>C_filt 100 nF</text>\n    <line class='wire' x1='360' y1='266' x2='360' y2='316'/>\n    <line class='wire' x1='360' y1='316' x2='360' y2='326'/><line class='wire' x1='346' y1='326' x2='374' y2='326'/><line class='wire' x1='351' y1='331' x2='369' y2='331'/><line class='wire' x1='356' y1='336' x2='364' y2='336'/>\n\n    <circle class='port' cx='445' cy='210' r='5'/>\n    <text class='lbl' x='458' y='207'>GPIO0 (ADC1_CH0)</text>\n    <text class='sub' x='458' y='224'>1.50–2.10 V · ADC_11db (≤ 2.5 V)</text>\n    <text class='sub' x='458' y='240'>Fuga: 21 µA @ 4.2 V</text>\n    </svg>\n", "mosfet": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 680 375\" width=\"680\" height=\"375\">\n  <style>\n    .bg { fill: #fbfdfe; stroke: #dce7ea; stroke-width: 1.5; rx: 12; }\n    .wire { stroke: #163747; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }\n    .pwr { stroke: #b8423b; stroke-width: 2.6; fill: none; stroke-linecap: round; }\n    .sig { stroke: #157e83; stroke-width: 2.2; fill: none; stroke-dasharray: 6 4; stroke-linecap: round; }\n    .comp { fill: #ffffff; stroke: #163747; stroke-width: 2.2; }\n    .node { fill: #163747; }\n    .port { fill: #ffffff; stroke: #157e83; stroke-width: 2.2; }\n    .title { font: 700 15px system-ui, -apple-system, sans-serif; fill: #123b50; }\n    .lbl { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #163747; }\n    .sub { font: 400 11px system-ui, -apple-system, sans-serif; fill: #597482; }\n    .warn { font: 600 11px system-ui, -apple-system, sans-serif; fill: #a94437; }\n    .ok { font: 600 11px system-ui, -apple-system, sans-serif; fill: #247b6c; }\n  </style>\n<rect class='bg' x='2' y='2' width='676' height='371'/>\n    <text class='title' x='24' y='30'>06 · Etapa de potencia Motor Brushed 1S + desacoplo anti-brownout</text>\n    <text class='sub' x='24' y='48'>MOSFET canal N lógico (RDS(on) especificado a VGS = 2.5–3.3 V, p. ej. AO3400A / IRLML6344) + diodo Schottky</text>\n\n    <line class='pwr' x1='80' y1='82' x2='490' y2='82'/>\n    <text class='lbl' x='24' y='86'>BAT+</text>\n\n    <!-- C_bulk -->\n    <circle class='node' cx='120' cy='82' r='4'/>\n    <line class='wire' x1='120' y1='82' x2='120' y2='175'/>\n    <line class='wire' x1='102' y1='175' x2='138' y2='175'/>\n    <line class='wire' x1='102' y1='185' x2='138' y2='185'/>\n    <text class='lbl' x='30' y='165'>C_bulk</text>\n    <text class='ok' x='24' y='204'>220 µF ≥6.3V</text>\n    <text class='sub' x='24' y='219'>Low-ESR</text>\n    <line class='wire' x1='120' y1='185' x2='120' y2='330'/>\n    <line class='wire' x1='120' y1='330' x2='120' y2='340'/><line class='wire' x1='106' y1='340' x2='134' y2='340'/><line class='wire' x1='111' y1='345' x2='129' y2='345'/><line class='wire' x1='116' y1='350' x2='124' y2='350'/>\n\n    <!-- C1 100nF across motor -->\n    <circle class='node' cx='220' cy='82' r='4'/>\n    <line class='wire' x1='220' y1='82' x2='220' y2='132'/>\n    <line class='wire' x1='204' y1='132' x2='236' y2='132'/>\n    <line class='wire' x1='204' y1='141' x2='236' y2='141'/>\n    <text class='sub' x='152' y='140'>C1 100 nF</text>\n    <line class='wire' x1='220' y1='141' x2='220' y2='196'/>\n\n    <!-- D1 Schottky freewheeling -->\n    <circle class='node' cx='310' cy='82' r='4'/>\n    <line class='wire' x1='310' y1='82' x2='310' y2='122'/>\n    <line class='wire' x1='296' y1='122' x2='324' y2='122'/>\n    <polygon class='comp' points='296,150 324,150 310,122'/>\n    <text class='lbl' x='242' y='168'>D1 SS14/SS34</text>\n    <line class='wire' x1='310' y1='150' x2='310' y2='196'/>\n\n    <!-- Motor -->\n    <circle class='node' cx='420' cy='82' r='4'/>\n    <line class='pwr' x1='420' y1='82' x2='420' y2='112'/>\n    <circle class='comp' cx='420' cy='139' r='27'/>\n    <text class='title' x='411' y='145'>M</text>\n    <text class='lbl' x='456' y='136'>Motor 8520 1S</text>\n    <text class='sub' x='456' y='152'>+ hélice emparejada</text>\n    <line class='wire' x1='420' y1='166' x2='420' y2='196'/>\n\n    <!-- Drain node -->\n    <line class='wire' x1='220' y1='196' x2='420' y2='196'/>\n    <circle class='node' cx='310' cy='196' r='4'/>\n    <circle class='node' cx='420' cy='196' r='4'/>\n    <text class='sub' x='430' y='194'>Drenador (D)</text>\n\n    <!-- NMOS Q1 -->\n    <line class='wire' x1='420' y1='196' x2='420' y2='236'/>\n    <line class='wire' x1='395' y1='236' x2='420' y2='236'/>\n    <line class='wire' x1='395' y1='228' x2='395' y2='276'/>\n    <line class='wire' x1='385' y1='232' x2='385' y2='272'/>\n    <line class='wire' x1='395' y1='268' x2='420' y2='268'/>\n    <line class='wire' x1='420' y1='268' x2='420' y2='330'/>\n    <line class='wire' x1='420' y1='330' x2='420' y2='340'/><line class='wire' x1='406' y1='340' x2='434' y2='340'/><line class='wire' x1='411' y1='345' x2='429' y2='345'/><line class='wire' x1='416' y1='350' x2='424' y2='350'/>\n    <text class='lbl' x='432' y='256'>Q1 NMOS lógico</text>\n    <text class='sub' x='432' y='272'>Fuente (S) a GND potencia</text>\n\n    <!-- Gate network -->\n    <line class='wire' x1='385' y1='252' x2='300' y2='252'/>\n    <circle class='node' cx='332' cy='252' r='4'/>\n    <line class='wire' x1='332' y1='252' x2='332' y2='274'/>\n    <rect class='comp' x='320' y='274' width='24' height='44' rx='3'/>\n    <text class='sub' x='246' y='300'>Rpd 100 kΩ</text>\n    <line class='wire' x1='332' y1='318' x2='332' y2='330'/>\n    <line class='wire' x1='332' y1='330' x2='332' y2='340'/><line class='wire' x1='318' y1='340' x2='346' y2='340'/><line class='wire' x1='323' y1='345' x2='341' y2='345'/><line class='wire' x1='328' y1='350' x2='336' y2='350'/>\n\n    <rect class='comp' x='232' y='240' width='68' height='24' rx='3'/>\n    <text class='lbl' x='240' y='256'>Rg 100 Ω</text>\n    <line class='sig' x1='180' y1='252' x2='232' y2='252'/>\n    <circle class='port' cx='175' cy='252' r='5'/>\n    <text class='lbl' x='162' y='236'>GPIO3 PWM (10 kHz)</text>\n    </svg>\n", "pinout": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 740 350\" width=\"740\" height=\"350\">\n  <style>\n    .bg { fill: #fbfdfe; stroke: #dce7ea; stroke-width: 1.5; rx: 12; }\n    .wire { stroke: #163747; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }\n    .pwr { stroke: #b8423b; stroke-width: 2.6; fill: none; stroke-linecap: round; }\n    .sig { stroke: #157e83; stroke-width: 2.2; fill: none; stroke-dasharray: 6 4; stroke-linecap: round; }\n    .comp { fill: #ffffff; stroke: #163747; stroke-width: 2.2; }\n    .node { fill: #163747; }\n    .port { fill: #ffffff; stroke: #157e83; stroke-width: 2.2; }\n    .title { font: 700 15px system-ui, -apple-system, sans-serif; fill: #123b50; }\n    .lbl { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #163747; }\n    .sub { font: 400 11px system-ui, -apple-system, sans-serif; fill: #597482; }\n    .warn { font: 600 11px system-ui, -apple-system, sans-serif; fill: #a94437; }\n    .ok { font: 600 11px system-ui, -apple-system, sans-serif; fill: #247b6c; }\n  </style>\n<rect class='bg' x='2' y='2' width='736' height='346'/>\n    <text class='title' x='24' y='30'>07 · Mapa de pines unificado ESP32-C3 SuperMini (Etapas 1 a 3 sin recablear)</text>\n    <text class='sub' x='24' y='48'>Evita pines de strapping (GPIO2, GPIO8, GPIO9) y pines USB nativos (GPIO18, GPIO19). Habilita USB CDC On Boot.</text>\n\n    <rect class='comp' x='240' y='72' width='200' height='256' rx='10'/>\n    <rect x='305' y='62' width='70' height='18' rx='3' fill='#dce7ea' stroke='#163747' stroke-width='1.5'/>\n    <text class='sub' x='318' y='75'>USB-C</text>\n    <text class='title' x='275' y='192'>ESP32-C3</text>\n    <text class='sub' x='295' y='212'>SuperMini</text>\n\n    <!-- Left side pins -->\n    <text class='ok' x='32' y='108'>PWM Elevador (50 Hz) ← GPIO5</text>\n    <line class='sig' x1='212' y1='104' x2='240' y2='104'/>\n\n    <text class='ok' x='48' y='138'>PWM Timón (50 Hz) ← GPIO6</text>\n    <line class='sig' x1='212' y1='134' x2='240' y2='134'/>\n\n    <text class='ok' x='34' y='168'>PWM Alerones (Et. 2) ← GPIO7</text>\n    <line class='sig' x1='212' y1='164' x2='240' y2='164'/>\n\n    <text class='warn' x='28' y='198'>NO USAR (Strapping/LED) · GPIO8</text>\n    <line class='wire' x1='222' y1='194' x2='240' y2='194'/>\n\n    <text class='warn' x='32' y='228'>NO USAR (Strapping BOOT) · GPIO9</text>\n    <line class='wire' x1='222' y1='224' x2='240' y2='224'/>\n\n    <text class='ok' x='42' y='258'>I²C SCL (IMU Et. 3) ← GPIO10</text>\n    <line class='sig' x1='212' y1='254' x2='240' y2='254'/>\n\n    <text class='warn' x='50' y='288'>UART0 RX/TX · GPIO20 / 21</text>\n    <line class='wire' x1='222' y1='284' x2='240' y2='284'/>\n\n    <!-- Right side pins -->\n    <line class='pwr' x1='440' y1='104' x2='468' y2='104'/>\n    <text class='lbl' x='474' y='108'>3V3 ← Salida Buck-Boost 3.3 V (≥600 mA)</text>\n\n    <line class='wire' x1='440' y1='134' x2='468' y2='134'/>\n    <text class='lbl' x='474' y='138'>GND ← Estrella común con batería y servos</text>\n\n    <line class='sig' x1='440' y1='164' x2='468' y2='164'/>\n    <text class='ok' x='474' y='168'>GPIO0 (ADC1_CH0) ← Divisor VBAT 100k/100k</text>\n\n    <line class='sig' x1='440' y1='194' x2='468' y2='194'/>\n    <text class='ok' x='474' y='198'>GPIO1 → I²C SDA (IMU MPU6050 Et. 3)</text>\n\n    <line class='wire' x1='440' y1='224' x2='458' y2='224'/>\n    <text class='warn' x='474' y='228'>GPIO2 · NO USAR (Strapping pin)</text>\n\n    <line class='sig' x1='440' y1='254' x2='468' y2='254'/>\n    <text class='ok' x='474' y='258'>GPIO3 → PWM Motor 10 kHz (Rpd 100k a GND)</text>\n\n    <line class='sig' x1='440' y1='284' x2='468' y2='284'/>\n    <text class='ok' x='474' y='288'>GPIO4 → LED estado externo (330 Ω a GND)</text>\n    </svg>\n"};
+
+// Datos canónicos AeroLab v0.4 — sincronizados con Manual PDF, dimensionar.py y Compras_y_balance.xlsx
+const TABS = [
+  ['ruta', '1. Ruta y Taller'],
+  ['radio', '2. ¿Qué Radio Elegir?'],
+  ['vuelo', '3. Aerodinámica'],
+  ['balance', '4. Peso y CG'],
+  ['mandos', '5. Mandos 3D y Varillaje'],
+  ['potencia', '6. Potencia 1S y Pines'],
+  ['estab', '7. Estabilización PID'],
+  ['compras', '8. Compras (BOM)'],
+  ['bitacora', '9. Bitácora y Videos']
+];
+
+const PHASES = [
+  {
+    id: '0',
+    name: 'Planeador sin electrónica (medir y planear)',
+    goal: 'Comprobar que la espuma vuela recto por sí sola y medir su geometría real antes de gastar un peso.',
+    lab: 'vuelo',
+    why: 'Un motor no arregla un avión chueco ni mal equilibrado: solo hace que choque más rápido. Si lanzándolo con la mano baja en una rampa suave y recta, ya tienes el 70% del éxito.',
+    steps: [
+      'Pesa el planeador vacío en la báscula de 0.1 g y mide envergadura, cuerda en la raíz (junto al fuselaje) y cuerda en la punta.',
+      'Equilíbralo sobre dos lápices o las yemas de los dedos para hallar y marcar con plumón su Centro de Gravedad (CG) original.',
+      'En un parque sin viento, lánzalo horizontalmente desde ~1.5 m de altura (ni hacia arriba ni hacia abajo). Mide cuántos metros avanza y cuántos segundos tarda.',
+      'Pega gradualmente con cinta de pintor pequeñas monedas o plastilina justo sobre la marca del CG hasta simular ~45 g totales, verificando que el ala no se doble y que siga planeando con nobleza.'
+    ],
+    checks: [
+      'Masa vacía, envergadura, cuerdas, área y CG original medidos y anotados',
+      'Ala y cola simétricas, sin alabeos ni grietas (diedro positivo verificado)',
+      'Tres planeos suaves y repetibles registrados en la Bitácora (L/D medido)',
+      'Prueba de carga gradual (~45 g en el CG) superada sin flexión excesiva'
+    ],
+    gate: 'PUERTA 0: Si pica bruscamente, sube la nariz y cae, o gira siempre a un lado, ajústalo ahora. No compres ni cortes espuma hasta superar tres planeos limpios.'
+  },
+  {
+    id: '1A',
+    name: 'Radio y electrónica en mesa (sin hélice)',
+    goal: 'Armar, configurar y poner a prueba el mando, el receptor y los servos sobre la mesa, lejos del avión.',
+    lab: 'radio',
+    why: 'En mesa es fácil detectar un cable invertido, un servo que zumba o una pérdida de señal sin arriesgar dedos ni romper el avión.',
+    steps: [
+      'Elige tu ruta de radio en la pestaña "¿Qué Radio Elegir?" (Ruta B Comercial FlySky 1S para volar fácil y seguro, o Ruta A DIY ESP32 para aprender electrónica y código).',
+      'Si usas Ruta A DIY: activa "USB CDC On Boot" en Arduino IDE para el ESP32-C3, lee las MAC de ambas placas, cópialas cruzadas en TX.ino y RX.ino y verifica que el LED del RX responda.',
+      'Conecta los dos microservos a la línea de batería 1S (con GND común al receptor, nunca al pin de 3.3 V lógico) y céntralos electrónicamente a 1500 µs antes de atornillar sus brazos.',
+      'Simula emergencias SIN motor ni hélice: apaga el transmisor y comprueba que en menos de 0.25 s los servos van al centro, el gas cae a cero y NO se rearma solo al volver a encender.'
+    ],
+    checks: [
+      'Polaridad de conectores 1S, tierra común y voltajes comprobados con multímetro',
+      'Dos servos centrados a 1500 µs que se mueven suaves y sin zumbar en los topes',
+      'Failsafe verificado con cronómetro/vista: corte inmediato al apagar el mando',
+      'Bloqueo anti-rearme comprobado (exige bajar gas a cero y rearmar explícitamente)'
+    ],
+    gate: 'PUERTA 1A: Prohibido montar una hélice en mesa de electrónica. Si usas mando DIY, aún no está listo para volar hasta superar la prueba de alcance exterior.'
+  },
+  {
+    id: '1B',
+    name: 'Control mecánico: elevador y timón (planeo RC)',
+    goal: 'Cortar superficies de cola, instalar bisagras, servos y varillas, y lograr un planeo dirigido a mano sin motor.',
+    lab: 'mandos',
+    why: 'Volarlo primero como "planeador radiocontrolado" lanzado a mano a 1 metro del pasto te enseña cómo responde el avión a velocidades lentas y sin el torque de la hélice.',
+    steps: [
+      'El adulto marca con regla el elevador (parte trasera del estabilizador horizontal, ~25–30% de su cuerda) y el timón vertical, cuidando no cortar el tubo o larguero principal.',
+      'Corta un bisel en "V" de ~30° en el borde de bisagra para que la superficie pueda subir y bajar libremente, y únelo con cinta transparente de buena adherencia (bisagra flexible sin escalón).',
+      'Fija los dos servos cerca del CG (bajo el ala o cabina, nunca en la cola) con pegamento foam-safe o silicón caliente moderado. Conecta varillas rígidas de alambre/carbono hasta los horns alineados sobre la línea de bisagra.',
+      'Verifica sentidos parándote DETRÁS del avión: stick atrás → elevador SUBE; stick derecha → timón va a la DERECHA. Re-equilibra el CG con la batería y haz lanzamientos suaves sobre pasto alto.'
+    ],
+    checks: [
+      'Bisagras flexibles sin juego lateral, horns firmes sobre el eje de giro y varillas sin pandeo',
+      'Sentido de giro verificado desde atrás (atrás = elevador sube; derecha = timón derecha)',
+      'Recorrido inicial suave (modo Entrenador ±40% o agujero interior del servo y exterior del horn)',
+      'CG y balance lateral re-medidos; planeo recto controlado a baja altura sobre pasto'
+    ],
+    gate: 'PUERTA 1B: Si un servo zumba al final del recorrido, está forzado mecánicamente y agotará la batería causando un reinicio (brownout). Corrige la geometría antes de seguir.'
+  },
+  {
+    id: '1C',
+    name: 'Propulsión 1S, banco fijo y primer vuelo',
+    goal: 'Instalar motor, etapa de potencia y batería, validar caída de tensión y alcance en tierra, y realizar el estreno.',
+    lab: 'potencia',
+    why: 'El motor añade peso adelante, vibración y picos de ~2–3 A que pueden tumbar el voltaje de una celda 1S pequeña si los cables o la batería no dan la talla.',
+    steps: [
+      'Monta el motor coreless 8520 en un soporte rígido en la nariz con ~2° de inclinación hacia abajo y ~2° a la derecha (down/right thrust) para evitar que encabrite al acelerar.',
+      'En Ruta DIY suelda el diodo Schottky en antiparalelo, el capacitor cerámico 100 nF en motor y el capacitor C_bulk de 220 µF en el bus BAT+ tras el interruptor maestro. En Ruta FlySky conecta el micro-ESC 1S.',
+      ' Con el avión sujeto firmemente en mesa y usando gafas de protección, acelera al máximo durante 15 s mientras mueves ambos servos: verifica que el voltaje no caiga de ~3.3 V ni se reinicie el receptor.',
+      'En el campo despejado, haz la Prueba de Alcance (60–80 pasos caminando con el mando en distintas orientaciones). Lanza firme y horizontal CONTRA el viento con 60–70% de gas.'
+    ],
+    checks: [
+      'Prueba estática con gafas superada: sin calentamiento excesivo ni reinicios por caída de tensión',
+      'Centro de Gravedad ajustado al 25–28% de la CMA moviendo la batería (sin plomo innecesario)',
+      'Prueba de alcance terrestre superada (≥60–80 m sin parpadeos ni cortes en ninguna orientación)',
+      'Primer vuelo realizado en zona legal (reglas AFAC), sin viento fuerte y con supervisión adulta'
+    ],
+    gate: 'PUERTA 1C: Nunca lances hacia arriba al despegar: lanza nivelado hacia el horizonte contra el viento para que el ala gane velocidad sustentadora desde el primer metro.'
+  },
+  {
+    id: '2',
+    name: 'Etapa 2: Cuarto canal (alerones)',
+    goal: 'Añadir control directo de alabeo en las alas solo cuando el avión de 3 canales ya vuela con total soltura.',
+    lab: 'mandos',
+    why: 'El timón gira apoyándose en el diedro del ala con cierto retraso; los alerones inclinan las alas de inmediato y permiten corregir rachas laterales con precisión.',
+    steps: [
+      'Comprueba que tu avión actual no supere ~13 g/dm² de carga alar tras sumar ~3.7 g extra del servo y varillaje de alerones.',
+      'Marca alerones en la mitad exterior del borde de salida de cada ala (~20% de la cuerda), corta bisel y coloca bisagra de cinta.',
+      'Instala un microservo central en la panza del ala con dos varillas simétricas: al mover el stick a la DERECHA, el alerón DERECHO debe SUBIR y el IZQUIERDO BAJAR.',
+      'Revisa el balance lateral (que un ala no pese más que la otra) y estrena con recorridos reducidos (±35%).'
+    ],
+    checks: [
+      'Ala rígida sin torsión tras cortar los alerones; bisagras y horns simétricos',
+      'Sentido verificado desde atrás: alabeo derecha → alerón derecho SUBE, izquierdo BAJA',
+      'Pico de corriente con 3 servos re-calculado en el simulador de Potencia',
+      'Balance longitudinal (CG) y lateral verificados; vuelo coordinado estable'
+    ],
+    gate: 'PUERTA 2: Si tu planeador tiene mucho diedro (alas en "V" pronunciada), el timón ya genera buen alabeo y los alerones son completamente opcionales.'
+  },
+  {
+    id: '3',
+    name: 'Etapa 3: Sensores, IMU y estabilización',
+    goal: 'Experimentar con el giroscopio/acelerómetro MPU6050, filtrado de vibraciones y lazo PID en banco.',
+    lab: 'estab',
+    why: 'Un sistema de control automático solo puede ayudar a un avión que YA es aerodinámica y mecánicamente sano; si el signo o el filtro fallan, provocará oscilaciones violentas.',
+    steps: [
+      'Conecta el módulo MPU6050 a 3.3 V en los pines unificados del ESP32-C3 (SDA = GPIO1, SCL = GPIO10) y carga IMU.ino.',
+      'Comprueba en el Serial Plotter de Arduino que el filtro digital DLPF (44 Hz) esté activo: enciende el motor a medio gas en banco (con cuidado) y verifica que la señal de ángulo no enloquezca por vibración.',
+      'Con el motor DESCONECTADO, inclina la nariz del avión hacia abajo: el elevador debe moverse automáticamente hacia ARRIBA para oponerse a la perturbación.',
+      'Asegura siempre un canal/interruptor de Bypass Manual instantáneo en el mando para apagar la estabilización en cualquier momento.'
+    ],
+    checks: [
+      'IMU montada firme cerca del CG, ejes alineados y filtro DLPF 44 Hz verificado',
+      'Prueba de signo superada sin motor: la superficie siempre se opone a la inclinación',
+      'Interruptor de retorno inmediato a modo 100% manual probado y funcional',
+      'Nuevo CG medido y primeros ensayos con ganancias bajas sin oscilación'
+    ],
+    gate: 'PUERTA 3: Jamás copies ganancias PID de un simulador directo al vuelo real ni intentes estabilizar por software un avión con el CG atrasado.'
+  }
+];
+
+const RC_ROUTES = [
+  {
+    id: 'comercial1s',
+    tag: 'Recomendada para VOLAR seguro',
+    tagClass: 'green',
+    title: 'Ruta B · Radio Comercial 1S Inteligente (FlySky FS-i6X + Micro-RX FS2A)',
+    costAvion: '$1,750 – $2,569 MXN',
+    costRadio: '$1,375 – $1,679 MXN (radio + micro-RX + ESC + pilas)',
+    massAvion: '44.0 g (¡3.4 g más ligero!)',
+    range: '300 – 500+ m reales (salto de frecuencia AFHDS 2A)',
+    servos: 'Sí: 4 canales PWM estándar (50 Hz) + trims, Dual-Rate y Expo en pantalla',
+    goals: ['volar', 'reutilizar'],
+    summary: 'Combina un transmisor real de aeromodelismo con un micro-receptor FS2A de apenas 0.9 g que funciona directo con LiPo 1S (3.3–10 V) y un micro-ESC brushed 1S de 1.2 g. Elimina el regulador Buck-Boost, ahorra peso en el avión, sirve en el simulador de PC (PicaSim) y te durará años para decenas de modelos.',
+    watchout: '¡Truco clave! NO montes en el planeador pequeño el receptor grande FS-iA6B (~15 g, requiere ≥4.0 V) que viene en la caja de la FlySky: guárdalo para tu segundo avión más grande y usa el diminuto FS2A 4CH.'
+  },
+  {
+    id: 'diy_esp32',
+    tag: 'Recomendada para APRENDER ingeniería',
+    tagClass: 'warn',
+    title: 'Ruta A · Laboratorio DIY AeroLab (ESP32 TX + ESP32-C3 SuperMini RX)',
+    costAvion: '$913 – $1,821 MXN ($833+ si ya tienes power bank)',
+    costRadio: '~$453 – $676 MXN (2 placas ESP32 + joysticks + caja)',
+    massAvion: '47.4 g',
+    range: '40 – 80 m en línea de vista limpia (antena PCB Wi-Fi 2.4 GHz)',
+    servos: 'Sí: 3–4 canales PWM + telemetría bidireccional VBAT + CRC16',
+    goals: ['aprender', 'presupuesto'],
+    summary: 'Construyes desde cero el transmisor y el receptor programando en C++/Arduino sobre protocolo ESP-NOW cifrado. Aprendes conversión ADC, modulación PWM de servos y motor, máquinas de estado de armado, failsafe, telemetría de batería e integración con IMU.',
+    watchout: 'Sus joysticks tipo módulo Arduino tienen menos precisión mecánica que una radio comercial y su alcance RF es corto-medio: requiere superar estrictamente la prueba de alcance terrestre (60–80 m) y volar cerca en un parque muy despejado.'
+  },
+  {
+    id: 'heli_3b',
+    tag: 'NO apto para avión exterior · Útil en sala',
+    tagClass: 'red',
+    title: 'Caso Tiendas 3B · Helicóptero plástico ULTRAX RC ("Los Irrepetibles")',
+    costAvion: '$129 – $199 MXN (solo juguete en sucursal física 3B)',
+    costRadio: 'Incluido en empaque (usa 2 pilas AAA)',
+    massAvion: 'No transferible a planeador con servos',
+    range: '8 – 15 m interiores (IR se ciega al sol / RF de juguete muy corta)',
+    servos: 'NO TIENE salidas de servo (solo drivers para micromotores con engranes)',
+    goals: ['3b'],
+    summary: 'Juguete coaxial de iniciación con batería interna 3.7 V USB, luces LED y giróscopo de guiñada para interiores. Es muy divertido en sala para que el niño practique suavidad en el dedo del gas y excelente para una "autopsia tecnológica" (ver celda LiPo 1S, tren de engranes y placa COB integrada).',
+    watchout: '¿Por qué NO usarlo para motorizar nuestro planeador? 1) Su placa no genera pulsos PWM de 50 Hz para mover servos de elevador/timón; 2) Muchos mandos de 2×AAA usan luz infrarroja (al salir al sol del parque el sensor queda cegado al instante y pierdes el avión); 3) Sus micromotores están pensados para engranes reductores indoor, no para hélice directa contra brisa exterior.'
+  },
+  {
+    id: 'donante_2ch',
+    tag: 'Alternativa económica sin servos',
+    tagClass: '',
+    title: 'Ruta C · Avión de espuma donante 2 canales exterior (tipo FX-801 / Z50)',
+    costAvion: '$380 – $680 MXN (listo para volar)',
+    costRadio: 'Incluido (2.4 GHz propietario básico)',
+    massAvion: '~35 – 42 g',
+    range: '80 – 120 m al aire libre',
+    servos: 'No: gira acelerando más el motor izquierdo o el derecho (empuje diferencial)',
+    goals: ['presupuesto', 'volar'],
+    summary: 'A diferencia del helicóptero indoor del 3B, estos aviones de espuma EPP sí traen enlace 2.4 GHz para exterior y dos motores con hélices aéreas. Si se rompe la espuma original, su placa y motores pueden trasplantarse a otro planeador ligero.',
+    watchout: 'No tiene elevador ni timón móviles (sube acelerando y baja cortando gas), por lo que enseña mucho menos sobre superficies de control aerodinámico y no escala a 4 canales.'
+  },
+  {
+    id: 'elrs_pro',
+    tag: 'Escalable a drones y aviones grandes',
+    tagClass: '',
+    title: 'Ruta D · Estándar Abierto Moderno (RadioMaster Pocket ELRS 2.4 GHz)',
+    costAvion: '$2,100 – $2,950 MXN',
+    costRadio: '~$1,650 – $2,150 MXN (mando EdgeTX + receptor PWM ER4)',
+    massAvion: '~47.5 g (requiere pequeño booster 5 V o batería 2S)',
+    range: '>1,000 m con telemetría completa ExpressLRS',
+    servos: 'Sí: 4–5 canales PWM de alta resolución',
+    goals: ['reutilizar'],
+    summary: 'El estándar abierto más potente hoy si planeas continuar hacia drones FPV o aeromodelos medianos/grandes con sistema operativo EdgeTX y gimbals de efecto Hall.',
+    watchout: 'Para un micro-planeador 1S sub-50 g, casi todos los receptores PWM ELRS comerciales piden 4.5–8.4 V, añadiendo un pequeño elevador de voltaje y ~3 g más que el micro-receptor FS2A 1S de FlySky.'
+  }
+];
+
+const ALTITUDE_PRESETS = [
+  { label: 'Nivel del mar (0 m · 1.225)', rho: 1.225 },
+  { label: 'Estándar Lab (~200 m · 1.20)', rho: 1.20 },
+  { label: 'Bajío / GDL (~1,550 m · 1.05)', rho: 1.05 },
+  { label: 'CDMX / Puebla (~2,240 m · 0.98)', rho: 0.98 },
+  { label: 'Toluca (~2,660 m · 0.94)', rho: 0.94 }
+];
+
+const EXAMPLE_MEASURE = {
+  span: 450,
+  cr: 100,
+  ct: 70,
+  cma: 85,
+  area: 3.825,
+  mass: 20,
+  origcg: 27,
+  cabinMax: 55,
+  notes: 'Ejemplo EPP 45 cm (raíz 100 mm, punta 70 mm)'
+};
+
+const BASE_PARTS_DIY = [
+  ['Estructura espuma', 20.0, 27],
+  ['Motor 8520 + hélice', 6.0, -60],
+  ['Receptor (ESP32-C3 / FS2A)', 2.0, 20],
+  ['Regulador Buck-Boost 3.3 V', 1.5, 20],
+  ['Microservos x2', 3.4, 30],
+  ['Driver MOSFET / Micro-ESC', 2.0, 0],
+  ['Batería LiPo 1S 250 mAh', 7.0, 5],
+  ['Switch maestro y cables', 1.5, 10],
+  ['Varillas, horns y soporte', 4.0, 35],
+  ['Alerones (servo + varillas Et. 2)', 0.0, 40],
+  ['IMU MPU6050 y cables (Et. 3)', 0.0, 23],
+  ['Accesorio / LED extra', 0.0, 15]
+];
+
+const BASE_BOM = [
+  { stage: '1', name: 'ESP32 DevKit TX', qty: 1, lo: 199, hi: 199, g: 0, evidence: 'Precio publicado', url: 'https://www.steren.com.mx/placa-de-programacion-tipo-esp32.html?resenas=todas', note: 'Steren; mando en tierra (Ruta DIY)' },
+  { stage: '1', name: 'Joystick ARD-358', qty: 2, lo: 29, hi: 29, g: 0, evidence: 'Precio publicado', url: 'https://www.steren.com.mx/joystick.html', note: 'Alimentar a 3.3 V; calibrar ADC' },
+  { stage: '1', name: 'Potenciómetro 10 kΩ lineal', qty: 1, lo: 10, hi: 25, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=10k%20linear%20potentiometer', note: 'Gas sin resorte + pull-down 100k' },
+  { stage: '1', name: 'Interruptor armado + Dual-Rate + caja + USB', qty: 1, lo: 35, hi: 85, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=toggle%20switch%20project%20box%20USB%20cable', note: 'Gabinete y controles del TX DIY' },
+  { stage: '1', name: 'Power bank USB 5 V (si no se tiene)', qty: 1, lo: 80, hi: 180, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=5V%20USB%20power%20bank', note: 'Solo TX; poner $0 si ya tienes uno' },
+  { stage: '1', name: 'ESP32-C3 SuperMini RX sin headers', qty: 1, lo: 86.16, hi: 129, g: 2.0, evidence: 'Precio publicado / peso est.', url: 'https://www.mercadolibre.com.mx/placa-de-desarrollo-esp32-c3-esp32-develop/p/MLM2063845204', note: 'Activar USB CDC On Boot; pinout unificado' },
+  { stage: '1', name: 'Buck-boost 3.3 V ≥ 600 mA', qty: 1, lo: 45, hi: 190, g: 1.5, evidence: 'Estimación / ref. Pololu S7V8F3', url: 'https://www.pololu.com/product/2122/', note: 'Para ESP32-C3 en 1S; no usar AMS1117' },
+  { stage: '1', name: 'Microservo 1S PA030120-01 o eq.', qty: 2, lo: 70, hi: 150, g: 1.7, evidence: 'Ficha 2.8–4.2 V', url: 'https://en.pz-servos.com/products_detail1/7.html', note: 'PWM 50 Hz 1000–2000 µs directo a 1S' },
+  { stage: '1', name: 'Motor coreless 8520 1S + hélice emparejada', qty: 1, lo: 45, hi: 100, g: 6.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=8520%20brushed%20motor%201S%20RC%20plane%20propeller', note: 'Conjunto con hélice aérea documentada' },
+  { stage: '1', name: 'Hélice de repuesto idéntica', qty: 1, lo: 10, hi: 30, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=8520%20RC%20airplane%20propeller%20spare', note: 'Repuesto en caja de campo' },
+  { stage: '1', name: 'Etapa MOSFET AO3400A + Schottky + C_bulk 220µF', qty: 1, lo: 25, hi: 65, g: 2.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=AO3400A%20MOSFET%20SS34%20diode%20220uF%20capacitor', note: 'Driver motor 1S con filtro anti-brownout' },
+  { stage: '1', name: 'LiPo 1S 250 mAh ≥25C alta descarga', qty: 1, lo: 65, hi: 140, g: 7.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=1S%20250mAh%2025C%20LiPo%20RC%20airplane', note: 'Verificar polaridad real del conector' },
+  { stage: '1', name: 'Cargador 1S 4.2 V (100–250 mA ≤1C)', qty: 1, lo: 45, hi: 100, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=1S%20lipo%20charger%20200mA%204.2V%20micro%20RC', note: 'Nunca usar cargador rápido de 1 A en 250 mAh' },
+  { stage: '1', name: 'Conectores, switch maestro, cable 24–30 AWG', qty: 1, lo: 25, hi: 55, g: 1.5, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=JST%20PH%202.0%20connector%20silicone%20wire%2026AWG', note: 'Interruptor antes de todo el bus BAT+' },
+  { stage: '1', name: 'Varillas, horns, cinta bisagra y foam-safe', qty: 1, lo: 45, hi: 85, g: 4.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=micro%20rc%20plane%20control%20horns%20pushrods%20foam%20safe%20glue', note: 'Adhesivo seguro para espuma' },
+  { stage: '1', name: 'Planeador espuma EPP 30–50 cm (si ya tienes, $0)', qty: 1, lo: 0, hi: 80, g: 20.0, evidence: 'Ejemplo 45 cm', url: 'https://www.aliexpress.com/wholesale?SearchText=48cm%20EPP%20throwing%20glider', note: 'Preferir espuma EPP flexible' },
+  { stage: '2', name: 'Microservo 1S adicional (alerones)', qty: 1, lo: 70, hi: 150, g: 1.7, evidence: 'Estimación', url: 'https://en.pz-servos.com/products_detail1/7.html', note: 'Cuarto canal en Etapa 2' },
+  { stage: '2', name: 'Varillaje y horns para alerones', qty: 1, lo: 25, hi: 55, g: 2.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=micro%20RC%20plane%20linkage%20control%20horn', note: 'Revalidar CG y rigidez alar' },
+  { stage: '3', name: 'IMU MPU6050 breakout ligero', qty: 1, lo: 30, hi: 80, g: 2.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=MPU6050%20GY-521%20module', note: 'I²C 3.3 V en GPIO1/GPIO10 con DLPF 44 Hz' },
+  { stage: '3', name: 'Placa ESP32-S3 para banco / avión mayor', qty: 1, lo: 120, hi: 250, g: 0, evidence: 'Estimación', url: 'https://madflight.com/Getting-Started/', note: 'Plataforma madflight en banco (no embarcada)' },
+  { stage: '3', name: 'Cableado 30 AWG, divisor VBAT 100k/100k y espuma', qty: 1, lo: 25, hi: 60, g: 1.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=silicone%20wire%2030AWG%20foam%20tape', note: 'Telemetría GPIO0 y aislamiento IMU' },
+  { stage: 'Herramientas', name: 'Cautín Steren CAU-115A + estaño', qty: 1, lo: 199, hi: 199, g: 0, evidence: 'Precio publicado', url: 'https://www.steren.com.mx/cautin-economico-tipo-lapiz-de-35-watts-con-accesorios.html', note: 'Solo adulto con ventilación' },
+  { stage: 'Herramientas', name: 'Multímetro digital', qty: 1, lo: 100, hi: 250, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=digital%20multimeter', note: 'Continuidad, tensión y corriente' },
+  { stage: 'Herramientas', name: 'Báscula digital 0.1 g y regla', qty: 1, lo: 100, hi: 220, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=0.1g%20digital%20scale', note: 'Indispensable desde Fase 0' },
+  { stage: 'Herramientas', name: 'Cutter, gafas protección y bolsa LiPo', qty: 1, lo: 100, hi: 250, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=precision%20hobby%20knife%20safety%20glasses%20lipo%20bag', note: 'Seguridad de corte, hélice y carga' },
+  { stage: 'Alternativa RC', name: 'Radio FlySky FS-i6X 2.4 GHz AFHDS 2A', qty: 1, lo: 1150, hi: 1299, g: 0, evidence: 'Mercado MX', url: 'https://www.mercadolibre.com.mx/ofertas?q=flysky+fs-i6x', note: 'Guardar RX grande FS-iA6B para aviones 2S+' },
+  { stage: 'Alternativa RC', name: 'Micro-receptor FS2A 4CH PWM (1S 3.3–10V)', qty: 1, lo: 120, hi: 190, g: 0.9, evidence: 'Mercado MX / AliExpress', url: 'https://www.aliexpress.com/wholesale?SearchText=FS2A%204CH%20AFHDS%202A%20receiver', note: 'Ultraligero 0.9 g; elimina el Buck-Boost' },
+  { stage: 'Alternativa RC', name: 'Micro-ESC brushed 1S 5A', qty: 1, lo: 65, hi: 110, g: 1.2, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=1S%205A%20micro%20brushed%20ESC', note: 'Reemplaza etapa MOSFET discreta' },
+  { stage: 'Alternativa RC', name: '4 pilas AA para mando FlySky', qty: 1, lo: 40, hi: 80, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=AA%20rechargeable%20batteries', note: 'Energía del transmisor comercial' },
+  { stage: 'Juguete 3B', name: 'Helicóptero plástico Tiendas 3B (ULTRAX RC)', qty: 1, lo: 129, hi: 199, g: 0, evidence: 'Sucursal física 3B', url: 'https://www.tiendas3b.com/', note: 'NO apto como radio de avión exterior (sin servos / IR indoor); útil en sala o autopsia 1S' }
+];
+
+const PREFLIGHT_CHECKS = [
+  'Estructura sana, alas sin torsión, bisagras firmes y horns sin holgura.',
+  'Batería LiPo 1S sin hinchazón, cargada a ≤1C y sujeta con velcro/cinta para que no se mueva en vuelo.',
+  'Centro de Gravedad (CG) en la marca validada (25–28% CMA) y alas niveladas lateralmente.',
+  'Sentido de mandos comprobado DESDE ATRÁS: stick atrás = elevador sube; derecha = timón/alerón derecho sube.',
+  'Failsafe comprobado hoy mismo: al apagar mando, el motor corta al instante y no se rearma solo.',
+  'Prueba de alcance en tierra superada (≥60–80 m en Ruta DIY) sin pérdidas ni reinicios.',
+  'Motor desarmado mientras se sujeta el avión; nadie delante ni en el plano de giro de la hélice.',
+  'Parque amplio y legal (lejos de personas, cables, vialidades y aeropuertos según reglas AFAC), viento <10 km/h y lanzamiento nivelado CONTRA el viento.'
+];
+
+const VIDEOS_BEFORE = [
+  ['https://www.youtube.com/watch?v=T15rrB_MYpQ', 'Centro de gravedad en aviones RC · Joyplanes RC', 'Español · Fase 0', 'Cómo equilibrar el avión y por qué un CG atrasado lo vuelve incontrolable.'],
+  ['https://www.youtube.com/watch?v=XxrdhJanotw', 'Superficies de control explicadas · Joyplanes', 'Inglés (subtítulos) · Fase 1B', 'Visualización clara de elevador (cabeceo), timón (guiñada) y alerones (alabeo).'],
+  ['https://www.rowlhouse.co.uk/PicaSim/', 'Simulador gratuito PicaSim (PC / móvil)', 'Entrenamiento previo', 'Practica lanzar y aterrizar hacia ti antes de arriesgar tu avión de espuma.']
+];
+
+const VIDEOS_BUILD = [
+  ['https://www.youtube.com/watch?v=gRSilcB6eZ8', 'Conversión real de planeador de espuma de 48 cm · RC Channel DIY', 'Fase 1C · 3 canales', 'Observa colocación interna de varillas, peso real y diferencia entre versiones.'],
+  ['https://www.youtube.com/watch?v=zY7Ge5mlNbE', 'Conversión de planeador de 48 cm con alerones · RC Channel DIY', 'Etapa 2 · 4 canales', 'Corte limpio de alerones, bisagras y varillaje central con un solo microservo.']
+];
+
+const TECH_REFS = [
+  ['https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/four-forces-on-an-airplane/', 'NASA Glenn · Las cuatro fuerzas del vuelo', 'Aerodinámica', 'Fundamentos físicos de sustentación, peso, empuje y resistencia.'],
+  ['https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/espnow.html', 'Espressif · Documentación oficial ESP-NOW', 'Firmware DIY', 'Protocolo sin conexión entre ESP32 y ESP32-C3 con cifrado CCMP.'],
+  ['https://documentation.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/schematic-checklist.html', 'Espressif · Guía de diseño de hardware ESP32-C3', 'Electrónica', 'Pines de strapping, USB nativo, ADC1 y requisitos de alimentación 3.3 V ≥500 mA.'],
+  ['https://madflight.com/', 'madflight · Controlador de vuelo abierto', 'Etapa 3 avanzada', 'Siguiente escalón en ESP32-S3 / RP2040 para aviones mayores.']
+];
+
+const $ = id => document.getElementById(id);
+const f = (x, n = 2) => Number(x).toFixed(n);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const rad = x => x * Math.PI / 180;
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function readStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem('aerolab04_' + key) ?? localStorage.getItem('aerolab03_' + key);
+    return raw ? (JSON.parse(raw) ?? fallback) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function saveStore(key, valObj) {
+  try { localStorage.setItem('aerolab04_' + key, JSON.stringify(valObj)); } catch {}
+}
+function downloadFile(name, content, mime) {
+  const url = URL.createObjectURL(new Blob([content], { type: mime }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 600);
+}
+function renderMetrics(id, items) {
+  $(id).innerHTML = items.map(([k, v]) => `<div class="metric"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('');
+}
+function makeControl(parent, id, label, min, max, step, valInit, unit, cb) {
+  const d = document.createElement('div');
+  d.className = 'control';
+  d.innerHTML = `<label for="${id}"><span>${label}</span><output id="${id}out"></output></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${valInit}">`;
+  $(parent).append(d);
+  const el = $(id);
+  const upd = () => {
+    $(id + 'out').textContent = el.value + (unit ? ' ' + unit : '');
+    cb?.();
+  };
+  el.oninput = upd;
+  $(id + 'out').textContent = el.value + (unit ? ' ' + unit : '');
+  return el;
+}
+const val = id => +$(id).value;
+function setControl(id, x, unit) {
+  const el = $(id);
+  if (!el) return;
+  el.value = x;
+  $(id + 'out').textContent = el.value + (unit ? ' ' + unit : '');
+}
+
+function canvasCtx(id) {
+  const c = $(id);
+  if (!c) return null;
+  const r = c.getBoundingClientRect();
+  if (r.width < 4 || r.height < 4) return null;
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.round(r.width), h = Math.round(r.height);
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
+    c.width = Math.round(w * d);
+    c.height = Math.round(h * d);
+  }
+  const ctx = c.getContext('2d');
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function drawArrow(ctx, x, y, X, Y, color, label) {
+  const a = Math.atan2(Y - y, X - x);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(X, Y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(X, Y);
+  ctx.lineTo(X - 8 * Math.cos(a - 0.46), Y - 8 * Math.sin(a - 0.46));
+  ctx.lineTo(X - 8 * Math.cos(a + 0.46), Y - 8 * Math.sin(a + 0.46));
+  ctx.fill();
+  if (label) {
+    ctx.font = '600 12px system-ui';
+    ctx.fillText(label, X + 5, Y - 4);
+  }
+}
+function drawLine(ctx, pts, color, width = 1.2, dash = []) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+  ctx.stroke();
+  ctx.restore();
+}
+function drawPoly(ctx, pts, fillCol, strokeCol = '#567687') {
+  ctx.fillStyle = fillCol;
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+function drawChart(id, series, xmin, xmax, ymin, ymax, xlabel, ylabel, marker) {
+  const o = canvasCtx(id);
+  if (!o) return;
+  const { ctx, w, h } = o;
+  const l = 46, t = 16, r = w - 14, b = h - 32;
+  const X = x => l + (x - xmin) / (xmax - xmin) * (r - l);
+  const Y = y => b - (y - ymin) / (ymax - ymin) * (b - t);
+  ctx.font = '11px system-ui';
+  ctx.fillStyle = '#587482';
+  for (let i = 0; i <= 4; i++) {
+    const y = ymin + (ymax - ymin) * i / 4;
+    drawLine(ctx, [[l, Y(y)], [r, Y(y)]], '#d7e5e8');
+    ctx.fillText(f(y, 1), 5, Y(y) + 4);
+  }
+  for (let i = 0; i <= 5; i++) {
+    const x = xmin + (xmax - xmin) * i / 5;
+    drawLine(ctx, [[X(x), t], [X(x), b]], '#e3eeef');
+    ctx.fillText(f(x, 0), X(x) - 8, b + 14);
+  }
+  ctx.fillText(xlabel, r - ctx.measureText(xlabel).width, b + 27);
+  ctx.fillText(ylabel, 6, 12);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(l, t, r - l, b - t);
+  ctx.clip();
+  for (const [pts, col, dash] of series) {
+    if (pts.length > 0) drawLine(ctx, pts.map(([x, y]) => [X(x), Y(y)]), col, 2.2, dash || []);
+  }
+  if (marker) {
+    ctx.beginPath();
+    ctx.fillStyle = '#b77b36';
+    ctx.arc(X(marker[0]), Y(marker[1]), 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// NAVIGATION
+let activeTab = 'ruta';
+$('nav').innerHTML = TABS.map(([id, label]) => `<button data-tab="${id}" aria-selected="${id === 'ruta'}">${esc(label)}</button>`).join('');
+function showTab(id) {
+  if (!TABS.some(t => t[0] === id)) return;
+  activeTab = id;
+  document.querySelectorAll('.panel').forEach(p => { p.hidden = p.id !== id; });
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  if (id === 'ruta') drawWingPlanform();
+  if (id === 'vuelo') updateAero();
+  if (id === 'balance') updateCG();
+  if (id === 'mandos') updateCommands();
+  if (id === 'potencia') updatePower();
+  if (id === 'estab') drawPid();
+  if (id === 'compras') renderBOM();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+$('nav').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]');
+  if (b) showTab(b.dataset.tab);
+});
+
+// 1. RUTA & FICHA
+let progress = readStore('progress', {});
+let selectedPhase = 0;
+function ensurePhase(i) {
+  const id = PHASES[i].id;
+  if (!progress[id]) progress[id] = { checks: [], done: false };
+  return progress[id];
+}
+function renderRoute() {
+  const doneCount = PHASES.filter((_, i) => ensurePhase(i).done).length;
+  $('routebar').style.width = (doneCount / PHASES.length * 100) + '%';
+  $('progress').textContent = `${doneCount} de ${PHASES.length} puertas de avance superadas`;
+  $('phaselist').innerHTML = PHASES.map((p, i) => {
+    const st = ensurePhase(i);
+    const avail = i === 0 || ensurePhase(i - 1).done;
+    return `<button class="phase ${selectedPhase === i ? 'active' : ''} ${st.done ? 'done' : ''}" data-i="${i}">
+      <span class="num">${esc(p.id)}</span>
+      <span><b>${esc(p.name)}</b><small>${esc(p.goal)}</small></span>
+      <span class="state">${st.done ? '✓ Superada' : avail ? 'En curso' : 'Bloqueada'}</span>
+    </button>`;
+  }).join('');
+
+  const p = PHASES[selectedPhase], s = ensurePhase(selectedPhase);
+  $('phaseid').textContent = 'Fase ' + p.id;
+  $('phasetitle').textContent = p.name;
+  $('phasegoal').textContent = p.goal;
+  $('phasewhy').innerHTML = `<strong>¿Por qué hacemos esto primero?</strong> ${esc(p.why)}`;
+  $('phasesteps').innerHTML = p.steps.map(step => `<li>${esc(step)}</li>`).join('');
+  $('checks').innerHTML = p.checks.map((c, i) => `<label class="check"><input type="checkbox" data-ck="${i}" ${s.checks[i] ? 'checked' : ''}> <span>${esc(c)}</span></label>`).join('');
+  $('phasegate').textContent = p.gate;
+
+  const locked = selectedPhase > 0 && !ensurePhase(selectedPhase - 1).done;
+  const allChecked = p.checks.every((_, i) => s.checks[i]);
+  $('complete').disabled = locked || !allChecked || s.done;
+  $('complete').textContent = s.done ? '✓ Fase ya registrada' : 'Registrar fase superada';
+  $('phasehint').textContent = locked
+    ? 'Supera y registra la fase anterior antes de desbloquear esta puerta.'
+    : s.done
+      ? 'Fase validada en tu cuaderno local. Recuerda: ante cualquier modificación física, repite la prueba.'
+      : 'Marca cada casilla únicamente cuando la hayas comprobado en la realidad.';
+  saveStore('progress', progress);
+}
+$('phaselist').onclick = e => {
+  const b = e.target.closest('[data-i]');
+  if (b) { selectedPhase = +b.dataset.i; renderRoute(); }
+};
+$('checks').onchange = e => {
+  if (e.target.dataset.ck !== undefined) {
+    const s = ensurePhase(selectedPhase);
+    s.checks[+e.target.dataset.ck] = e.target.checked;
+    if (!e.target.checked) {
+      for (let i = selectedPhase; i < PHASES.length; i++) ensurePhase(i).done = false;
+    }
+    renderRoute();
+  }
+};
+$('complete').onclick = () => {
+  if (!$('complete').disabled) { ensurePhase(selectedPhase).done = true; renderRoute(); }
+};
+$('openlab').onclick = () => showTab(PHASES[selectedPhase].lab);
+
+let measure = { ...EXAMPLE_MEASURE, ...readStore('measure', EXAMPLE_MEASURE) };
+const MEASURE_FIELDS = [
+  ['span', 'Envergadura b (mm)'],
+  ['cr', 'Cuerda raíz cr (mm)'],
+  ['ct', 'Cuerda punta ct (mm)'],
+  ['cma', 'CMA resultante (mm)'],
+  ['area', 'Área alar S (dm²)'],
+  ['mass', 'Masa vacía estructura (g)'],
+  ['origcg', 'CG original medido (mm)'],
+  ['cabinMax', 'Límite hueco cabina (mm)'],
+  ['notes', 'Espuma / notas']
+];
+function renderMeasureForm() {
+  $('measuregrid').innerHTML = MEASURE_FIELDS.map(([id, label]) =>
+    `<div><label for="m_${id}" class="small">${esc(label)}</label><input type="${id === 'notes' ? 'text' : 'number'}" id="m_${id}" ${id === 'notes' ? '' : 'step="any"'} value="${esc(measure[id])}"></div>`
+  ).join('');
+  MEASURE_FIELDS.forEach(([id]) => {
+    $('m_' + id).addEventListener('input', drawWingPlanform);
+  });
+}
+function collectMeasure() {
+  const m = {};
+  for (const [id] of MEASURE_FIELDS) m[id] = id === 'notes' ? $('m_' + id).value : +$('m_' + id).value;
+  return m;
+}
+function drawWingPlanform() {
+  const m = collectMeasure();
+  const b = clamp(m.span || 450, 100, 1500);
+  const cr = clamp(m.cr || 100, 20, 400);
+  const ct = clamp(m.ct || 70, 10, 400);
+  const cma = clamp(m.cma || 85, 20, 400);
+  const area = m.area > 0 ? m.area : (0.5 * b * (cr + ct) / 10000);
+  const ar = ((b / 1000) ** 2) / (area / 100);
+  $('wingformula').textContent = `AR = b²/S = ${f(ar, 2)} · Carga vacía = ${f((m.mass || 20) / area, 2)} g/dm²`;
+
+  const o = canvasCtx('wingcanvas');
+  if (!o) return;
+  const { ctx, w, h } = o;
+  const scale = Math.min((w - 40) / b, (h - 46) / Math.max(cr, ct));
+  const cx = w / 2, topY = (h - cr * scale) / 2;
+  const halfB = (b / 2) * scale;
+  const rootH = cr * scale, tipH = ct * scale;
+  const sweepTipY = topY + (rootH - tipH) * 0.25;
+
+  drawPoly(ctx, [
+    [cx - halfB, sweepTipY],
+    [cx, topY],
+    [cx + halfB, sweepTipY],
+    [cx + halfB, sweepTipY + tipH],
+    [cx, topY + rootH],
+    [cx - halfB, sweepTipY + tipH]
+  ], '#d4eaf0', '#2b5f75');
+
+  // CMA position along semispan
+  const lam = ct / cr;
+  const yMacFrac = (1 + 2 * lam) / (3 * (1 + lam));
+  const xMac = cx + halfB * yMacFrac;
+  const yMacTop = topY + (sweepTipY - topY) * yMacFrac;
+  drawLine(ctx, [[xMac, yMacTop], [xMac, yMacTop + cma * scale]], '#157e83', 3);
+  ctx.fillStyle = '#123b50';
+  ctx.font = '600 11px system-ui';
+  ctx.fillText(`CMA ${f(cma, 1)} mm`, clamp(xMac + 6, 10, w - 95), yMacTop + 14);
+
+  // CG dot on centerline
+  const cgY = topY + clamp(m.origcg || 27, -40, cr) * scale;
+  ctx.fillStyle = '#b5443f';
+  ctx.beginPath();
+  ctx.arc(cx, cgY, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillText(`CG ${f(m.origcg || 0, 1)} mm`, cx + 7, cgY + 4);
+  ctx.fillStyle = '#54707e';
+  ctx.fillText(`Vista superior del ala (${f(b, 0)} × ${f(cr, 0)}/${f(ct, 0)} mm)`, 10, h - 8);
+}
+
+$('calctrap').onclick = () => {
+  const m = collectMeasure();
+  if (!(m.span > 0 && m.cr > 0 && m.ct > 0)) {
+    $('measuremsg').textContent = 'Ingresa envergadura, cuerda raíz y cuerda punta mayores que cero.';
+    return;
+  }
+  const area = 0.5 * m.span * (m.cr + m.ct) / 10000;
+  const lam = m.ct / m.cr;
+  const cma = (2 / 3) * m.cr * (1 + lam + lam * lam) / (1 + lam);
+  $('m_area').value = f(area, 3);
+  $('m_cma').value = f(cma, 1);
+  $('measuremsg').textContent = `Trapecio calculado: Área S = ${f(area, 3)} dm², CMA = ${f(cma, 1)} mm (estrechamiento λ = ${f(lam, 2)}). Pulsa "Aplicar medidas" para actualizar los laboratorios.`;
+  drawWingPlanform();
+};
+
+// 2. RADIO CONTROL DECISION
+let rcGoal = 'all';
+function renderRCDecision() {
+  $('rccards').innerHTML = RC_ROUTES.map(r => {
+    const match = rcGoal === 'all' || r.goals.includes(rcGoal);
+    return `<div class="rc-card ${rcGoal !== 'all' && match ? 'highlight' : ''}" style="${!match ? 'opacity:0.55' : ''}">
+      <span class="badge ${r.tagClass}">${esc(r.tag)}</span>
+      <h3 style="margin-top:8px">${esc(r.title)}</h3>
+      <p class="small"><b>Avión Etapa 1:</b> ${esc(r.costAvion)} · <b>Masa:</b> ${esc(r.massAvion)}<br>
+      <b>Alcance exterior:</b> ${esc(r.range)} · <b>Servos:</b> ${esc(r.servos)}</p>
+      <p class="small">${esc(r.summary)}</p>
+      <p class="small muted" style="margin-bottom:0"><b>Punto clave:</b> ${esc(r.watchout)}</p>
+    </div>`;
+  }).join('');
+
+  $('rctable').innerHTML = RC_ROUTES.map(r => `<tr>
+    <td><b>${esc(r.title)}</b></td>
+    <td>${esc(r.costAvion)}</td>
+    <td>${esc(r.massAvion)}</td>
+    <td>${esc(r.range)}</td>
+    <td>${esc(r.servos)}</td>
+    <td><span class="badge ${r.tagClass}">${esc(r.tag)}</span></td>
+  </tr>`).join('');
+}
+$('rcgoals').onclick = e => {
+  const b = e.target.closest('[data-goal]');
+  if (!b) return;
+  rcGoal = b.dataset.goal;
+  document.querySelectorAll('[data-goal]').forEach(x => x.classList.toggle('active', x === b));
+  renderRCDecision();
+};
+
+// 3. AERODYNAMICS & GLIDE
+const CL_MAX = 0.90, CD0 = 0.045, OSWALD_E = 0.75;
+function clModel(a) {
+  return a <= 13 ? 0.15 + (0.75 / 13) * a : Math.max(0.18, CL_MAX - 0.048 * (a - 13));
+}
+function cdModel(a, ar) {
+  const cl = clModel(a);
+  const k = 1 / (Math.PI * OSWALD_E * Math.max(2.5, ar));
+  const stallDrag = a > 13 ? 0.012 * ((a - 13) ** 1.35) : 0;
+  return CD0 + k * cl * cl + stallDrag;
+}
+
+$('altpresets').innerHTML = ALTITUDE_PRESETS.map((p, i) =>
+  `<button class="pill ${i === 1 ? 'active' : ''}" data-rho="${p.rho}">${esc(p.label)}</button>`
+).join('');
+$('altpresets').onclick = e => {
+  const b = e.target.closest('[data-rho]');
+  if (!b) return;
+  document.querySelectorAll('[data-rho]').forEach(x => x.classList.toggle('active', x === b));
+  setControl('rho', +b.dataset.rho, 'kg/m³');
+  updateAero();
+};
+
+makeControl('aeroctrl', 'mass', 'Masa total en vuelo', 5, 250, 0.1, 47.4, 'g', updateAero);
+makeControl('aeroctrl', 'span_aero', 'Envergadura b', 200, 1200, 5, 450, 'mm', updateAero);
+makeControl('aeroctrl', 'area', 'Superficie alar S', 0.5, 15, 0.005, 3.825, 'dm²', updateAero);
+makeControl('aeroctrl', 'speed', 'Velocidad del aire V', 1, 15, 0.1, 5.5, 'm/s', updateAero);
+makeControl('aeroctrl', 'alpha', 'Ángulo de ataque α', -6, 25, 0.5, 7.5, '°', updateAero);
+makeControl('aeroctrl', 'rho', 'Densidad del aire ρ', 0.85, 1.25, 0.005, 1.20, 'kg/m³', updateAero);
+makeControl('bankctrl', 'bank', 'Inclinación de alas en giro φ', 0, 70, 1, 35, '°', updateAero);
+
+function updateAero() {
+  const m = val('mass'), b_m = val('span_aero') / 1000, S = val('area') / 100;
+  const v = val('speed'), a = val('alpha'), rho = val('rho');
+  const ar = (b_m * b_m) / S;
+  const W = (m / 1000) * 9.81;
+  const cl = clModel(a), cd = cdModel(a, ar);
+  const L = 0.5 * rho * v * v * S * cl;
+  const D = 0.5 * rho * v * v * S * cd;
+  const ld = cl > 0.01 ? cl / cd : 0;
+  const vs = Math.sqrt((2 * W) / (rho * S * CL_MAX));
+  const vz = ld > 0.5 ? v / ld : v;
+  const thrustReqGf = (D / 9.81) * 1000;
+
+  renderMetrics('aerometrics', [
+    ['Peso W', f(W, 3) + ' N'],
+    ['Sustentación L', f(L, 3) + ' N'],
+    ['Resistencia D', f(D, 3) + ' N'],
+    ['Planeo L / D', ld > 0 ? f(ld, 1) + ' : 1' : '—'],
+    ['Vel. pérdida Vs', f(vs, 2) + ' m/s (' + f(vs * 3.6, 1) + ' km/h)'],
+    ['Carga alar', f(m / (S * 100), 2) + ' g/dm²'],
+    ['Empuje sostener', f(thrustReqGf, 1) + ' gf'],
+    ['Descenso planeo', f(vz, 2) + ' m/s']
+  ]);
+
+  $('aerostatus').className = a > 13 ? 'danger-box' : L < W * 0.96 ? 'warn' : 'good';
+  $('aerostatus').innerHTML = a > 13
+    ? `<strong>¡Entrada en pérdida (α = ${f(a, 1)}° > 13°)!</strong> El flujo se despega del extradós. Nunca jales más el elevador: cede suavemente la nariz para bajar α y recuperar velocidad.`
+    : L < W * 0.96
+      ? `<strong>Sustentación menor que el peso (L/W = ${f(L / W, 2)}):</strong> A ${f(v, 1)} m/s y α = ${f(a, 1)}° el avión desciende para ganar energía; necesita al menos ~${f(vs * 1.15, 1)} m/s para volar cómodo.`
+      : `<strong>Vuelo sustentado (L/W = ${f(L / W, 2)}):</strong> Necesitas apenas ~${f(thrustReqGf, 1)} gf de empuje para mantener altura nivelada (con ~${f(m * 0.5, 0)} gf tendrás buen margen de ascenso).`;
+
+  const n = 1 / Math.cos(rad(val('bank')));
+  renderMetrics('bankmetrics', [
+    ['Factor de carga n', f(n, 2) + ' G'],
+    ['Vs en este giro', f(vs * Math.sqrt(n), 2) + ' m/s'],
+    ['Penalización Vs', '+' + f((Math.sqrt(n) - 1) * 100, 1) + ' %']
+  ]);
+
+  const alphas = Array.from({ length: 32 }, (_, i) => i - 6);
+  drawChart('clplot', [
+    [alphas.map(x => [x, clModel(x)]), '#157e83'],
+    [alphas.map(x => [x, cdModel(x, ar) * 3]), '#a94437', [4, 3]]
+  ], -6, 25, -0.2, 1.05, 'α (°)', 'CL / 3·CD', [a, cl]);
+
+  drawChart('ldplot', [
+    [alphas.map(x => [x, Math.max(0, clModel(x) / cdModel(x, ar))]), '#123b50']
+  ], -6, 25, 0, 11, 'α (°)', 'L / D', [a, Math.max(0, ld)]);
+
+  drawFlow(0);
+  updateParkExperiment();
+}
+
+function drawFlow(t) {
+  const o = canvasCtx('flow');
+  if (!o) return;
+  const { ctx, w, h } = o;
+  const aDeg = val('alpha'), a = rad(aDeg), v = val('speed');
+  const cx = w * 0.46, cy = h * 0.53, s = w * 0.46, stall = aDeg > 13;
+  ctx.fillStyle = '#54707e';
+  ctx.font = '12px system-ui';
+  ctx.fillText(`Viento relativo (${f(v, 1)} m/s) →`, 12, 19);
+
+  for (let j = -3; j <= 3; j++) {
+    const pts = [];
+    for (let i = 0; i <= 60; i++) {
+      const x = i * w / 60, u = (x - cx) / s, offset = j * h * 0.11;
+      const def = (Math.sign(j) || 1) * Math.exp(-u * u * 13) * h * 0.11;
+      let y = cy + offset + def + (x > cx ? Math.sin(a) * Math.min(1, (x - cx) / s) * h * 0.27 : 0);
+      if (stall && j <= 0 && x > cx + 12) y += Math.sin((x - cx) / 16 + t * 0.006) * 10;
+      pts.push([x, y]);
+    }
+    drawLine(ctx, pts, stall && j < 0 ? '#d8a59e' : '#96c2cd', 1.25);
+    let k = Math.floor((t * 0.011 * v + j * 9 + 900) % 60);
+    if (k < 0) k += 60;
+    ctx.fillStyle = '#1b8693';
+    ctx.beginPath();
+    ctx.arc(pts[k][0], pts[k][1], 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(a);
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.5, 0);
+  ctx.bezierCurveTo(-s * 0.45, -h * 0.23, -s * 0.05, -h * 0.18, s * 0.5, 0);
+  ctx.bezierCurveTo(s * 0.05, h * 0.035, -s * 0.43, h * 0.09, -s * 0.5, 0);
+  ctx.fillStyle = '#d3e8ee';
+  ctx.fill();
+  ctx.strokeStyle = '#2d5c6f';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  drawLine(ctx, [[-s * 0.5, 0], [s * 0.5, 0]], '#526d79', 1.2, [5, 4]);
+  ctx.restore();
+
+  const cl = Math.max(0, clModel(aDeg));
+  const ar = ((val('span_aero') / 1000) ** 2) / (val('area') / 100);
+  const cd = cdModel(aDeg, ar);
+  drawArrow(ctx, cx, cy - 8, cx, Math.max(22, cy - 28 - 44 * cl), '#157e83', 'L');
+  drawArrow(ctx, cx + 10, cy, Math.min(w - 30, cx + 26 + 150 * cd), cy, '#a94437', 'D');
+  ctx.fillStyle = '#9c6828';
+  ctx.font = '600 12px system-ui';
+  ctx.fillText(`α = ${f(aDeg, 1)}°`, 12, h - 12);
+  if (stall) {
+    ctx.fillStyle = '#a94437';
+    ctx.fillText('¡Flujo separado (pérdida)!', w - 168, 19);
+  }
+}
+
+function updateParkExperiment() {
+  const h = Math.max(0.2, +$('exp_h').value || 1.5);
+  const d = Math.max(0.2, +$('exp_d').value || 11);
+  const t = Math.max(0.2, +$('exp_t').value || 2.1);
+  const ld = d / h;
+  const dist3d = Math.sqrt(d * d + h * h);
+  const vReal = dist3d / t;
+  const vz = h / t;
+  renderMetrics('expmetrics', [
+    ['Planeo real L/D', f(ld, 1) + ' : 1'],
+    ['Velocidad media', f(vReal, 2) + ' m/s (' + f(vReal * 3.6, 1) + ' km/h)'],
+    ['Tasa descenso', f(vz, 2) + ' m/s']
+  ]);
+  $('expnote').textContent = ld >= 5.5
+    ? `¡Excelente planeador base (L/D ≈ ${f(ld, 1)})! Tiene buena eficiencia aerodinámica para iniciar la conversión RC.`
+    : ld >= 3.5
+      ? `Planeo aceptable (L/D ≈ ${f(ld, 1)}), aunque algo corto: revisa si picó (CG adelantado) o subió la nariz al lanzarlo.`
+      : `Planeo muy corto (L/D ≈ ${f(ld, 1)}): corrige el lanzamiento horizontal, la alineación de la cola o el CG antes de comprar electrónica.`;
+}
+['exp_h', 'exp_d', 'exp_t'].forEach(id => $(id).addEventListener('input', updateParkExperiment));
+
+// 4. WEIGHT, CG & TAIL STABILITY
+let parts = readStore('parts', BASE_PARTS_DIY.map(p => [...p]));
+let lastSolvedBatX = null;
+
+makeControl('cgctrl', 'cmacg', 'Cuerda media aerodinámica (CMA)', 20, 250, 0.5, measure.cma || 85, 'mm', updateCG);
+makeControl('cgctrl', 'acg', 'Área alar S', 0.5, 15, 0.005, measure.area || 3.825, 'dm²', updateCG);
+makeControl('cgctrl', 'target', 'CG objetivo (% de la CMA)', 18, 36, 0.5, 27, '%', updateCG);
+makeControl('cgctrl', 'cabinlim', 'Límite trasero del hueco de cabina', 15, 140, 1, measure.cabinMax || 55, 'mm', updateCG);
+
+function renderCGRows() {
+  $('cgrows').innerHTML = parts.map((p, i) => `<tr>
+    <td>${esc(p[0])}</td>
+    <td><input aria-label="Masa ${esc(p[0])}" type="number" min="0" max="500" step="0.1" value="${p[1]}" data-part="${i}" data-col="1"></td>
+    <td><input aria-label="Posición ${esc(p[0])}" type="number" min="-300" max="500" step="0.5" value="${p[2]}" data-part="${i}" data-col="2"></td>
+    <td id="mom${i}"></td>
+  </tr>`).join('');
+}
+$('cgrows').oninput = e => {
+  const i = e.target.dataset.part, k = e.target.dataset.col;
+  if (i !== undefined) {
+    let v = +e.target.value;
+    if (!Number.isFinite(v)) v = 0;
+    parts[i][k] = k === '1' ? Math.max(0, v) : v;
+    saveStore('parts', parts);
+    updateCG();
+  }
+};
+function calcCGSums() {
+  const m = parts.reduce((a, p) => a + (+p[1] || 0), 0);
+  const mom = parts.reduce((a, p) => a + (+p[1] || 0) * (+p[2] || 0), 0);
+  return { m, mom, x: m > 0 ? mom / m : 0 };
+}
+
+const topImg = new Image();
+topImg.src = TOP_PLANE_SVG_DATA_URI;
+topImg.onload = () => { if (activeTab === 'balance') updateCG(); };
+
+function updateTailStability(cgPct, cma, areaDm2) {
+  const sh = Math.max(0.05, +$('tail_sh').value || 0.75);
+  const lh = Math.max(30, +$('tail_lh').value || 210);
+  const vh = (sh * lh) / (areaDm2 * cma);
+  // Estimación aerodinámica educativa para entrenadores subsónicos: x_NP/CMA ≈ 0.25 + 0.65 * V_H
+  const npPct = 25 + 65 * vh * 0.62;
+  const smPct = npPct - cgPct;
+  renderMetrics('tailmetrics', [
+    ['Volumen de cola VH', f(vh, 2)],
+    ['Punto Neutro est.', f(npPct, 1) + ' % CMA'],
+    ['Margen estático', (smPct >= 0 ? '+' : '') + f(smPct, 1) + ' %']
+  ]);
+  return { npPct, smPct };
+}
+['tail_sh', 'tail_lh'].forEach(id => $(id).addEventListener('input', updateCG));
+
+function updateCG() {
+  const { m, mom, x } = calcCGSums();
+  const c = val('cmacg'), area = val('acg'), pc = (x / c) * 100;
+  const tarPct = val('target'), tarMm = (tarPct / 100) * c, cabMax = val('cabinlim');
+  parts.forEach((p, i) => {
+    const el = $('mom' + i);
+    if (el) el.textContent = f(p[1] * p[2], 1);
+  });
+
+  const { npPct, smPct } = updateTailStability(pc, c, area);
+  const npMm = (npPct / 100) * c;
+
+  renderMetrics('cgmetrics', [
+    ['Masa total', f(m, 1) + ' g'],
+    ['CG actual', f(x, 2) + ' mm (' + f(pc, 1) + '%)'],
+    ['CG objetivo', f(tarMm, 2) + ' mm (' + f(tarPct, 1) + '%)'],
+    ['Carga alar', f(m / area, 2) + ' g/dm²'],
+    ['Momento neto', f(mom, 0) + ' g·mm'],
+    ['Batería actual', f(parts[6][2], 1) + ' mm']
+  ]);
+
+  if (m <= 0) {
+    $('cgstatus').className = 'warn';
+    $('cgstatus').textContent = 'Introduce masas positivas en la tabla.';
+  } else if (smPct < 3) {
+    $('cgstatus').className = 'danger-box';
+    $('cgstatus').innerHTML = `<strong>¡Peligro: CG demasiado atrasado (${f(pc, 1)}% CMA, cerca del Punto Neutro ${f(npPct, 1)}%)!</strong> El avión encabritará violentamente. Adelanta la batería o el motor antes de lanzar.`;
+  } else if (Math.abs(pc - tarPct) <= 2.5) {
+    $('cgstatus').className = 'good';
+    $('cgstatus').innerHTML = `<strong>Equilibrio en rango ideal (${f(pc, 1)}% CMA, margen estático ~${f(smPct, 1)}%):</strong> Comprueba ahora sobre dos dedos que coincida con la realidad y que las dos alas pesen igual.`;
+  } else if (pc < tarPct) {
+    $('cgstatus').className = 'warn';
+    $('cgstatus').innerHTML = `<strong>CG adelantado (${f(pc, 1)}% vs ${f(tarPct, 1)}%):</strong> El avión tenderá a picar rápido. Pulsa <em>Calcular dónde poner la batería</em> para retrasarla sin agregar plomo.`;
+  } else {
+    $('cgstatus').className = 'warn';
+    $('cgstatus').innerHTML = `<strong>CG algo atrasado (${f(pc, 1)}% vs ${f(tarPct, 1)}%):</strong> Adelanta la batería hacia la nariz para recuperar un margen tranquilo.`;
+  }
+
+  drawBalanceCanvas(x, tarMm, npMm, cabMax, c);
+}
+
+function drawBalanceCanvas(x, target, npMm, cabMax, c) {
+  const o = canvasCtx('balancecanvas');
+  if (!o) return;
+  const { ctx, w, h } = o;
+  const sw = Math.min(w - 20, (h - 36) * 760 / 480), sh = sw * 480 / 760;
+  const ox = (w - sw) / 2, oy = (h - sh) / 2;
+  if (topImg.complete && topImg.naturalWidth) ctx.drawImage(topImg, ox, oy, sw, sh);
+  const X = q => ox + sw * (257 + (q / c) * 134) / 760;
+  const Y = oy + sh * 240 / 480;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, w, h);
+  ctx.clip();
+
+  // Cabin feasible zone (-45 mm to cabMax mm)
+  const cabX0 = X(-45), cabX1 = X(cabMax);
+  ctx.fillStyle = 'rgba(36, 123, 108, 0.13)';
+  ctx.fillRect(cabX0, Y - 24, Math.max(4, cabX1 - cabX0), 48);
+  drawLine(ctx, [[cabX1, Y - 30], [cabX1, Y + 30]], '#247b6c', 1.5, [4, 3]);
+
+  drawLine(ctx, [[X(npMm), oy + 22], [X(npMm), oy + sh - 22]], '#6b4e9b', 1.8, [5, 4]);
+  drawLine(ctx, [[X(target), oy + 15], [X(target), oy + sh - 15]], '#248879', 2.2);
+  drawLine(ctx, [[X(x), oy + 12], [X(x), oy + sh - 12]], '#b5443f', 2.6);
+
+  parts.forEach((p, i) => {
+    if (i === 0 || p[1] <= 0) return;
+    const py = Y + (i % 2 === 0 ? -1 : 1) * (10 + (i % 3) * 10);
+    ctx.fillStyle = i === 6 ? '#dca655' : '#4e7e9b';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(X(p[2]), py, Math.min(9.5, 3.2 + Math.sqrt(p[1])), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  ctx.fillStyle = '#b5443f';
+  ctx.beginPath();
+  ctx.arc(X(x), Y, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = '700 12px system-ui';
+  ctx.fillText(`CG ${f(x, 1)} mm`, clamp(X(x) + 8, 8, w - 115), oy + 16);
+  ctx.restore();
+}
+
+$('solvebat').onclick = () => {
+  const { m, mom } = calcCGSums();
+  const bat = parts[6], tarMm = val('cmacg') * val('target') / 100, cabMax = val('cabinlim');
+  if (bat[1] <= 0) {
+    $('batsolve').textContent = 'Asigna una masa mayor que cero a la batería LiPo.';
+    $('applybat').disabled = true;
+    return;
+  }
+  const reqX = (tarMm * m - (mom - bat[1] * bat[2])) / bat[1];
+  lastSolvedBatX = Number(f(reqX, 1));
+  $('applybat').disabled = false;
+  if (reqX > cabMax) {
+    $('batsolve').innerHTML = `⚠️ Para lograr ${f(val('target'), 1)}% CMA con el motor en <code>x = ${parts[1][2]} mm</code>, la batería tendría que ir hasta <b>x = ${f(reqX, 1)} mm</b>, ¡pero tu hueco de cabina termina en <b>${f(cabMax, 0)} mm</b>! <b>Solución real sin plomo:</b> acerca el motor hacia el ala (p. ej. de -60 a -38 mm) o retrasa ligeramente servos/receptor.`;
+  } else {
+    $('batsolve').innerHTML = `✓ Posición ideal de batería: <b>x = ${f(reqX, 1)} mm</b> desde el borde de ataque (cabe dentro de tu cabina de ${f(cabMax, 0)} mm). Pulsa <em>Mover batería a esa posición</em>.`;
+  }
+};
+$('applybat').onclick = () => {
+  if (lastSolvedBatX !== null) {
+    parts[6][2] = lastSolvedBatX;
+    saveStore('parts', parts);
+    renderCGRows();
+    updateCG();
+  }
+};
+$('configphase').onchange = () => {
+  const ph = $('configphase').value;
+  parts = BASE_PARTS_DIY.map(p => [...p]);
+  parts[0][1] = measure.mass;
+  parts[0][2] = measure.origcg;
+  if (ph === '0') {
+    for (let i = 1; i < parts.length; i++) parts[i][1] = 0;
+  } else if (ph === '1B') {
+    parts[1][1] = 0; parts[5][1] = 0; parts[7][1] = 1.0; parts[8][1] = 2.5;
+  } else if (ph === '1C_FS2A') {
+    // Micro-RX FS2A (0.9 g), sin Buck-Boost (0 g), Micro-ESC 1S (1.2 g) => 44.0 g!
+    parts[2][1] = 0.9; parts[3][1] = 0.0; parts[5][1] = 1.2;
+  } else if (ph === '2' || ph === '3') {
+    parts[9][1] = 3.7;
+    if (ph === '3') parts[10][1] = 3.0;
+  }
+  setControl('cmacg', measure.cma, 'mm');
+  setControl('acg', measure.area, 'dm²');
+  setControl('cabinlim', measure.cabinMax || 55, 'mm');
+  saveStore('parts', parts);
+  renderCGRows();
+  $('batsolve').textContent = '';
+  $('applybat').disabled = true;
+  updateCG();
+};
+$('resetcg').onclick = () => {
+  measure = { ...EXAMPLE_MEASURE };
+  $('configphase').value = '1C';
+  parts = BASE_PARTS_DIY.map(p => [...p]);
+  setControl('cmacg', 85, 'mm');
+  setControl('acg', 3.825, 'dm²');
+  setControl('target', 27, '%');
+  setControl('cabinlim', 55, 'mm');
+  saveStore('parts', parts);
+  renderCGRows();
+  $('batsolve').textContent = '';
+  $('applybat').disabled = true;
+  updateCG();
+};
+$('usemass').onclick = () => {
+  const m = calcCGSums().m;
+  if (m >= 5 && m <= 250) {
+    setControl('mass', f(m, 1), 'g');
+    setControl('area', val('acg'), 'dm²');
+    showTab('vuelo');
+  }
+};
+
+// Apply Ficha button (wired after Aero + CG exist)
+$('applymeasure').onclick = () => {
+  const m = collectMeasure();
+  if (![m.span, m.cma, m.area, m.mass].every(x => Number.isFinite(x) && x > 0) || !Number.isFinite(m.origcg)) {
+    $('measuremsg').textContent = 'Revisa que envergadura, CMA, área y masa sean números positivos.';
+    return;
+  }
+  measure = m;
+  saveStore('measure', m);
+  setControl('cmacg', clamp(m.cma, 20, 250), 'mm');
+  setControl('acg', clamp(m.area, 0.5, 15), 'dm²');
+  setControl('cabinlim', clamp(m.cabinMax || 55, 15, 140), 'mm');
+  setControl('span_aero', clamp(m.span, 200, 1200), 'mm');
+  setControl('area', clamp(m.area, 0.5, 15), 'dm²');
+  parts[0][1] = m.mass;
+  parts[0][2] = m.origcg;
+  saveStore('parts', parts);
+  renderCGRows();
+  const totalM = calcCGSums().m;
+  setControl('mass', clamp(totalM, 5, 250), 'g');
+  $('measuremsg').textContent = `✓ Medidas sincronizadas con Aerodinámica (b = ${m.span} mm, S = ${m.area} dm²) y Peso/CG (estructura = ${m.mass} g).`;
+  drawWingPlanform();
+  updateCG();
+  updateAero();
+};
+$('example').onclick = () => {
+  measure = { ...EXAMPLE_MEASURE };
+  renderMeasureForm();
+  $('applymeasure').click();
+};
+$('export').onclick = () => {
+  const payload = {
+    version: '0.4',
+    fecha: new Date().toISOString(),
+    ficha: collectMeasure(),
+    avance: progress,
+    componentes_cg: parts,
+    bitacora: logs
+  };
+  downloadFile('AeroLab_respaldo_v04.json', JSON.stringify(payload, null, 2), 'application/json');
+};
+$('importbtn').onclick = () => $('importfile').click();
+$('importfile').onchange = e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result));
+      if (data.ficha && typeof data.ficha === 'object') {
+        measure = { ...EXAMPLE_MEASURE, ...data.ficha };
+        saveStore('measure', measure);
+        renderMeasureForm();
+      }
+      if (data.avance && typeof data.avance === 'object') {
+        progress = data.avance;
+        saveStore('progress', progress);
+        renderRoute();
+      }
+      if (Array.isArray(data.componentes_cg) && data.componentes_cg.length >= 9) {
+        parts = data.componentes_cg;
+        saveStore('parts', parts);
+        renderCGRows();
+      }
+      if (Array.isArray(data.bitacora)) {
+        logs = data.bitacora;
+        saveStore('logs', logs);
+        renderLogs();
+      }
+      $('applymeasure').click();
+      $('measuremsg').textContent = '✓ Respaldo JSON importado correctamente.';
+    } catch {
+      $('measuremsg').textContent = 'No se pudo leer el archivo JSON. Verifica que sea un respaldo de AeroLab.';
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+};
+$('printbtn').onclick = () => window.print();
+
+// 5. 3D CONTROLS, DUAL-RATES/EXPO & LINKAGE SIMULATOR
+let camera = { az: -0.82, el: 0.61 }, viewMode = 'iso', showAtt = false, mode4 = false, dualRate = 0.4;
+const COL3D = { wing: '#c5e0e7', wing2: '#a6ccd9', body: '#d7e5ea', fin: '#c6dce3', ail: '#e4a45b', elev: '#6ba0cc', rud: '#a689cf', canopy: '#356d8e', prop: '#778f9b' };
+
+function build3DMesh(controls = { pitch: 0, yaw: 0, roll: 0 }, stage4 = true) {
+  const faces = [];
+  const push = (p, c) => faces.push({ p, c });
+  const rr = rad(controls.roll), rp = rad(controls.pitch), ry = rad(controls.yaw);
+  const deflectX = (x, h, z, ang) => [h + (x - h) * Math.cos(ang) + z * Math.sin(ang), (x - h) * Math.sin(ang) + z * Math.cos(ang)];
+  for (const s of [-1, 1]) {
+    const root = [0, s * 0.14, 0.04], lead = [0.38, s * 2.1, 0.26], tip = [1.02, s * 2.24, 0.29];
+    push([root, [0.18, s * 0.98, 0.16], [0.75, s * 0.98, 0.16], [0.94, s * 0.14, 0.03]], COL3D.wing);
+    push([[0.18, s * 0.98, 0.16], lead, tip, [0.84, s * 2.06, 0.26], [0.75, s * 0.98, 0.16]], COL3D.wing);
+    push([root, lead, [0.39, s * 2.1, 0.21], [0, s * 0.14, -0.02]], COL3D.wing2);
+    push([lead, tip, [1.02, s * 2.24, 0.24], [0.39, s * 2.1, 0.21]], COL3D.wing2);
+    const h0 = 0.75, h1 = 0.84, z0 = 0.16, z1 = 0.26, ang = stage4 ? s * rr : 0;
+    const a = deflectX(1.09, h0, 0, ang), b = deflectX(1.08, h1, 0, ang);
+    push([[h0, s * 0.98, z0], [h1, s * 2.06, z1], [b[0], s * 2.06, z1 + b[1]], [a[0], s * 0.98, z0 + a[1]]], stage4 ? COL3D.ail : COL3D.wing);
+    push([[2.22, s * 0.07, 0.14], [2.48, s * 0.76, 0.16], [2.80, s * 0.83, 0.16], [2.80, s * 0.07, 0.14]], COL3D.wing);
+    const h = 2.80, da = deflectX(3.15, h, 0, rp);
+    push([[h, s * 0.07, 0.14], [h, s * 0.83, 0.16], [da[0], s * 0.83, 0.16 + da[1]], [da[0], s * 0.07, 0.14 + da[1]]], COL3D.elev);
+  }
+  const rings = [[-1.30, 0.075, 0.065], [-1.17, 0.18, 0.15], [-0.80, 0.27, 0.23], [-0.33, 0.27, 0.24], [0.15, 0.23, 0.19], [0.72, 0.16, 0.13], [1.50, 0.085, 0.075], [2.45, 0.055, 0.05], [3.17, 0.028, 0.025]];
+  for (let i = 0; i < rings.length - 1; i++) {
+    for (let j = 0; j < 16; j++) {
+      const a = j * Math.PI / 8, b = (j + 1) * Math.PI / 8;
+      const pts = [rings[i], rings[i + 1]].flatMap((r, k) => (k ? [b, a] : [a, b]).map(q => [r[0], r[1] * Math.cos(q), r[2] * Math.sin(q)]));
+      const sh = Math.round(195 + 35 * (Math.sin((a + b) / 2) + 1) / 2);
+      faces.push({ p: pts, c: `rgb(${sh - 13},${sh + 4},${sh + 11})`, smooth: true });
+    }
+  }
+  push([[-0.98, 0, 0.17], [-0.65, -0.17, 0.21], [-0.42, -0.14, 0.27], [0.04, 0, 0.17], [-0.36, 0, 0.38], [-0.65, 0, 0.35]], COL3D.canopy);
+  push([[-0.98, 0, 0.17], [-0.65, 0.17, 0.21], [-0.42, 0.14, 0.27], [0.04, 0, 0.17], [-0.36, 0, 0.38], [-0.65, 0, 0.35]], '#4786a4');
+  push([[2.02, 0, 0.045], [2.45, 0, 0.82], [2.76, 0, 0.86], [2.92, 0, 0.08]], COL3D.fin);
+  push([[2.76, 0, 0.86], [2.92, 0, 0.08], [2.92 + 0.27 * Math.cos(ry), 0.27 * Math.sin(ry), 0.08], [2.76 + 0.12 * Math.cos(ry), 0.12 * Math.sin(ry), 0.83]], COL3D.rud);
+  push([[-1.34, 0, -0.25], [-1.34, 0.045, -0.20], [-1.34, 0.015, 0.27], [-1.34, -0.04, 0.23]], COL3D.prop);
+  return faces;
+}
+function rot3D(p, att) {
+  let [x, y, z] = p;
+  let q = rad(-(att.roll || 0)), c = Math.cos(q), s = Math.sin(q);
+  [y, z] = [y * c - z * s, y * s + z * c];
+  q = rad(att.pitch || 0); c = Math.cos(q); s = Math.sin(q);
+  [x, z] = [x * c + z * s, -x * s + z * c];
+  q = rad(-(att.yaw || 0)); c = Math.cos(q); s = Math.sin(q);
+  [x, y] = [x * c - y * s, x * s + y * c];
+  return [x, y, z];
+}
+function renderPlane3D(id, controls, att, which = 'iso', stage4 = true) {
+  const o = canvasCtx(id);
+  if (!o) return;
+  const { ctx, w, h } = o;
+  const az = which === 'top' || which === 'side' ? 0 : which === 'front' ? Math.PI / 2 : camera.az;
+  const el = which === 'top' ? Math.PI / 2 : which === 'side' || which === 'front' ? 0 : camera.el;
+  const scale = Math.min(w / 5.1, h / 4.15) * (which === 'side' ? 1.08 : 1), cx = w * 0.51, cy = h * 0.50;
+  const project = pt => {
+    const [x, y, z] = rot3D([pt[0] - 0.7, pt[1], pt[2]], att);
+    const u = x * Math.cos(az) - y * Math.sin(az), v = x * Math.sin(az) + y * Math.cos(az);
+    return [cx + u * scale, cy - (z * Math.cos(el) + v * Math.sin(el)) * scale, v * Math.cos(el) - z * Math.sin(el)];
+  };
+  for (let j = -6; j <= 6; j++) drawLine(ctx, [[0, h / 2 + j * 26], [w, h / 2 + j * 26]], '#dce9eb', 0.8);
+  for (let j = -10; j <= 10; j++) drawLine(ctx, [[w / 2 + j * 26, 0], [w / 2 + j * 26, h]], '#dce9eb', 0.8);
+  const faces = build3DMesh(controls, stage4).map(fObj => ({ c: fObj.c, p: fObj.p.map(project), smooth: fObj.smooth }));
+  faces.sort((a, b) => b.p.reduce((s, p) => s + p[2], 0) / b.p.length - a.p.reduce((s, p) => s + p[2], 0) / a.p.length);
+  for (const fc of faces) drawPoly(ctx, fc.p.map(p => p.slice(0, 2)), fc.c, fc.smooth ? fc.c : '#7894a0');
+  const cgPt = project([0.24, 0, 0.16]);
+  ctx.fillStyle = '#238c78';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(cgPt[0], cgPt[1], 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.font = '11px system-ui';
+  ctx.fillStyle = '#426474';
+  ctx.fillText(which === 'iso' ? 'Vista 3D · arrastra para orbitar' : which === 'top' ? 'Vista superior · nariz a la izquierda' : which === 'side' ? 'Vista lateral · nariz a la izquierda' : 'Vista frontal', 12, 18);
+}
+
+makeControl('cmdctrl', 'pitch', 'Stick Profundidad (Elevador)', -100, 100, 2, 0, '%', updateCommands);
+makeControl('cmdctrl', 'yaw', 'Stick Dirección (Timón)', -100, 100, 2, 0, '%', updateCommands);
+makeControl('cmdctrl', 'roll', 'Stick Alabeo (Alerones)', -100, 100, 2, 0, '%', updateCommands).disabled = true;
+makeControl('cmdctrl', 'expo', 'Suavizado central (Expo)', 0, 60, 5, 25, '%', updateCommands);
+
+makeControl('linkctrl', 'rservo', 'Agujero brazo del servo r_servo', 4, 16, 0.5, 6, 'mm', updateCommands);
+makeControl('linkctrl', 'rhorn', 'Altura agujero en el horn r_horn', 6, 22, 0.5, 13, 'mm', updateCommands);
+
+function shapeStick(pct, expoPct, rateFrac) {
+  const n = clamp(pct / 100, -1, 1);
+  const e = clamp(expoPct / 100, 0, 0.8);
+  return rateFrac * ((1 - e) * n + e * n * n * n);
+}
+
+function updateCommands() {
+  const ePct = val('expo');
+  const sPitch = shapeStick(val('pitch'), ePct, dualRate);
+  const sYaw = shapeStick(val('yaw'), ePct, dualRate);
+  const sRoll = mode4 ? shapeStick(val('roll'), ePct, dualRate) : 0;
+
+  const ratio = val('rservo') / val('rhorn');
+  const degPitch = sPitch * 40 * ratio;
+  const degYaw = sYaw * 40 * ratio;
+  const degRoll = sRoll * 40 * ratio;
+
+  renderPlane3D('plane', { pitch: degPitch, yaw: degYaw, roll: degRoll }, showAtt ? { pitch: degPitch * 0.85, yaw: degYaw * 0.85, roll: degRoll * 1.25 } : {}, viewMode, mode4);
+
+  $('cmdnote').textContent = `Elevador: ${degPitch > 0.4 ? 'ARRIBA (+' + f(degPitch, 1) + '°)' : degPitch < -0.4 ? 'ABAJO (' + f(degPitch, 1) + '°)' : 'neutro'} · Timón: ${degYaw > 0.4 ? 'DERECHA (+' + f(degYaw, 1) + '°)' : degYaw < -0.4 ? 'IZQUIERDA (' + f(degYaw, 1) + '°)' : 'neutro'} · ${mode4 ? (degRoll > 0.4 ? 'Alerón der. ARRIBA / izq. ABAJO' : degRoll < -0.4 ? 'Alerón izq. ARRIBA / der. ABAJO' : 'Alerones neutros') : '3 canales (sin alerones)'}.`;
+
+  drawServoWave(sPitch, sYaw, sRoll);
+  drawLinkageSVG(sPitch * 40, degPitch);
+}
+
+function drawServoWave(sPitch, sYaw, sRoll) {
+  const ch = $('wavechannel').value;
+  const sig = ch === 'pitch' ? sPitch : ch === 'yaw' ? sYaw : sRoll;
+  const us = Math.round(1500 + sig * 500);
+  $('waveout').textContent = `Pulso = ${us} µs cada 20 ms (50 Hz) · Ciclo útil = ${f(us / 200, 2)}%`;
+  const o = canvasCtx('wave');
+  if (!o) return;
+  const { ctx, w, h } = o;
+  const X = ms => 34 + (ms / 20) * (w - 52);
+  drawLine(ctx, [[X(0), h - 30], [X(0), 28], [X(us / 1000), 28], [X(us / 1000), h - 30], [X(20), h - 30]], '#157e83', 2.6);
+  ctx.font = '11px system-ui';
+  ctx.fillStyle = '#54707e';
+  ctx.fillText('3.3V', 4, 32);
+  ctx.fillText('0V', 10, h - 28);
+  ctx.fillText('0 ms', 24, h - 10);
+  ctx.fillText('20 ms', w - 48, h - 10);
+  ctx.fillStyle = '#123b50';
+  ctx.fillText(`${us} µs`, X(us / 1000) + 6, 22);
+}
+$('wavechannel').onchange = updateCommands;
+
+function drawLinkageSVG(servoDeg, surfDeg) {
+  const rs = val('rservo'), rh = val('rhorn');
+  const sx = 145, sy = 92;
+  const armLen = rs * 3.2;
+  const th = rad(-90 + servoDeg);
+  const ax = sx + armLen * Math.cos(th), ay = sy + armLen * Math.sin(th);
+
+  const hx = 470, hy = 138;
+  const hornLen = rh * 2.8;
+  const dRad = rad(-surfDeg);
+  const tx = hx + hornLen * Math.sin(dRad), ty = hy - hornLen * Math.cos(dRad);
+  const surfEndX = hx + 150 * Math.cos(dRad), surfEndY = hy + 150 * Math.sin(dRad);
+
+  $('linkage_svg').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 205">
+    <path d="M70 132 L470 132 L470 148 L70 148 Z" fill="#dbe9ec" stroke="#476a7c" stroke-width="2"/>
+    <line x1="${hx}" y1="${hy}" x2="${surfEndX}" y2="${surfEndY}" stroke="#e4a45b" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="${hx}" cy="${hy}" r="5" fill="#123b50"/>
+    <rect x="95" y="80" width="84" height="52" rx="7" fill="#3f7da2" stroke="#24485a" stroke-width="2"/>
+    <circle cx="${sx}" cy="${sy}" r="10" fill="#eef5f7" stroke="#24485a" stroke-width="1.5"/>
+    <line x1="${sx}" y1="${sy}" x2="${ax}" y2="${ay}" stroke="#123b50" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="${ax}" cy="${ay}" r="3.8" fill="#fff"/>
+    <line x1="${hx}" y1="${hy}" x2="${tx}" y2="${ty}" stroke="#517685" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="${tx}" cy="${ty}" r="3.8" fill="#fff"/>
+    <line x1="${ax}" y1="${ay}" x2="${tx}" y2="${ty}" stroke="#263b44" stroke-width="3.2"/>
+    <g font-family="system-ui" font-size="12" fill="#163747" font-weight="600">
+      <text x="98" y="168">Servo (θ = ${f(servoDeg, 1)}°)</text>
+      <text x="260" y="54">Varilla rígida sin pandeo</text>
+      <text x="450" y="182">Bisagra + Superficie (δ = ${f(surfDeg, 1)}°)</text>
+    </g>
+  </svg>`;
+
+  renderMetrics('linkmetrics', [
+    ['Relación r_s / r_h', f(rs / rh, 2)],
+    ['Multiplicador torque', f(rh / rs, 2) + ' ×'],
+    ['Ángulo máx. superficie', '±' + f(dualRate * 40 * (rs / rh), 1) + '°']
+  ]);
+}
+
+function setMode4(b) {
+  mode4 = b;
+  $('roll').disabled = !b;
+  $('mode4').classList.toggle('selected', b);
+  $('mode3').classList.toggle('selected', !b);
+  updateCommands();
+}
+$('mode3').onclick = () => setMode4(false);
+$('mode4').onclick = () => setMode4(true);
+$('ratesel').onclick = e => {
+  const b = e.target.closest('[data-rate]');
+  if (!b) return;
+  dualRate = +b.dataset.rate;
+  document.querySelectorAll('[data-rate]').forEach(x => x.classList.toggle('active', x === b));
+  updateCommands();
+};
+$('neutral').onclick = () => {
+  ['pitch', 'yaw', 'roll'].forEach(id => setControl(id, 0, '%'));
+  updateCommands();
+};
+$('attitude').onclick = () => {
+  showAtt = !showAtt;
+  $('attitude').textContent = showAtt ? 'Ver solo superficies' : 'Mostrar giro del avión';
+  updateCommands();
+};
+$('views').onclick = e => {
+  if (e.target.dataset.view) {
+    viewMode = e.target.dataset.view;
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('selected', b.dataset.view === viewMode));
+    updateCommands();
+  }
+};
+let drag3D = null;
+$('plane').onpointerdown = e => {
+  if (viewMode === 'iso') { drag3D = [e.clientX, e.clientY]; $('plane').setPointerCapture(e.pointerId); }
+};
+$('plane').onpointermove = e => {
+  if (drag3D) {
+    camera.az += (e.clientX - drag3D[0]) * 0.012;
+    camera.el = clamp(camera.el - (e.clientY - drag3D[1]) * 0.01, 0.1, 1.35);
+    drag3D = [e.clientX, e.clientY];
+    updateCommands();
+  }
+};
+$('plane').onpointerup = $('plane').onpointercancel = () => { drag3D = null; };
+
+// 6. POWER 1S & SCHEMATICS
+let currentSchem = 'pinout';
+function renderSchematic() {
+  $('schem_view').innerHTML = EMBEDDED_SCHEMATICS[currentSchem] || '';
+}
+$('schem_tabs').onclick = e => {
+  const b = e.target.closest('[data-schem]');
+  if (!b) return;
+  currentSchem = b.dataset.schem;
+  document.querySelectorAll('[data-schem]').forEach(x => x.classList.toggle('active', x === b));
+  renderSchematic();
+};
+
+const POWER_FIELDS = [
+  ['mah', 'Capacidad LiPo 1S', 100, 650, 25, 250, 'mAh'],
+  ['crate', 'Tasa de descarga C nominal', 10, 60, 5, 25, 'C'],
+  ['im', 'Corriente pico motor 8520', 0.3, 6, 0.1, 2.0, 'A'],
+  ['ns', 'Número de servos activos', 1, 4, 1, 2, ''],
+  ['is', 'Pico por cada microservo', 50, 600, 25, 250, 'mA'],
+  ['ilog', 'Pico lógica ESP32-C3 (3.3 V)', 0.05, 0.8, 0.05, 0.50, 'A'],
+  ['eta', 'Eficiencia Buck-Boost 3.3 V', 65, 95, 1, 85, '%'],
+  ['vmin', 'Umbral mínimo de diseño bajo carga', 2.9, 3.8, 0.05, 3.30, 'V'],
+  ['voc', 'Voltaje batería en reposo (50% ≈ 3.7V)', 3.3, 4.2, 0.05, 3.70, 'V'],
+  ['res', 'Resistencia interna celda + cables', 0.03, 0.4, 0.01, 0.10, 'Ω'],
+  ['avg', 'Corriente media en vuelo mixto', 0.2, 4, 0.1, 1.40, 'A'],
+  ['thrust', 'Empuje estático medido en banco', 5, 100, 1, 25, 'gf']
+];
+for (const pf of POWER_FIELDS) makeControl('powctrl', ...pf, updatePower);
+
+function updatePower() {
+  const qAh = val('mah') / 1000, C = val('crate'), motor = val('im');
+  const servo = val('ns') * val('is') / 1000;
+  const logic = 3.3 * val('ilog') / ((val('eta') / 100) * val('vmin'));
+  const peak = motor + servo + logic + 0.01;
+  const design = 1.25 * peak;
+  const drop = peak * val('res');
+  const avail = qAh * C;
+  const avg = val('avg');
+  const flightMin = (60 * qAh * 0.80) / avg;
+  const thrust = val('thrust'), mass = calcCGSums().m;
+
+  renderMetrics('powmetrics', [
+    ['Pico batería', f(peak, 2) + ' A'],
+    ['Diseño (×1.25)', f(design, 2) + ' A'],
+    ['Capacidad C celda', f(avail, 2) + ' A (' + f(design / qAh, 1) + 'C mín)'],
+    ['Autonomía (80%)', f(flightMin, 2) + ' min'],
+    ['Caída pico ΔV', f(drop, 2) + ' V'],
+    ['V bajo carga pico', f(val('voc') - drop, 2) + ' V'],
+    ['Relación T / W', mass > 0 ? f(thrust / mass, 2) : '—'],
+    ['Potencia pico', f(motor * (val('voc') - drop), 1) + ' W'],
+    ['Reserva segura', '20% (≥3.5 V reposo)']
+  ]);
+
+  const vLoaded = val('voc') - drop;
+  $('powstatus').className = avail < design || vLoaded < val('vmin') ? 'danger-box' : 'good';
+  $('powstatus').innerHTML = (avail < design ? '<strong>⚠️ Tasa C insuficiente para el pico con margen.</strong> ' : '<strong>✓ Tasa C dentro de margen.</strong> ')
+    + (vLoaded < val('vmin')
+      ? `Al acelerar a fondo cae a <b>${f(vLoaded, 2)} V</b> (debajo de ${f(val('vmin'), 2)} V): riesgo de reinicio. Usa celda con menor resistencia interna, cables más cortos/gruesos y C<sub>bulk</sub> 220 µF.`
+      : `A ${f(val('voc'), 2)} V en reposo mantiene <b>${f(vLoaded, 2)} V</b> bajo pico máximo.`);
+
+  $('powformula').textContent = `I_pico = ${f(motor, 2)}A (motor) + ${f(servo, 2)}A (servos) + ${f(logic, 3)}A (lógica) + 0.01A = ${f(peak, 3)} A · Con margen ×1.25 = ${f(design, 3)} A`;
+  drawSagBars(drop, val('vmin'));
+}
+
+function drawSagBars(drop, vmin) {
+  const o = canvasCtx('sagcanvas');
+  if (!o) return;
+  const { ctx, w, h } = o;
+  const states = [
+    ['Llena 100% (4.20 V)', 4.20],
+    ['Mitad 50% (3.70 V)', 3.70],
+    ['Final vuelo 20% (3.50 V)', 3.50]
+  ];
+  const X = v => 155 + clamp((v - 2.5) / (4.35 - 2.5), 0, 1) * (w - 195);
+  ctx.font = '11.5px system-ui';
+  states.forEach(([lbl, voc], idx) => {
+    const y = 26 + idx * 42;
+    const vLoad = voc - drop;
+    ctx.fillStyle = '#163747';
+    ctx.fillText(lbl, 10, y + 15);
+    ctx.fillStyle = '#dce8eb';
+    ctx.fillRect(155, y, X(voc) - 155, 22);
+    ctx.fillStyle = vLoad < vmin ? '#c45144' : '#1b858a';
+    ctx.fillRect(155, y, Math.max(4, X(vLoad) - 155), 22);
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 11px system-ui';
+    ctx.fillText(f(vLoad, 2) + ' V', 162, y + 15);
+    ctx.font = '11.5px system-ui';
+  });
+  drawLine(ctx, [[X(vmin), 14], [X(vmin), h - 22]], '#a94437', 2, [4, 3]);
+  ctx.fillStyle = '#a94437';
+  ctx.font = '600 11px system-ui';
+  ctx.fillText(`Umbral mín. ${f(vmin, 2)} V`, clamp(X(vmin) - 42, 155, w - 120), h - 7);
+}
+
+// 7. PID STABILIZATION + MOTOR VIBRATION & DLPF
+let pidState = {
+  theta: 15, omega: 0, integral: 0, u: 0,
+  freeTheta: 15, freeOmega: 0,
+  t: 0, ptsPid: [[0, 15]], ptsFree: [[0, 15]],
+  run: false, last: 0, acc: 0
+};
+makeControl('pidctrl', 'kp', 'Ganancia Proporcional Kp (resorte)', 0, 5, 0.05, 1.3, '', drawPid);
+makeControl('pidctrl', 'ki', 'Ganancia Integral Ki (memoria)', 0, 3, 0.05, 0.25, '', drawPid);
+makeControl('pidctrl', 'kd', 'Ganancia Derivativa Kd (amortiguador)', 0, 3, 0.05, 0.55, '', drawPid);
+makeControl('pidctrl', 'vib', 'Vibración mecánica del motor 8520', 0, 100, 5, 35, '%', drawPid);
+
+function stepPid(dt) {
+  // Open-loop reference plant
+  const accFree = -0.85 * pidState.freeTheta - 0.55 * pidState.freeOmega;
+  pidState.freeOmega += accFree * dt;
+  pidState.freeTheta += pidState.freeOmega * dt;
+
+  // Sensor vibration noise (attenuated ~88% when 44 Hz DLPF is active)
+  const vibAmp = val('vib') * ($('dlpfon').checked ? 0.12 : 1.15);
+  const gyroNoise = vibAmp * (Math.sin(pidState.t * 95) + 0.6 * Math.cos(pidState.t * 143));
+
+  const e = -pidState.theta;
+  const enabled = $('pidon').checked;
+  const kp = val('kp'), ki = val('ki'), kd = val('kd');
+  const omegaMeas = pidState.omega + gyroNoise;
+  const candInt = clamp(pidState.integral + e * dt, -28, 28);
+  const rawU = kp * e + ki * candInt - kd * omegaMeas;
+  if (enabled && Math.abs(rawU) < 20) pidState.integral = candInt;
+  pidState.u = enabled ? clamp(kp * e + ki * pidState.integral - kd * omegaMeas, -20, 20) : 0;
+
+  const acc = -0.85 * pidState.theta - 0.55 * pidState.omega + 3.0 * pidState.u;
+  pidState.omega += acc * dt;
+  pidState.theta += pidState.omega * dt;
+  pidState.t += dt;
+
+  if (pidState.ptsPid.length === 0 || pidState.t - pidState.ptsPid[pidState.ptsPid.length - 1][0] >= 0.04) {
+    pidState.ptsPid.push([pidState.t, pidState.theta]);
+    pidState.ptsFree.push([pidState.t, pidState.freeTheta]);
+  }
+  pidState.ptsPid = pidState.ptsPid.filter(p => p[0] >= pidState.t - 16);
+  pidState.ptsFree = pidState.ptsFree.filter(p => p[0] >= pidState.t - 16);
+  if (pidState.t >= 60) {
+    pidState.run = false;
+    $('pidpause').textContent = 'Continuar';
+  }
+}
+
+function drawPid() {
+  renderPlane3D('pidscene', { pitch: pidState.u * 1.1, yaw: 0, roll: 0 }, { pitch: clamp(pidState.theta, -65, 65) }, 'side', true);
+  const xmax = Math.max(10, pidState.t), xmin = Math.max(0, xmax - 14);
+  const maxAbs = Math.max(20, ...pidState.ptsPid.map(p => Math.abs(p[1])), ...pidState.ptsFree.map(p => Math.abs(p[1]))) * 1.15;
+  drawChart('pidplot', [
+    [pidState.ptsFree, '#94a7b0', [5, 4]],
+    [pidState.ptsPid, '#157e83'],
+    [[[xmin, 0], [xmax, 0]], '#c8d6dc']
+  ], xmin, xmax, -maxAbs, maxAbs, 'tiempo (s)', 'θ (°)');
+
+  renderMetrics('pidmetrics', [
+    ['Ángulo con PID', f(pidState.theta, 1) + '°'],
+    ['Ángulo sin control', f(pidState.freeTheta, 1) + '°'],
+    ['Orden al servo u', f(pidState.u, 1)]
+  ]);
+}
+$('pidstart').onclick = () => {
+  pidState = { theta: 15, omega: 0, integral: 0, u: 0, freeTheta: 15, freeOmega: 0, t: 0, ptsPid: [[0, 15]], ptsFree: [[0, 15]], run: true, last: 0, acc: 0 };
+  $('pidpause').textContent = 'Pausar';
+  drawPid();
+};
+$('pidpause').onclick = () => {
+  pidState.run = !pidState.run;
+  pidState.last = 0;
+  $('pidpause').textContent = pidState.run ? 'Pausar' : 'Continuar';
+};
+$('pidkick').onclick = () => {
+  pidState.theta += 12;
+  pidState.freeTheta += 12;
+  if (!pidState.run) pidState.run = true;
+  drawPid();
+};
+$('pidon').onchange = () => { pidState.integral = 0; drawPid(); };
+$('dlpfon').onchange = drawPid;
+
+// 8. BOM
+let bom = readStore('bom', BASE_BOM.map(b => ({ ...b, price: b.lo > 0 ? Math.round((b.lo + b.hi) / 2) : 0 })));
+if (!Array.isArray(bom) || bom.length !== BASE_BOM.length) {
+  bom = BASE_BOM.map(b => ({ ...b, price: b.lo > 0 ? Math.round((b.lo + b.hi) / 2) : 0 }));
+}
+function visibleBOM() {
+  const flt = $('filterbom').value;
+  return bom.map((b, i) => ({ ...b, i })).filter(b =>
+    flt === 'all' ? (b.stage !== 'Alternativa RC' && b.stage !== 'Juguete 3B') : b.stage === flt
+  );
+}
+function updateBOMTotals() {
+  const rows = visibleBOM();
+  const cost = rows.reduce((a, b) => a + b.qty * b.price, 0);
+  const mass = rows.reduce((a, b) => a + b.qty * b.g, 0);
+  renderMetrics('bommetrics', [
+    ['Total selección', '$' + f(cost, 0) + ' MXN'],
+    ['Masa en el avión', f(mass, 1) + ' g'],
+    ['Partidas visibles', String(rows.length)]
+  ]);
+  for (const b of rows) {
+    const el = $('bt' + b.i);
+    if (el) el.textContent = '$' + f(b.qty * b.price, 0);
+  }
+  saveStore('bom', bom);
+}
+function renderBOM() {
+  $('bomrows').innerHTML = visibleBOM().map(b => `<tr>
+    <td><span class="badge">${esc(b.stage)}</span></td>
+    <td><a target="_blank" rel="noopener" href="${esc(b.url)}">${esc(b.name)}</a>
+      <small>${esc(b.evidence)} · Rango ref: $${f(b.lo, 0)}–$${f(b.hi, 0)} MXN</small>
+      <small>${esc(b.note)}</small>
+    </td>
+    <td><input aria-label="Cantidad ${esc(b.name)}" type="number" min="0" step="1" value="${b.qty}" data-bom="${b.i}" data-key="qty"></td>
+    <td><input aria-label="Precio ${esc(b.name)}" type="number" min="0" step="1" value="${f(b.price, 0)}" data-bom="${b.i}" data-key="price"></td>
+    <td>${f(b.g, 1)} g</td>
+    <td id="bt${b.i}" style="font-weight:700"></td>
+  </tr>`).join('');
+  updateBOMTotals();
+}
+$('bomrows').oninput = e => {
+  const i = e.target.dataset.bom, k = e.target.dataset.key;
+  if (i !== undefined) {
+    bom[i][k] = Math.max(0, +e.target.value || 0);
+    updateBOMTotals();
+  }
+};
+$('filterbom').onchange = renderBOM;
+$('resetbom').onclick = () => {
+  bom = BASE_BOM.map(b => ({ ...b, price: b.lo > 0 ? Math.round((b.lo + b.hi) / 2) : 0 }));
+  renderBOM();
+};
+$('exportbom').onclick = () => {
+  const lines = [['Etapa', 'Pieza', 'Cantidad', 'MXN/u', 'g/u', 'Subtotal MXN', 'Evidencia', 'URL'],
+    ...visibleBOM().map(b => [b.stage, b.name, b.qty, b.price, b.g, b.qty * b.price, b.evidence, b.url])];
+  downloadFile('AeroLab_BOM_v04.csv', '\ufeff' + lines.map(r => r.map(s => '"' + String(s).replace(/"/g, '""') + '"').join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+};
+
+// 9. PREFLIGHT CHECKLIST, LOGBOOK & LIBRARY
+let preflight = readStore('preflight', []);
+function renderPreflight() {
+  $('preflight_list').innerHTML = PREFLIGHT_CHECKS.map((txt, i) =>
+    `<label class="check"><input type="checkbox" data-pf="${i}" ${preflight[i] ? 'checked' : ''}> <span>${esc(txt)}</span></label>`
+  ).join('');
+  $('preflight_msg').hidden = !PREFLIGHT_CHECKS.every((_, i) => preflight[i]);
+  saveStore('preflight', preflight);
+}
+$('preflight_list').onchange = e => {
+  if (e.target.dataset.pf !== undefined) {
+    preflight[+e.target.dataset.pf] = e.target.checked;
+    renderPreflight();
+  }
+};
+$('reset_preflight').onclick = () => { preflight = []; renderPreflight(); };
+
+let logs = readStore('logs', [
+  { date: '2026-12-28', phase: 'Fase 0 · Planeo', mass: '20.0', cg: '27.0', elec: 'L/D = 7.3 (11 m / 1.5 m)', note: 'Ejemplo inicial de referencia (sustitúyelo con tus pruebas)', next: 'Simular 45 g en el CG' }
+]);
+$('log_date').value = new Date().toISOString().slice(0, 10);
+function renderLogs() {
+  $('log_rows').innerHTML = logs.length === 0
+    ? '<tr><td colspan="7" class="muted">Aún no hay ensayos registrados.</td></tr>'
+    : logs.map((l, idx) => `<tr>
+      <td>${esc(l.date)}</td>
+      <td><span class="badge">${esc(l.phase)}</span></td>
+      <td>${esc(l.mass ? l.mass + ' g' : '—')} / ${esc(l.cg ? l.cg + ' mm' : '—')}</td>
+      <td>${esc(l.elec || '—')}</td>
+      <td>${esc(l.note || '—')}</td>
+      <td><b>${esc(l.next || '—')}</b></td>
+      <td class="no-print"><button class="btn secondary" data-del-log="${idx}" style="padding:4px 8px;font-size:11px">Borrar</button></td>
+    </tr>`).join('');
+  saveStore('logs', logs);
+}
+$('add_log').onclick = () => {
+  logs.unshift({
+    date: $('log_date').value || new Date().toISOString().slice(0, 10),
+    phase: $('log_phase').value,
+    mass: $('log_mass').value.trim(),
+    cg: $('log_cg').value.trim(),
+    elec: $('log_elec').value.trim(),
+    note: $('log_note').value.trim() || 'Ensayo registrado',
+    next: $('log_next').value.trim() || 'Sin cambio'
+  });
+  $('log_note').value = '';
+  $('log_next').value = '';
+  renderLogs();
+};
+$('log_rows').onclick = e => {
+  const b = e.target.closest('[data-del-log]');
+  if (b) { logs.splice(+b.dataset.delLog, 1); renderLogs(); }
+};
+$('export_log_csv').onclick = () => {
+  const lines = [['Fecha', 'Fase', 'Masa_g', 'CG_mm', 'Medicion', 'Resultado', 'Siguiente_cambio'],
+    ...logs.map(l => [l.date, l.phase, l.mass, l.cg, l.elec, l.note, l.next])];
+  downloadFile('AeroLab_Bitacora_v04.csv', '\ufeff' + lines.map(r => r.map(s => '"' + String(s ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+};
+$('exp_log_btn').onclick = () => {
+  const h = +$('exp_h').value || 1.5, d = +$('exp_d').value || 11, t = +$('exp_t').value || 2.1;
+  logs.unshift({
+    date: new Date().toISOString().slice(0, 10),
+    phase: 'Fase 0 · Planeo',
+    mass: String(measure.mass || 20),
+    cg: String(measure.origcg || 27),
+    elec: `L/D=${f(d / h, 1)} · V=${f(Math.hypot(d, h) / t, 2)} m/s`,
+    note: `Lanzamiento desde ${h} m, avanzó ${d} m en ${t} s`,
+    next: 'Repetir 3 veces para confirmar consistencia'
+  });
+  renderLogs();
+  showTab('bitacora');
+};
+
+function renderLinkList(id, items, isRef = false) {
+  $(id).innerHTML = items.map(([u, n, t, d]) => `<div class="video">
+    <span class="play">${isRef ? '↗' : '▶'}</span>
+    <div><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a><br>
+      <span class="badge">${esc(t)}</span>
+      <p class="small" style="margin:4px 0 0">${esc(d)}</p>
+    </div>
+  </div>`).join('');
+}
+
+// ANIMATION LOOP & INIT
+function animLoop(t) {
+  if (activeTab === 'vuelo' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) drawFlow(t);
+  if (activeTab === 'estab' && pidState.run) {
+    if (pidState.last) {
+      pidState.acc += Math.min(0.05, (t - pidState.last) / 1000);
+      while (pidState.acc >= 0.01) { stepPid(0.01); pidState.acc -= 0.01; }
+    }
+    pidState.last = t;
+    drawPid();
+  } else {
+    pidState.last = 0;
+  }
+  requestAnimationFrame(animLoop);
+}
+
+renderMeasureForm();
+renderRoute();
+renderRCDecision();
+renderCGRows();
+renderSchematic();
+renderPreflight();
+renderLogs();
+renderLinkList('vid1', VIDEOS_BEFORE);
+renderLinkList('vid2', VIDEOS_BUILD);
+renderLinkList('refs', TECH_REFS, true);
+drawWingPlanform();
+if (readStore('measure', null)) $('applymeasure').click();
+window.addEventListener('resize', () => {
+  if (activeTab === 'ruta') drawWingPlanform();
+  if (activeTab === 'vuelo') updateAero();
+  if (activeTab === 'balance') updateCG();
+  if (activeTab === 'mandos') updateCommands();
+  if (activeTab === 'potencia') updatePower();
+  if (activeTab === 'estab') drawPid();
+});
+requestAnimationFrame(animLoop);
+
+</script>
+</body>
+</html>

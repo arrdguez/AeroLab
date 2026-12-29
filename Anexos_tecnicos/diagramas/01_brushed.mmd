@@ -1,18 +1,19 @@
 graph LR
- B[LiPo 1S 3.0-4.2 V] ==> P[Distribucion BAT+ y GND]
- P ==> M[Motor brushed]
- M ==> Q[MOSFET N lado bajo]
- Q ==> G[GND comun]
- P ==> S[Servos 1S]
- P ==> R[Buck-boost 3.3 V]
- R ==> C[ESP32-C3]
- C -. PWM gas .-> Q
- C -. PWM 50 Hz .-> S
- T[TX ESP32] -. ESP-NOW .-> C
- P ==> G
+ B[LiPo 1S 3.0-4.2 V] ==> SW[Interruptor / Conector Maestro]
+ SW ==> P[Bus BAT+ + C_bulk 220uF]
+ P ==> M[Motor brushed 8520 + D1 Schottky + C1 100nF]
+ M ==> Q[MOSFET N AO3400A lado bajo]
+ Q ==> G[GND estrella comun]
+ P ==> S[Servos 1S x2-x3]
+ P ==> R[Buck-boost 3.3 V >= 600 mA]
+ R ==> C[ESP32-C3 SuperMini RX]
+ C -. GPIO3 PWM 10 kHz .-> Q
+ C -. GPIO5/6/7 PWM 50 Hz .-> S
+ T[TX ESP32 en tierra] -. ESP-NOW cifrado + CRC16 .-> C
+ B ==> G
  S ==> G
  R ==> G
  C ==> G
- linkStyle 0,1,2,4,5,6 stroke:#b91c1c,stroke-width:3px
- linkStyle 3,10,11,12,13 stroke:#222,stroke-width:3px
- linkStyle 7,8,9 stroke:#2563eb,stroke-dasharray:5 4
+ linkStyle 0,1,2,3,5,6,7 stroke:#b91c1c,stroke-width:3px
+ linkStyle 4,11,12,13,14 stroke:#222,stroke-width:3px
+ linkStyle 8,9,10 stroke:#2563eb,stroke-dasharray:5 4
