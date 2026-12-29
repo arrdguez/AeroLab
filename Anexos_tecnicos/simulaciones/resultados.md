@@ -60,6 +60,14 @@ ngspice -b Anexos_tecnicos/simulaciones/mosfet.cir
 # 1b. Regenerar ondas reales de la web (brownout -> web_src/sim_data.js)
 python3 Anexos_tecnicos/simulaciones/extraer_ondas.py
 
+# 1c. Regenerar el modelo CAD paramétrico (FreeCAD headless)
+freecadcmd Anexos_tecnicos/simulaciones/modelo_planeador_freecad.py
+
+# 1d. Validar en SolidCraft (MCP run_script con modelo_solidcraft.ts) y exportar
+#     → AeroLab_SolidCraft_v04.sc / .step (V_H=0.4844, x_NP=51.10%, SM=24.1%)
+solidcraft-cli snapshot --in Anexos_tecnicos/simulaciones/AeroLab_SolidCraft_v04.sc \
+  --out Anexos_tecnicos/simulaciones/AeroLab_SolidCraft_v04.png --view iso
+
 # 2. Compilación real de Firmware (Arduino CLI, core esp32:esp32 3.x)
 arduino-cli compile --warnings all --fqbn esp32:esp32:esp32 Anexos_tecnicos/firmware/TX
 arduino-cli compile --warnings all --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc Anexos_tecnicos/firmware/RX
