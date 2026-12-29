@@ -2,6 +2,9 @@
 
 Plataforma educativa e interactiva (pensada para un adulto y un joven de 10 a 13 años) que guía paso a paso la conversión de un planeador comercial de espuma (35–50 cm) en un entrenador radiocontrolado, integrando física del vuelo fácil de entender, electrónica 1S, control mecánico y estabilización con IMU.
 
+## Web publicada
+**https://arrdguez.github.io/AeroLab/** (GitHub Pages desde `docs/`). El manual PDF está en la misma URL: `https://arrdguez.github.io/AeroLab/AeroLab_Manual_v04.pdf`.
+
 ## Dos recursos principales (listos para usar sin conexión)
 1. **`AeroLab_Manual_v04.pdf`** (13 páginas): Manual de taller, teoría intuitiva con ecuaciones explicadas símbolo por símbolo, comparativa real de sistemas de Radio Control en México (incluyendo el análisis técnico del helicóptero plástico **ULTRAX RC** de Tiendas 3B, la **Ruta Comercial 1S** con micro-receptor `FS2A` y la **Ruta DIY `ESP32`**), protocolo del primer vuelo y bitácora de campo. Incluye un **camino de lectura recomendado** en la Sección 1 (el mismo que guía la web).
 2. **`AeroLab_Web_v04.html`**: Laboratorio interactivo 100% offline en un solo archivo HTML. Ábrelo directamente en Chrome, Edge o Firefox:
@@ -23,6 +26,7 @@ Plataforma educativa e interactiva (pensada para un adulto y un joven de 10 a 13
   - `codigo/datos_referencia.json` y `codigo/dimensionar.py`: Fuente canónica y calculadora CLI.
   - `diagramas/`: Diagramas Mermaid (`.mmd`), `esquematicos.py` (sin dependencias externas) y los 4 esquemáticos `.svg` pre-renderizados.
   - `firmware/`: Sketches `TX/TX.ino`, `RX/RX.ino`, `IMU/IMU.ino` con CRC16, pinout unificado ESP32-C3, telemetría `VBAT`, `DLPF 44 Hz` y `platformio.ini`.
+  - `simulaciones/`: Netlists `ngspice` (brownout, divisor VBAT, MOSFET, buck-boost) y modelos CAD 3D (FreeCAD + SolidCraft).
 - `tests/test_consistencia.py`: Suite automatizada que valida paridad física, fórmulas Excel, sintaxis/DOM de la Web, firmware y PDF (`python3 -m unittest discover -s tests -v`).
 - `PROPUESTAS_MEJORAS.md`: Registro de auditoría `v0.3 → v0.4` y matriz lista para contrastar propuestas de otros modelos.
 
