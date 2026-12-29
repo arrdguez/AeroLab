@@ -288,6 +288,7 @@
         <div class="grid">
           <div><label class="small" for="tail_sh">Área estabilizador horiz. S<sub>h</sub> (dm²)</label><input type="number" id="tail_sh" step="0.05" min="0.1" max="5" value="0.75"></div>
           <div><label class="small" for="tail_lh">Brazo a la cola l<sub>h</sub> (mm desde ¼ CMA)</label><input type="number" id="tail_lh" step="5" min="50" max="600" value="210"></div>
+          <div><label class="small" for="tail_bh">Envergadura cola b<sub>h</sub> (mm)</label><input type="number" id="tail_bh" step="5" min="40" max="400" value="180"></div>
         </div>
         <div class="metrics" id="tailmetrics"></div>
       </div>
@@ -408,6 +409,8 @@
           <button class="pill" data-schem="mosfet">Driver Motor + C_bulk 220µF</button>
           <button class="pill" data-schem="divisor">Divisor VBAT + Corte Maestro</button>
           <button class="pill" data-schem="led">Indicador LED GPIO4</button>
+          <button class="pill" data-schem="brownout">Transitorio C_bulk (ngspice)</button>
+          <button class="pill" data-schem="buckboost">Buck-Boost 3.3 V</button>
         </div>
         <div class="diagram" id="schem_view"></div>
 
@@ -424,6 +427,14 @@
         <div class="warn">
           <strong>Seguridad LiPo 1S:</strong> Nunca cargues una celda de 250 mAh con un cargador genérico de 1 A (4C): usa <b>100–250 mA (≤1C)</b> sobre superficie no inflamable y con un adulto presente. Jamás perfores, cortocircuites ni vueles una celda hinchada.
         </div>
+      </div>
+
+      <div class="card span">
+        <h2>Transitorio real de la batería (ngspice): C<sub>bulk</sub> 220 µF vs sin capacitor</h2>
+        <p class="small muted">Simulación de la celda LiPo (3.70 V, R = 0.10 Ω) ante el pico de arranque de 3.10 A con conmutación PWM de 10 kHz. La banda muestra el mínimo y máximo de cada ciclo; la línea gruesa es el promedio. Con C<sub>bulk</sub> la tensión no baja de 3.40 V; sin él cae a 3.02 V y entra en zona de reinicio.</p>
+        <canvas id="brownoutcanvas" class="mini" aria-label="Transitorio de tensión de batería con y sin capacitor de reserva"></canvas>
+        <div class="metrics" id="brownoutmetrics"></div>
+        <div class="note good"><b>Lectura:</b> el capacitor actúa como un pequeño tanque de presión (τ = R·C = 35 mΩ · 220 µF ≈ 22 µs). Sin él, el pulso de 10 kHz vacía la línea antes de que la batería reaccione. Resultado: rizado 6.9× menor y margen de 50 mV sobre el umbral de 3.45 V.</div>
       </div>
     </div>
   </section>

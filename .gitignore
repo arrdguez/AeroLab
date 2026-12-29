@@ -31,3 +31,7 @@ Thumbs.db
 *~
 .vscode/
 .idea/
+
+# CAD binarios generados
+*.FCBak
+Anexos_tecnicos/simulaciones/*.stl

@@ -304,7 +304,7 @@ Tomamos como origen ($x = 0\text{ mm}$) el \textbf{borde de ataque de la CMA}: t
   \text{Margen Estático} = \frac{x_{\text{NP}} - x_{\text{CG}}}{\text{CMA}}
 \]
 \begin{itemize}
-  \item \textbf{Rango seguro inicial:} Colocar $x_{\text{CG}}$ entre el \textbf{25\% y el 28\% de la CMA} (o exactamente en la marca donde planeaba perfecto en la Fase 0), dejando un Margen Estático positivo de $+8\%$ a $+15\%$.
+  \item \textbf{Rango seguro inicial:} Colocar $x_{\text{CG}}$ entre el \textbf{25\% y el 28\% de la CMA} (o exactamente en la marca donde planeaba perfecto en la Fase 0), dejando un Margen Estático positivo. En un entrenador clásico se cita $+8\%$ a $+15\%$; con la cola canónica de este proyecto ($S_h = 0.75\text{ dm}^2$, $l_h = 210\text{ mm}$, $V_H \approx 0.48$) el Punto Neutro cae en $51.1\%$ CMA y el margen resultante es amplio, $\approx 24\%\text{--}26\%$. Eso es \textbf{intencional} para un primer vuelo: mucha recuperación de cabeceo y tolerancia a errores de CG, a cambio de menor agilidad; se documenta tal cual en lugar de esconderlo.
   \item \textbf{Carga alar ($m / S$):} En el ejemplo DIY ($47.4\text{ g}$ sobre $3.825\text{ dm}^2$) vale $\mathbf{12.39\text{ g/dm}^2}$ (en Ruta FlySky 1S baja a $\mathbf{11.50\text{ g/dm}^2}$). En aviones de 45 cm procura mantenerte debajo de $13\text{--}14\text{ g/dm}^2$ para que vuele lento y dócil.
 \end{itemize}
 \end{ecuacionbox}
@@ -313,7 +313,7 @@ Tomamos como origen ($x = 0\text{ mm}$) el \textbf{borde de ataque de la CMA}: t
 Mira el cálculo real de la hoja \texttt{Peso y CG}: si colocas el motor muy adelantado en la nariz ($x = -60\text{ mm}$) y dejas la batería de $7\text{ g}$ en $x = +5\text{ mm}$, el CG cae a $11.43\text{ mm}$ ($13.5\%$ CMA: demasiado adelantado, el avión picará). Para llevarlo al $27\%$ ($22.95\text{ mm}$) moviendo solo la batería, la ecuación pide $x_{\text{batería}} = \mathbf{82.98\text{ mm}}$\dots\ ¡pero en muchos planeadores de espuma la cabina termina a los $50\text{ mm}$!
 
 \begin{alerta}[Prohibido rellenar la cola con monedas o plomo si puedes mover piezas]
-Añadir $5\text{ g}$ de plomo en la cola empeora la carga alar y sube la velocidad de choque. La solución de buena ingeniería es: \textbf{1)} recortar el morro para acercar el motor unos $20\text{ mm}$ hacia el ala ($x \approx -38\text{ mm}$), o \textbf{2)} instalar los dos microservos ligeramente detrás del centro del ala. Compruébalo en segundos en la pestaña \emph{4. Peso y CG} de la app web.
+Añadir $5\text{ g}$ de plomo en la cola empeora la carga alar y sube la velocidad de choque. La solución de buena ingeniería es: \textbf{1)} recortar el morro para acercar el motor a $x \approx -38\text{ mm}$ (recorte de $27\text{ mm}$), \textbf{2)} mover los microservos y el varillaje a $x \approx +45\text{ mm}$ y \textbf{3)} colocar la LiPo en $x \approx +41\text{ mm}$. Con eso el CG real queda en $21.46\text{ mm}$ ($25.24\%$ CMA) sin añadir plomo. Compruébalo en segundos en la pestaña \emph{4. Peso y CG} de la app web.
 \end{alerta}
 
 \vspace{6pt}

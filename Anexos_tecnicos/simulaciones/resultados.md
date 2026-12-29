@@ -17,9 +17,9 @@
 | **A3 · Filtro RC Divisor `VBAT`** | `divisor.cir` (`Ngspice 47`) | Corte `-3 dB` ($R_{\text{Th}}=50\text{ k}\Omega, C=100\text{ nF}$) y rechazo a `10 kHz` | **`31.86 Hz`** / **`-55.96 dB`** | $f_c = \frac{1}{2\pi(50\text{k})(100\text{n})} = \mathbf{31.83\text{ Hz}}$ | Rechaza `-50 dB` de ruido PWM sobre el divisor · **APROBADO** |
 | **A3 · Muestreo SAR ADC (`8 pF`)** | `divisor.cir` (`Ngspice 47`) | Error en ventana `500 ns` (con `100 nF` vs sin `100 nF`) | **`0.17 mV`** (`0.008%`) vs `625.6 mV` (`29.8%`) | Error `< 5 mV` en `GPIO0` | **`100 nF` mejora la precisión `3,680×`** · **APROBADO** |
 | **A4 · Conmutación MOSFET 10 kHz** | `mosfet.cir` (`Ngspice 47`) | $t_{\text{fall}}(V_{DS})$, $V_{DS(\text{on})}$, clampeo Schottky, reset y pico de corriente | **`39 ns`**, **`40.9 mV`**, **`4.11 V`**, $V_{GS,\text{rst}}=\mathbf{32.7\text{ mV}}$, $I_{\text{pico}}=\mathbf{1.73\text{ A}}$ (media 75%: `1.37 A`) | $V_{DS,\text{máx}} \ll 30\text{ V}$, motor OFF en reset | Conmuta en `<0.22%` del período; disipación `<90 mW` · **APROBADO** |
-| **B1 · Geometría y CG 3D** | `FreeCAD` + `SolidCraft` (`.step`) | Área alar $S$, $\text{CMA}$, $M_{\text{DIY}}$ y solución de cabina | **`3.825 dm²`**, **`85 mm`**, **`47.4 g`** | Paridad exacta con `datos_referencia.json` | Con morro `-38 mm` y LiPo `+48 mm` logra `24.2% CMA` sin plomo · **APROBADO** |
+| **B1 · Geometría y CG 3D** | `FreeCAD` + `SolidCraft` (`.step`) | Área alar $S$, $\text{CMA}$, $M_{\text{DIY}}$ y solución de CG sin plomo | **`3.825 dm²`**, **`85 mm`**, **`47.4 g`** | Paridad exacta con `datos_referencia.json` | Morro recortado a `-38 mm`, LiPo en `+41 mm`, servos/varillaje en `+45 mm` → CG real **`21.46 mm = 25.24% CMA`** sin plomo (SM `25.86%`) · **APROBADO** (dentro de `25–28% CMA`) |
 | **B2 · Cinemática de Varillaje** | `modelo_planeador_freecad.py` | Deflexión exacta $\delta$ (`r_s=6 mm, r_h=13 mm`) en `±40%` y `±75%` | **`±7.31°`** y **`±13.34°`** | Aprox. lineal `±7.38°` / `±13.85°`, sin *binding* | Relación $\sin < 0.24 \ll 1.0$ (cero bloqueo mecánico) · **APROBADO** |
-| **B3 · Cola y Punto Neutro** | `FreeCAD` + `SolidCraft` | $V_H$ ($S_h=0.555\text{ dm}^2, l_h=193.1\text{ mm}$) y $x_{\text{NP}}/\text{CMA}$ | **`V_H = 0.3296`**, **`x_NP = 42.31%`** | Margen estático objetivo `8% – 15.5%` | Con CG en `27–28% CMA` da **`+14.3% a +15.3%`** · **APROBADO** |
+| **B3 · Cola y Punto Neutro** | `FreeCAD` + `SolidCraft` | $V_H$ ($S_h=0.75\text{ dm}^2, l_h=210\text{ mm}$) y $x_{\text{NP}}/\text{CMA}$ | **`V_H = 0.4844`**, **`x_NP = 51.10%`** (`43.44 mm`) | Cola canónica de la web (misma que `tail_sh=0.75`, `tail_lh=210`) | Margen estático amplio de entrenador **`~24–26%`** (cola grande deliberada) · **APROBADO como entrenador** (fuera de la banda clásica 8–15%, ver §2.3) |
 | **C1–C4 · Compilación Firmware** | `TX.ino`, `RX.ino`, `IMU.ino` | Compilación real `arduino-cli --warnings all` (`ESP32` y `ESP32-C3`) | **0 errores, 0 warnings** | Uso Flash: `TX 68%`, `RX 74%`, `IMU 24%` | Alineado con core `3.x`, `secrets.h` y CI · **APROBADO** |
 
 ---
@@ -40,9 +40,11 @@ El divisor `100 kΩ / 100 kΩ` consume apenas `21 µA`, pero presenta una impeda
 - **Con `100 nF`**: El capacitor externo es `12,500 veces` mayor que $C_{\text{sample}}$ y le cede carga instantáneamente; la caída por reparto de carga es apenas $\frac{8\text{ pF}}{100\text{ nF} + 8\text{ pF}} \approx 0.008\%$ (**`0.17 mV`**), además de formar un filtro antialiasing de `31.86 Hz` que atenúa `-50 dB` el ruido de `10 kHz` del motor.
 
 ### 2.3. Derivación física del Punto Neutro ($x_{\text{NP}}$) frente a reglas empíricas
-Tanto en `FreeCAD` como en `SolidCraft` se verificó la ecuación clásica de estabilidad longitudinal estática:
+Tanto en `FreeCAD` como en `SolidCraft` y en la web se usa la ecuación clásica de estabilidad longitudinal estática (Helmbold + *downwash*):
 $$\frac{x_{\text{NP}}}{\text{CMA}} = 0.25 + \eta_h\,V_H\,\frac{a_h}{a_w}\left(1 - \frac{d\varepsilon}{d\alpha}\right), \qquad V_H = \frac{S_h\,l_h}{S\cdot\text{CMA}}$$
-Con $S_h = 0.555\text{ dm}^2$, $l_h = 193.1\text{ mm}$, $S = 3.825\text{ dm}^2$ y $\text{CMA} = 85\text{ mm}$ se obtiene $V_H = 0.3296$, pendientes 3D de Helmbold $a_w = 4.11\text{ rad}^{-1}$ ($\text{AR}_w = 5.29$) y $a_h = 3.72\text{ rad}^{-1}$ ($\text{AR}_h = 4.05$), gradiente de *downwash* $d\varepsilon/d\alpha = 0.356$ y $\eta_h = 0.90$, situando el Punto Neutro en **`42.31% CMA` (`35.97 mm`)** y dando un margen estático de **`+14.3% a +15.3%`** para un CG en `27–28% CMA`.
+Con la cola canónica de la web $S_h = 0.75\text{ dm}^2$ ($b_h=180$, $c_{hr}=50$, $c_{ht}=33.3\text{ mm}$), $l_h = 210\text{ mm}$, $S = 3.825\text{ dm}^2$ y $\text{CMA} = 85\text{ mm}$ se obtiene $V_H = 0.4844$, pendientes 3D de Helmbold $a_w = 4.11\text{ rad}^{-1}$ ($\text{AR}_w = 5.29$) y $a_h = 3.82\text{ rad}^{-1}$ ($\text{AR}_h = 4.32$), gradiente de *downwash* $d\varepsilon/d\alpha = 0.356$ y $\eta_h = 0.90$, situando el Punto Neutro en **`51.10% CMA` (`43.44 mm`)**. Con el CG real alcanzable sin plomo (`25.24% CMA`) el margen estático resulta **`25.86%`**; con CG en el objetivo didáctico `27% CMA` es **`24.1%`**.
+
+**¿Por qué el margen supera la banda clásica de 8–15%?** Es una decisión de diseño deliberada para un **entrenador**: una cola generosa ($V_H \approx 0.48$) da una recuperación de cabeceo muy dócil y tolera errores de CG, a cambio de menor agilidad (más resistente a girar en cabeceo, más tendencia a "quedarse" con la actitud) y algo más de arrastre. Para un avión acrobático se reduciría la cola o se retrasaría el CG hacia el 35–40% CMA; para este proyecto didáctico de primer vuelo, el margen amplio es la opción segura. La fórmula heurística antigua de la web (`25 + 40.3·V_H`) se sustituyó por esta misma derivación para no dar dos Puntos Neutros distintos.
 
 ---
 
@@ -54,6 +56,9 @@ ngspice -b Anexos_tecnicos/simulaciones/brownout.cir
 ngspice -b Anexos_tecnicos/simulaciones/buckboost.cir
 ngspice -b Anexos_tecnicos/simulaciones/divisor.cir
 ngspice -b Anexos_tecnicos/simulaciones/mosfet.cir
+
+# 1b. Regenerar ondas reales de la web (brownout -> web_src/sim_data.js)
+python3 Anexos_tecnicos/simulaciones/extraer_ondas.py
 
 # 2. Compilación real de Firmware (Arduino CLI, core esp32:esp32 3.x)
 arduino-cli compile --warnings all --fqbn esp32:esp32:esp32 Anexos_tecnicos/firmware/TX

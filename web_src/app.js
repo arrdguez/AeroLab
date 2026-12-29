@@ -565,18 +565,26 @@ topImg.onload = () => { if (activeTab === 'balance') updateCG(); };
 function updateTailStability(cgPct, cma, areaDm2) {
   const sh = Math.max(0.05, +$('tail_sh').value || 0.75);
   const lh = Math.max(30, +$('tail_lh').value || 210);
+  const bh = Math.max(40, +$('tail_bh').value || 180);
+  const span = +measure.span || 450;
   const vh = (sh * lh) / (areaDm2 * cma);
-  // Estimación aerodinámica educativa para entrenadores subsónicos: x_NP/CMA ≈ 0.25 + 0.65 * V_H
-  const npPct = 25 + 65 * vh * 0.62;
+  // Punto Neutro (Helmbold + downwash), misma fórmula que el CAD FreeCAD/SolidCraft
+  const arW = (span * span) / (areaDm2 * 10000);
+  const arH = (bh * bh) / (sh * 10000);
+  const a0 = 5.78;
+  const slope = ar => a0 / (Math.sqrt(1 + Math.pow(a0 / (Math.PI * ar), 2)) + a0 / (Math.PI * ar));
+  const aw = slope(arW), ah = slope(arH);
+  const deps = (2 * aw / (Math.PI * arW)) * 0.72;
+  const npPct = 100 * (0.25 + 0.90 * (ah / aw) * (1 - deps) * vh);
   const smPct = npPct - cgPct;
   renderMetrics('tailmetrics', [
-    ['Volumen de cola VH', f(vh, 2)],
-    ['Punto Neutro est.', f(npPct, 1) + ' % CMA'],
+    ['Volumen de cola VH', f(vh, 3)],
+    ['Punto Neutro (Helmbold)', f(npPct, 1) + ' % CMA'],
     ['Margen estático', (smPct >= 0 ? '+' : '') + f(smPct, 1) + ' %']
   ]);
   return { npPct, smPct };
 }
-['tail_sh', 'tail_lh'].forEach(id => $(id).addEventListener('input', updateCG));
+['tail_sh', 'tail_lh', 'tail_bh'].forEach(id => $(id).addEventListener('input', updateCG));
 
 function updateCG() {
   const { m, mom, x } = calcCGSums();
@@ -1096,6 +1104,77 @@ function updatePower() {
 
   $('powformula').textContent = `I_pico = ${f(motor, 2)}A (motor) + ${f(servo, 2)}A (servos) + ${f(logic, 3)}A (lógica) + 0.01A = ${f(peak, 3)} A · Con margen ×1.25 = ${f(design, 3)} A`;
   drawSagBars(drop, val('vmin'));
+  drawBrownout();
+  updateBrownoutMetrics();
+}
+
+function drawBrownout(now) {
+  const o = canvasCtx('brownoutcanvas');
+  if (!o || typeof SIM_BROWNOUT === 'undefined') return;
+  const { ctx, w, h } = o;
+  const l = 48, r = w - 16, top = 16, bot = h - 30;
+  const T = SIM_BROWNOUT.t;
+  const tmax = T[T.length - 1] || 1;
+  const vminAxis = 2.9, vmaxAxis = 4.05;
+  const X = x => l + (x / tmax) * (r - l);
+  const Y = v => bot - (v - vminAxis) / (vmaxAxis - vminAxis) * (bot - top);
+  ctx.font = '11px system-ui';
+  for (let v = 3.0; v <= 4.01; v += 0.25) {
+    drawLine(ctx, [[l, Y(v)], [r, Y(v)]], '#d7e5e8');
+    ctx.fillStyle = '#587482';
+    ctx.fillText(f(v, 2) + ' V', 4, Y(v) + 4);
+  }
+  for (let i = 0; i <= 5; i++) {
+    const ms = tmax * i / 5;
+    ctx.fillStyle = '#587482';
+    ctx.fillText(f(ms, 1) + ' ms', X(ms) - 14, h - 8);
+  }
+  const drawSeries = (arr, col, fillAlpha) => {
+    const upper = arr.map((v, i) => [X(T[i]), Y(v[2])]);
+    const lower = arr.map((v, i) => [X(T[i]), Y(v[0])]);
+    ctx.save();
+    ctx.beginPath();
+    upper.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    for (let i = lower.length - 1; i >= 0; i--) ctx.lineTo(lower[i][0], lower[i][1]);
+    ctx.closePath();
+    ctx.globalAlpha = fillAlpha;
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.restore();
+    drawLine(ctx, arr.map((v, i) => [X(T[i]), Y(v[1])]), col, 2);
+  };
+  drawSeries(SIM_BROWNOUT.nocap, '#c45144', 0.16);
+  drawSeries(SIM_BROWNOUT.cbulk, '#1b858a', 0.22);
+  drawLine(ctx, [[l, Y(3.45)], [r, Y(3.45)]], '#a94437', 1.5, [5, 4]);
+  ctx.fillStyle = '#a94437';
+  ctx.font = '600 11px system-ui';
+  ctx.fillText('LOW_BAT 3.45 V', l + 6, Y(3.45) - 5);
+  if (now != null) {
+    const prog = (Math.sin(now / 900) + 1) / 2;
+    const x = l + prog * (r - l);
+    drawLine(ctx, [[x, top], [x, bot]], '#b77b36', 1.4);
+  }
+}
+
+function updateBrownoutMetrics() {
+  if (typeof SIM_BROWNOUT === 'undefined') return;
+  const minAll = arr => Math.min(...arr.map(v => v[0]));
+  const win = key => {
+    const vals = [];
+    SIM_BROWNOUT.t.forEach((t, i) => {
+      if (t >= 1.5 && t <= 2.0) vals.push(SIM_BROWNOUT[key][i]);
+    });
+    return vals;
+  };
+  const pp = vals => (Math.max(...vals.map(v => v[2])) - Math.min(...vals.map(v => v[0]))) * 1000;
+  const cmin = minAll(SIM_BROWNOUT.cbulk), nmin = minAll(SIM_BROWNOUT.nocap);
+  renderMetrics('brownoutmetrics', [
+    ['Sin C_bulk: mínima', f(nmin, 3) + ' V'],
+    ['Sin C_bulk: rizado p-p', f(pp(win('nocap')), 0) + ' mV'],
+    ['Con C_bulk: mínima', f(cmin, 3) + ' V'],
+    ['Con C_bulk: rizado p-p', f(pp(win('cbulk')), 0) + ' mV'],
+    ['Margen sobre 3.45 V', f((cmin - 3.45) * 1000, 0) + ' mV']
+  ]);
 }
 
 function drawSagBars(drop, vmin) {
@@ -1355,7 +1434,9 @@ function renderLinkList(id, items, isRef = false) {
 
 // ANIMATION LOOP & INIT
 function animLoop(t) {
-  if (activeTab === 'vuelo' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) drawFlow(t);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (activeTab === 'vuelo' && !reduceMotion) drawFlow(t);
+  if (activeTab === 'potencia' && !reduceMotion) drawBrownout(t);
   if (activeTab === 'estab' && pidState.run) {
     if (pidState.last) {
       pidState.acc += Math.min(0.05, (t - pidState.last) / 1000);

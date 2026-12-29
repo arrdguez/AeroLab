@@ -4,6 +4,7 @@ Funciona sin dependencias externas (genera SVG vectorial limpio directamente)
 para garantizar que los diagramas siempre puedan regenerarse en cualquier equipo.
 No representa un diseño de PCB ni sustituye verificación de hojas de datos.
 """
+
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent
@@ -29,17 +30,17 @@ STYLE = """
 def write_svg(name: str, w: int, h: int, body: str) -> None:
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">'
-        f"{STYLE}<rect class='bg' x='2' y='2' width='{w-4}' height='{h-4}'/>{body}</svg>\n"
+        f"{STYLE}<rect class='bg' x='2' y='2' width='{w - 4}' height='{h - 4}'/>{body}</svg>\n"
     )
     (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
 
 
 def gnd(x: float, y: float) -> str:
     return (
-        f"<line class='wire' x1='{x}' y1='{y}' x2='{x}' y2='{y+10}'/>"
-        f"<line class='wire' x1='{x-14}' y1='{y+10}' x2='{x+14}' y2='{y+10}'/>"
-        f"<line class='wire' x1='{x-9}' y1='{y+15}' x2='{x+9}' y2='{y+15}'/>"
-        f"<line class='wire' x1='{x-4}' y1='{y+20}' x2='{x+4}' y2='{y+20}'/>"
+        f"<line class='wire' x1='{x}' y1='{y}' x2='{x}' y2='{y + 10}'/>"
+        f"<line class='wire' x1='{x - 14}' y1='{y + 10}' x2='{x + 14}' y2='{y + 10}'/>"
+        f"<line class='wire' x1='{x - 9}' y1='{y + 15}' x2='{x + 9}' y2='{y + 15}'/>"
+        f"<line class='wire' x1='{x - 4}' y1='{y + 20}' x2='{x + 4}' y2='{y + 20}'/>"
     )
 
 
@@ -246,9 +247,110 @@ def gen_07_pinout_esp32c3() -> None:
     write_svg("07_pinout_esp32c3", 740, 350, body)
 
 
+def gen_08_brownout() -> None:
+    nocap = (
+        "70,262 82,264 92,292 100,278 110,318 120,292 130,332 140,300 150,340 "
+        "160,306 170,345 180,312 190,348 200,316 210,351 220,320 230,352 240,324 "
+        "250,353 260,326 270,353 280,326 290,352 300,328 310,351 320,330 330,350 "
+        "340,331 350,349 360,332 370,348 380,333 390,347 400,334"
+    )
+    cbulk = (
+        "70,255 90,256 110,258 130,260 150,263 170,266 190,270 210,276 230,282 "
+        "250,286 270,288 290,290 310,291 330,291 350,291 370,291 390,291 400,291"
+    )
+    body = f"""
+    <text class='title' x='24' y='30'>08 · Simulación ngspice: brownout 1S y el papel de C_bulk</text>
+    <text class='sub' x='24' y='48'>Pico real de 3.10 A (motor 2 A PWM 10 kHz + 2 servos + lógica) sobre LiPo 1S con R_s = 0.10 Ω</text>
+
+    <circle class='port' cx='55' cy='95' r='5'/>
+    <text class='lbl' x='22' y='80'>LiPo 1S</text>
+    <text class='sub' x='22' y='116'>3.70 V</text>
+    <line class='pwr' x1='60' y1='95' x2='125' y2='95'/>
+    <rect class='comp' x='125' y='83' width='80' height='24' rx='3'/>
+    <text class='lbl' x='138' y='99'>R_s 0.10 Ω</text>
+    <line class='pwr' x1='205' y1='95' x2='300' y2='95'/>
+    <circle class='node' cx='240' cy='95' r='4'/>
+    <text class='lbl' x='305' y='91'>Bus BAT+</text>
+
+    <line class='wire' x1='240' y1='95' x2='240' y2='128'/>
+    <line class='wire' x1='222' y1='128' x2='258' y2='128'/>
+    <line class='wire' x1='222' y1='138' x2='258' y2='138'/>
+    <line class='wire' x1='240' y1='138' x2='240' y2='160'/>
+    {gnd(240, 160)}
+    <text class='lbl' x='270' y='126'>C_bulk 220 µF</text>
+    <text class='sub' x='270' y='142'>ESR 35 mΩ · τ = 22 µs</text>
+
+    <line class='wire' x1='400' y1='95' x2='400' y2='115'/>
+    <rect class='comp' x='330' y='115' width='140' height='38' rx='4'/>
+    <text class='lbl' x='344' y='132'>Carga pico 3.10 A</text>
+    <text class='sub' x='344' y='147'>motor + servos + lógica</text>
+    <line class='wire' x1='400' y1='153' x2='400' y2='168'/>
+    {gnd(400, 168)}
+
+    <text class='title' x='24' y='222'>Tensión real V(BAT) durante el pico (transitoria ngspice)</text>
+    <line class='wire' x1='70' y1='240' x2='70' y2='356'/>
+    <line class='wire' x1='70' y1='356' x2='640' y2='356'/>
+    <line x1='70' y1='284' x2='640' y2='284' stroke='#a94437' stroke-width='1.8' stroke-dasharray='7 5'/>
+    <text class='warn' x='646' y='288'>LOW_BAT 3.45 V</text>
+    <polyline fill='none' stroke='#b77b36' stroke-width='2' points='{nocap}'/>
+    <polyline fill='none' stroke='#157e83' stroke-width='2.4' points='{cbulk}'/>
+    <text class='sub' x='90' y='256'>3.70 V</text>
+    <text class='sub' x='90' y='368'>0 ms</text>
+    <text class='sub' x='600' y='368'>4.5 ms</text>
+
+    <line class='sig' x1='668' y1='300' x2='700' y2='300'/>
+    <text class='ok' x='708' y='304'>Con C_bulk: mín 3.40 V</text>
+    <text class='sub' x='708' y='319'>rizado 134 mVpp (6.9× menor)</text>
+    <line class='sig' x1='668' y1='342' x2='700' y2='342' stroke='#b77b36'/>
+    <text class='warn' x='708' y='346'>Sin C_bulk: mín 3.02 V</text>
+    <text class='sub' x='708' y='361'>rizado 923 mVpp</text>
+    """
+    write_svg("08_brownout", 760, 400, body)
+
+
+def gen_09_buckboost() -> None:
+    body = f"""
+    <text class='title' x='24' y='30'>09 · Simulación ngspice: Buck-Boost 3.3 V y anti-backpowering</text>
+    <text class='sub' x='24' y='48'>Regula 3.3 V @ 600 mA con la celda 1S desde 3.19 V (descarga) hasta 3.89 V (carga)</text>
+
+    <circle class='port' cx='55' cy='105' r='5'/>
+    <text class='lbl' x='22' y='90'>LiPo 1S</text>
+    <text class='sub' x='22' y='126'>3.0–4.2 V</text>
+    <line class='pwr' x1='60' y1='105' x2='120' y2='105'/>
+    <circle class='node' cx='120' cy='105' r='4'/>
+    <line class='pwr' x1='120' y1='105' x2='150' y2='94'/>
+    <circle class='node' cx='156' cy='105' r='4'/>
+    <text class='warn' x='104' y='84'>SW1 Maestro</text>
+    <line class='pwr' x1='156' y1='105' x2='230' y2='105'/>
+    <rect class='comp' x='230' y='77' width='200' height='56' rx='5'/>
+    <text class='lbl' x='248' y='100'>Buck-Boost 4 interruptores</text>
+    <text class='sub' x='248' y='117'>1 MHz · L = 2.2 µH · C_out = 22 µF</text>
+    <line class='pwr' x1='430' y1='105' x2='520' y2='105'/>
+    <circle class='port' cx='525' cy='105' r='5'/>
+    <text class='lbl' x='540' y='101'>3.3 V lógica</text>
+    <text class='sub' x='540' y='118'>600 mA · ESP32-C3</text>
+
+    <rect class='comp' x='230' y='160' width='240' height='40' rx='4'/>
+    <text class='lbl' x='244' y='177'>Boost (Vin 3.19 V) → 3.385 V</text>
+    <text class='sub' x='244' y='192'>rizado 115 mVpp (3.5%, en el borde)</text>
+    <rect class='comp' x='230' y='210' width='240' height='40' rx='4'/>
+    <text class='lbl' x='244' y='227'>Buck (Vin 3.89 V) → 3.318 V</text>
+    <text class='sub' x='244' y='242'>rizado 5.5 mVpp</text>
+
+    <text class='title' x='520' y='168'>Anti-backpowering en GPIO0</text>
+    <text class='warn' x='520' y='190'>Mal: divisor a LiPo con VDD = 0</text>
+    <text class='sub' x='520' y='205'>fuga 31 µA · 0.55 V en el pin</text>
+    <text class='ok' x='520' y='228'>Bien: SW1 corta antes del divisor</text>
+    <text class='sub' x='520' y='243'>fuga 1.9 fA · 0.4 mV en el pin</text>
+    """
+    write_svg("09_buckboost", 760, 280, body)
+
+
 if __name__ == "__main__":
     gen_04_led()
     gen_05_divisor()
     gen_06_motor_brushed()
     gen_07_pinout_esp32c3()
-    print("Generados 4 esquemáticos SVG en", OUT)
+    gen_08_brownout()
+    gen_09_buckboost()
+    print("Generados 6 esquemáticos SVG en", OUT)

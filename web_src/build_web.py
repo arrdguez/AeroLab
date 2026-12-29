@@ -18,6 +18,8 @@ schematics = {
     "divisor": (DIAG / "05_divisor.svg").read_text(encoding="utf-8"),
     "mosfet": (DIAG / "06_motor_brushed.svg").read_text(encoding="utf-8"),
     "pinout": (DIAG / "07_pinout_esp32c3.svg").read_text(encoding="utf-8"),
+    "brownout": (DIAG / "08_brownout.svg").read_text(encoding="utf-8"),
+    "buckboost": (DIAG / "09_buckboost.svg").read_text(encoding="utf-8"),
 }
 
 schem_js = (
@@ -28,12 +30,13 @@ schem_js = (
 tpl = (WEB_SRC / "template.html").read_text(encoding="utf-8")
 css = (WEB_SRC / "styles.css").read_text(encoding="utf-8")
 data_js = (WEB_SRC / "data.js").read_text(encoding="utf-8")
+sim_js = (WEB_SRC / "sim_data.js").read_text(encoding="utf-8")
 app_js = (WEB_SRC / "app.js").read_text(encoding="utf-8")
 
 html = (
     tpl.replace("/*__STYLES__*/", css)
     .replace("/*__SCHEMATICS__*/", schem_js)
-    .replace("/*__DATA__*/", data_js)
+    .replace("/*__DATA__*/", data_js + "\n" + sim_js)
     .replace("/*__APP__*/", app_js)
 )
 
