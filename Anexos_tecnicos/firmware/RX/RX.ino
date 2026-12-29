@@ -33,11 +33,27 @@ struct __attribute__((packed)) TelemetryPacket {
   uint16_t crc16;
 };
 
-// 1) REEMPLAZAR con la MAC real impresa por el ESP32 transmisor (TX.ino)
-uint8_t peer[] = {0, 0, 0, 0, 0, 0};
-// 2) Claves privadas idénticas en TX.ino y RX.ino
-uint8_t pmk[16] = {0xA1,0x22,0xC3,0x44,0x55,0x66,0x77,0x88,0x99,0xAA,0xBB,0xCC,0xDD,0xEE,0xF0,0x10};
-uint8_t lmk[16] = {0x19,0x28,0x37,0x46,0x55,0x64,0x73,0x82,0x91,0xA0,0xB1,0xC2,0xD3,0xE4,0xF5,0x06};
+// 1) Copia secrets.h.example -> secrets.h en Anexos_tecnicos/firmware/ para configurar
+//    MAC y claves privadas sin subirlas a Git. Si no existe, compila con valores de banco.
+#if __has_include("../secrets.h")
+  #include "../secrets.h"
+#elif __has_include("secrets.h")
+  #include "secrets.h"
+#endif
+
+#ifndef AEROLAB_TX_MAC
+  #define AEROLAB_TX_MAC {0, 0, 0, 0, 0, 0}
+#endif
+#ifndef AEROLAB_PMK
+  #define AEROLAB_PMK {0xA1,0x22,0xC3,0x44,0x55,0x66,0x77,0x88,0x99,0xAA,0xBB,0xCC,0xDD,0xEE,0xF0,0x10}
+#endif
+#ifndef AEROLAB_LMK
+  #define AEROLAB_LMK {0x19,0x28,0x37,0x46,0x55,0x64,0x73,0x82,0x91,0xA0,0xB1,0xC2,0xD3,0xE4,0xF5,0x06}
+#endif
+
+uint8_t peer[6] = AEROLAB_TX_MAC;
+uint8_t pmk[16] = AEROLAB_PMK;
+uint8_t lmk[16] = AEROLAB_LMK;
 
 const int PIN_VBAT  = 0;
 const int PIN_MOTOR = 3;
@@ -50,16 +66,18 @@ const int PIN_AIL   = 7;
 // Cámbiala a true SOLO en Fase 1C con bancada fija, gafas y sin personas en el plano de hélice.
 const bool ENABLE_MOTOR_OUTPUT = false;
 const bool ENABLE_VBAT_ADC     = true;
-const uint16_t LOW_BAT_MV      = 3450; // Alerta bajo carga en 1S
-const uint32_t FAILSAFE_MS     = 200;
+const uint16_t LOW_BAT_MV          = 3450; // Alerta de crucero en 1S (con persistencia temporal)
+const uint32_t LOW_BAT_PERSIST_MS  = 1500; // Ignora caídas breves (<1.5 s) por acelerones de 3.1 A
+const uint32_t FAILSAFE_MS         = 200;
 
 portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 Packet pending = {};
 bool fresh = false;
 
-uint32_t lastGood = 0, session = 0, seq = 0, lastLog = 0, lastTelem = 0;
+uint32_t lastGood = 0, session = 0, seq = 0, lastLog = 0, lastTelem = 0, lowBatSince = 0;
 uint8_t goodStreak = 0;
 bool seen = false, armed = false, allowArm = false, ready = false, peerIsZero = true;
+const char* initDiag = "OK";
 float vbatFiltMv = 3700.0f;
 
 uint16_t crc16_ccitt(const uint8_t* data, size_t len) {
@@ -129,9 +147,21 @@ void setup() {
 
   WiFi.mode(WIFI_STA);
   for (int i = 0; i < 6; i++) if (peer[i] != 0) peerIsZero = false;
-  if (!pwmOk) return;
-  if (esp_wifi_set_channel(6, WIFI_SECOND_CHAN_NONE) != ESP_OK) return;
-  if (esp_now_init() != ESP_OK || esp_now_set_pmk(pmk) != ESP_OK) return;
+  if (!pwmOk) {
+    initDiag = "ERROR: Fallo en ledcAttach PWM";
+    Serial.printf("AeroLab RX v0.4 | %s\n", initDiag);
+    return;
+  }
+  if (esp_wifi_set_channel(6, WIFI_SECOND_CHAN_NONE) != ESP_OK) {
+    initDiag = "ERROR: Fallo en esp_wifi_set_channel(6)";
+    Serial.printf("AeroLab RX v0.4 | %s\n", initDiag);
+    return;
+  }
+  if (esp_now_init() != ESP_OK || esp_now_set_pmk(pmk) != ESP_OK) {
+    initDiag = "ERROR: Fallo en esp_now_init/pmk";
+    Serial.printf("AeroLab RX v0.4 | %s\n", initDiag);
+    return;
+  }
 
   if (!peerIsZero) {
     esp_now_peer_info_t p = {};
@@ -142,21 +172,26 @@ void setup() {
     p.encrypt = true;
     if (esp_now_add_peer(&p) == ESP_OK) {
       ready = (esp_now_register_recv_cb(onReceive) == ESP_OK);
+      if (!ready) initDiag = "ERROR: Fallo en esp_now_register_recv_cb";
+    } else {
+      initDiag = "ERROR: Fallo en esp_now_add_peer";
     }
+  } else {
+    initDiag = "Configura AEROLAB_TX_MAC en secrets.h";
   }
-  Serial.printf("AeroLab RX v0.4 | MAC local: %s | Listo: %d\n", WiFi.macAddress().c_str(), ready);
+  Serial.printf("AeroLab RX v0.4 | MAC local: %s | Listo: %d (%s)\n", WiFi.macAddress().c_str(), ready, initDiag);
 }
 
 void loop() {
   uint32_t now = millis();
 
-  // Si aún no se configuró peer[], parpadea lento e imprime la MAC periódicamente por USB CDC
+  // Si aún no está listo (MAC en ceros o error de periférico), reporta diagnóstico cada 2 s
   if (!ready) {
     applySafeOutputs();
     digitalWrite(PIN_LED, (now / 800) % 2);
     if (now - lastLog >= 2000) {
       lastLog = now;
-      Serial.printf("[CONFIG] RX ESP32-C3 MAC=%s | Configura peer[] con la MAC del TX\n", WiFi.macAddress().c_str());
+      Serial.printf("[DIAG] RX ESP32-C3 MAC=%s | Estado: %s\n", WiFi.macAddress().c_str(), initDiag);
     }
     delay(15);
     return;
@@ -218,7 +253,12 @@ void loop() {
   }
 
   uint16_t vbatMv = sampleVbatMv();
-  bool lowBat = (vbatMv > 0 && vbatMv < LOW_BAT_MV);
+  if (vbatMv > 0 && vbatMv < LOW_BAT_MV) {
+    if (lowBatSince == 0) lowBatSince = now;
+  } else {
+    lowBatSince = 0;
+  }
+  bool lowBat = (lowBatSince != 0) && (now - lowBatSince >= LOW_BAT_PERSIST_MS);
 
   // Patrón visual en PIN_LED: fijo = armado OK; rápido = batería baja; corto = enlace desarmado
   if (armed && !lowBat) {

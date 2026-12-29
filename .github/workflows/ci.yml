@@ -1,0 +1,41 @@
+name: AeroLab Validation & Firmware Build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  tests-and-firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js (validación sintáctica Web)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run AeroLab cross-artifact test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Install Arduino CLI & Arduino-ESP32 3.0.7
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=$HOME/.local/bin sh
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          $HOME/.local/bin/arduino-cli config init --overwrite
+          $HOME/.local/bin/arduino-cli config set board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          $HOME/.local/bin/arduino-cli core update-index
+          $HOME/.local/bin/arduino-cli core install esp32:esp32@3.0.7
+
+      - name: Compile TX (ESP32), RX (ESP32-C3 USB CDC) and IMU (ESP32-C3)
+        run: |
+          arduino-cli compile --warnings all --fqbn esp32:esp32:esp32 Anexos_tecnicos/firmware/TX
+          arduino-cli compile --warnings all --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc Anexos_tecnicos/firmware/RX
+          arduino-cli compile --warnings all --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc Anexos_tecnicos/firmware/IMU

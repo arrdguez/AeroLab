@@ -26,11 +26,27 @@ struct __attribute__((packed)) TelemetryPacket {
   uint16_t crc16;
 };
 
-// 1) REEMPLAZAR con la MAC real impresa por el ESP32-C3 receptor (RX.ino)
-uint8_t peer[] = {0, 0, 0, 0, 0, 0};
-// 2) REEMPLAZAR PMK y LMK por 16 bytes propios, idénticos en TX.ino y RX.ino
-uint8_t pmk[16] = {0xA1,0x22,0xC3,0x44,0x55,0x66,0x77,0x88,0x99,0xAA,0xBB,0xCC,0xDD,0xEE,0xF0,0x10};
-uint8_t lmk[16] = {0x19,0x28,0x37,0x46,0x55,0x64,0x73,0x82,0x91,0xA0,0xB1,0xC2,0xD3,0xE4,0xF5,0x06};
+// 1) Copia secrets.h.example -> secrets.h en Anexos_tecnicos/firmware/ para configurar
+//    MAC y claves privadas sin subirlas a Git. Si no existe, compila con valores de banco.
+#if __has_include("../secrets.h")
+  #include "../secrets.h"
+#elif __has_include("secrets.h")
+  #include "secrets.h"
+#endif
+
+#ifndef AEROLAB_RX_MAC
+  #define AEROLAB_RX_MAC {0, 0, 0, 0, 0, 0}
+#endif
+#ifndef AEROLAB_PMK
+  #define AEROLAB_PMK {0xA1,0x22,0xC3,0x44,0x55,0x66,0x77,0x88,0x99,0xAA,0xBB,0xCC,0xDD,0xEE,0xF0,0x10}
+#endif
+#ifndef AEROLAB_LMK
+  #define AEROLAB_LMK {0x19,0x28,0x37,0x46,0x55,0x64,0x73,0x82,0x91,0xA0,0xB1,0xC2,0xD3,0xE4,0xF5,0x06}
+#endif
+
+uint8_t peer[6] = AEROLAB_RX_MAC;
+uint8_t pmk[16] = AEROLAB_PMK;
+uint8_t lmk[16] = AEROLAB_LMK;
 
 // Pines ADC1 en ESP32 clásico (alimentar potenciómetros a 3.3 V NUNCA a 5 V)
 const int PINS[4] = {32, 33, 34, 35}; // 0:Gas, 1:Elevador, 2:Timón, 3:Alerón

@@ -1,11 +1,12 @@
 # Firmware AeroLab v0.4 — Banco e Integración Progresiva
 
-Diseñado para **Arduino IDE 2.x** con el paquete **Arduino-ESP32 `3.0.7`** (o PlatformIO).
+Diseñado y verificado por compilación real sobre **Arduino-ESP32 `3.x`** (`3.0.7` – `3.3.x`, API ESP-IDF 5.x) tanto con `arduino-cli` / **Arduino IDE 2.x** como con **PlatformIO** (`pioarduino 51.03.07` en `platformio.ini`).
 
-## 1. Configuración indispensable de placas en Arduino IDE
-- **`TX/TX.ino` (Mando en tierra)**: Placa `ESP32 Dev Module`, velocidad `115200`.
-- **`RX/RX.ino` (Receptor embarcado)**: Placa `ESP32C3 Dev Module`, **activar obligatoriamente `Tools -> USB CDC On Boot -> Enabled`** (el ESP32-C3 SuperMini usa USB nativo en `GPIO18/19`; sin esta opción el Monitor Serie no mostrará la dirección MAC).
-- **`IMU/IMU.ino` (Laboratorio Etapa 3)**: Compila tanto para `ESP32C3 Dev Module` (usando automáticamente `SDA=GPIO1`, `SCL=GPIO10`) como para `ESP32 Dev Module` (`SDA=GPIO21`, `SCL=GPIO22`).
+## 1. Configuración indispensable de placas y `secrets.h`
+- **Secretos fuera de Git (`secrets.h`)**: Copia `secrets.h.example` como `secrets.h` en esta misma carpeta (`Anexos_tecnicos/firmware/secrets.h`, ignorado por `.gitignore`) y coloca ahí `AEROLAB_TX_MAC`, `AEROLAB_RX_MAC`, `AEROLAB_PMK` y `AEROLAB_LMK`. Si aún no creas `secrets.h`, ambos sketches compilan limpiamente en modo diagnóstico imprimiendo su MAC cada 2 segundos.
+- **`TX/TX.ino` (Mando en tierra)**: Placa `ESP32 Dev Module` (`esp32:esp32:esp32`), velocidad `115200`.
+- **`RX/RX.ino` (Receptor embarcado)**: Placa `ESP32C3 Dev Module` (`esp32:esp32:esp32c3:CDCOnBoot=cdc`), **activar obligatoriamente `Tools -> USB CDC On Boot -> Enabled`**.
+- **`IMU/IMU.ino` (Laboratorio Etapa 3)**: Compila sin cambios tanto para `ESP32C3 Dev Module` (`SDA=GPIO1`, `SCL=GPIO10`) como para `ESP32 Dev Module` (`SDA=GPIO21`, `SCL=GPIO22`).
 
 ## 2. Mapa de pines unificado del `ESP32-C3 SuperMini` (Etapas 1 a 3 sin recablear)
 | Pin | Función en AeroLab v0.4 | Notas eléctricas críticas |
