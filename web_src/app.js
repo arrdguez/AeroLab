@@ -142,7 +142,18 @@ function drawChart(id, series, xmin, xmax, ymin, ymax, xlabel, ylabel, marker) {
 
 // NAVIGATION
 let activeTab = 'ruta';
+let visitedTabs = readStore('visited', {});
 $('nav').innerHTML = TABS.map(([id, label]) => `<button data-tab="${id}" aria-selected="${id === 'ruta'}">${esc(label)}</button>`).join('');
+function markVisited(id) {
+  visitedTabs[id] = true;
+  saveStore('visited', visitedTabs);
+  document.querySelectorAll('#readstops .stop').forEach(b => {
+    const on = !!visitedTabs[b.dataset.target];
+    b.classList.toggle('visited', on);
+    const st = b.querySelector('[data-state]');
+    if (st) st.textContent = on ? 'Leído ✓' : 'Leer →';
+  });
+}
 function showTab(id) {
   if (!TABS.some(t => t[0] === id)) return;
   activeTab = id;
@@ -155,11 +166,20 @@ function showTab(id) {
   if (id === 'potencia') updatePower();
   if (id === 'estab') drawPid();
   if (id === 'compras') renderBOM();
+  markVisited(id);
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 $('nav').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]');
   if (b) showTab(b.dataset.tab);
+});
+document.querySelectorAll('#readstops .stop').forEach(b => b.addEventListener('click', () => showTab(b.dataset.target)));
+document.querySelectorAll('#readstops .stop').forEach(b => {
+  if (visitedTabs[b.dataset.target]) {
+    b.classList.add('visited');
+    const st = b.querySelector('[data-state]');
+    if (st) st.textContent = 'Leído ✓';
+  }
 });
 
 // 1. RUTA & FICHA

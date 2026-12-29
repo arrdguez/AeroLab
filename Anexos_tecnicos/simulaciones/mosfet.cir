@@ -13,7 +13,6 @@ R_pd_rst   gpio_rst 0 100k
 R_g_rst    gpio_rst gate_rst 100
 M_q_rst    drain_rst gate_rst 0 0 NMOS_AO3400A
 R_mot_rst  vbat drain_rst 1.63
-V_irst     drain_rst_s 0 DC 0
 
 * --- CIRCUITO 2: Etapa activa conmutando Motor 8520 a 10 kHz (75% duty, ~2.0 A en ON) ---
 L_mot  vbat n_mid 85u
@@ -34,12 +33,8 @@ R_g        gpio3 gate 100
 M_q1   drain gate 0 0 NMOS_AO3400A
 C_gs   gate 0 580p
 C_gd   drain gate 85p
-V_isns src_q1 0 DC 0
-* (Unimos fuente del MOSFET a V_isns para medir corriente real de drenador-fuente)
-M_q1_s drain gate src_q1 src_q1 NMOS_OFF
 
 .model NMOS_AO3400A NMOS(LEVEL=1 VTO=1.05 KP=38 RD=0.013 RS=0.013)
-.model NMOS_OFF NMOS(LEVEL=1 VTO=10 KP=1e-6)
 .model D_SS34 D(Is=5u N=1.04 Rs=0.038 BV=40 IBV=1m Cjo=110p)
 
 .tran 10n 420u
@@ -51,6 +46,6 @@ M_q1_s drain gate src_q1 src_q1 NMOS_OFF
 .meas tran t_fall_vds        TRIG v(drain) VAL=3.30 FALL=3 TARG v(drain) VAL=0.40 FALL=3
 .meas tran t_rise_vds        TRIG v(drain) VAL=0.40 RISE=3 TARG v(drain) VAL=3.30 RISE=3
 .meas tran imotor_avg_75pct  AVG i(V_bemf)   FROM=210u TO=410u
-.meas tran imotor_peak_on    MIN i(V_bemf)   FROM=310u TO=385u
+.meas tran imotor_peak_on    MAX i(V_bemf)   FROM=310u TO=385u
 
 .end

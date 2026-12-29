@@ -146,6 +146,23 @@ En \textbf{AeroLab} hacemos exactamente lo que hacen los ingenieros aeronáutico
   \includegraphics[width=0.98\textwidth]{fig_01_avion_planta.pdf}
 \end{center}
 
+\subsection{Camino de lectura recomendado (y por qué este orden)}
+
+No hace falta leer todo de corrido. Si es tu primera vez, sigue estas paradas en orden: cada una responde una pregunta y deja lista la siguiente. En la web (\texttt{AeroLab\_Web\_v04.html}) el mismo camino aparece como guía interactiva al inicio.
+
+\begin{enumerate}
+  \item \textbf{Sección 1 (esta):} el mapa de las 6 fases y el reparto adulto--joven. Entiendes las reglas del juego antes de tocar nada.
+  \item \textbf{Sección 2:} elige tu radio (comercial 1S, DIY ESP32 o descartar el juguete 3B). Es la decisión que más cambia costo, peso y cableado.
+  \item \textbf{Secciones 3 y 4:} la física del vuelo y el equilibrio (CG, punto neutro y margen estático). Explican \emph{por qué} existen las reglas que aplicarás en el taller.
+  \item \textbf{Secciones 5 y 6:} el taller (Fases 0, 1A y 1B), la propulsión 1S y el glosario ``cada componente, uno por uno''. Aquí pasas de entender a construir y soldar.
+  \item \textbf{Sección 7:} alerones y PID. Solo cuando el avión ya vuela bien; es la etapa avanzada.
+  \item \textbf{Sección 8:} compras con lista en mano, protocolo del primer vuelo, bitácora y diagnóstico.
+\end{enumerate}
+
+\begin{consejo}[¿Por qué este orden y no otro?]
+Porque sigue la secuencia de seguridad de la ingeniería real: \textbf{entender antes de comprar, medir antes de cortar y probar en mesa antes de volar}. Si empiezas por la electrónica o por la lista de compras, gastas y sueldas sin saber por qué; si saltas la física, aplicas recetas sin entender qué cambia cuando mueves 2\,mm la batería. Una sola variable nueva por fase.
+\end{consejo}
+
 \subsection{El mapa de las 6 fases: de la espuma vacía al vuelo estabilizado}
 
 \begin{tabularx}{\textwidth}{>{\bfseries\color{AeroTeal}}l >{\bfseries}L{3.2cm} Y L{4.1cm}}
@@ -407,6 +424,37 @@ GPIO4 & \texttt{LED externo} de estado & Resistencia $330\;\Omega$ a \texttt{GND
 GPIO5 / 6 / 7 & \texttt{PWM Servos} ($50\text{ Hz}$) & \texttt{GPIO5} Elevador, \texttt{GPIO6} Timón, \texttt{GPIO7} Alerones. Potencia de servos directo a \texttt{BAT+ 1S}. \\
 \bottomrule
 \end{tabularx}
+
+\subsection{Cada componente electrónico, uno por uno: qué hace y por qué importa}
+Cada pieza existe para resolver un problema físico concreto, no por decoración: la batería se \emph{cae} al pedirle corriente (su resistencia interna); el motor pide \emph{ráfagas} que el capacitor absorbe; el chip solo aguanta $3.3\text{ V}$; el transistor es el único que soporta los $2\text{ A}$ del motor; y medir la batería exige un truco porque el ADC no mide más de $3.3\text{ V}$. Recorre el circuito en dos tramos: el de la \textbf{energía} y el de la \textbf{información}.
+
+\subsubsection*{El río de la energía (lo que lo hace moverse)}
+\begin{itemize}
+  \item \textbf{Batería LiPo 1S ($250\text{ mAh}$, $25\text{C}$) --- el corazón.} Única fuente de energía ($\sim 7\text{ g}$): $3.7\text{ V}$ nominales, de $4.2\text{ V}$ cargada a $\sim 3.3\text{ V}$ agotada. El $25\text{C}$ significa que puede entregar hasta $6.25\text{ A}$. Pero su \textbf{resistencia interna} ($R\approx 0.10\;\Omega$) le roba $0.10\text{ V}$ por amperio: por eso a plena potencia cae $\Delta V\approx 0.31\text{ V}$.
+  \item \textbf{Interruptor maestro --- el cinturón de seguridad.} Corta \emph{todo} aguas arriba de la batería, antes del divisor, del regulador y del motor. El ESP32 no tolera voltaje en un pin con el chip apagado (\emph{back-powering}): mal colocado inyecta $31\,\mu\text{A}$; bien colocado, la fuga es de $1.9\text{ fA}$. Es también el corte de emergencia del motor.
+  \item \textbf{Capacitor \texttt{C\_bulk} $220\;\mu\text{F}$ (low-ESR) --- el amortiguador.} Guarda carga y la suelta en microsegundos cuando el motor pide ráfagas. Su constante $\tau = R\cdot C = 22\;\mu\text{s}$ calza con el PWM de $10\text{ kHz}$. Medido en la simulación: sin él el bus cae a $3.02\text{ V}$ (picos de $923\text{ mV}$); con él se queda en $3.40\text{ V}$ ($134\text{ mV}$). Evita el reinicio en vuelo (\emph{brownout}).
+  \item \textbf{Regulador Buck-Boost $3.3\text{ V}$ ($\ge 600\text{ mA}$) --- el mayordomo de la lógica.} Entrega $3.30\text{ V}$ clavados aunque la entrada baile entre $3.3$ y $4.2\text{ V}$: \emph{sube} con batería baja (modo boost) y \emph{baja} con batería llena (modo buck). El ESP32-C3 y el MPU6050 exigen esos $3.3\text{ V}$ exactos.
+  \item \textbf{MOSFET \texttt{AO3400A} + Schottky \texttt{SS34} --- el interruptor gigante.} El chip solo da miliamperios; el MOSFET deja pasar los $2\text{ A}$ del motor. $R_g = 100\;\Omega$ frena el encendido, $R_{pd} = 100\text{ k}\Omega$ amarra la puerta durante el arranque (el motor nunca gira solo), el Schottky recicla el latigazo inductivo y el $100\text{ nF}$ filtra ruido. Conmuta en $39\text{ ns}$: pérdidas casi nulas.
+  \item \textbf{Motor coreless 8520 --- el músculo.} Convierte electricidad en empuje. Variando el ancho de pulso a $10\text{ kHz}$ se controla la potencia sin desperdiciar calor: de ``todo o nada'' a un acelerador gradual.
+  \item \textbf{Servos ($2$, luego $3$) --- los músculos finos.} Mueven elevador y timón a un ángulo exacto. Reciben un pulso de $1.0$--$2.0\text{ ms}$ cada $20\text{ ms}$ ($50\text{ Hz}$): $1.5\text{ ms}$ es el centro. Consumen $\sim 0.25\text{ A}$ cada uno, siempre desde la batería (nunca desde los $3.3\text{ V}$ del chip).
+\end{itemize}
+
+\subsubsection*{El río de la información (lo que lo gobierna)}
+\begin{itemize}
+  \item \textbf{ESP32 (TX, en el mando) --- el cerebro que habla.} Lee las palancas, las convierte en números y transmite por \texttt{ESP-NOW} a $50$ paquetes/segundo. Hace sobremuestreo, aplica exponencial y añade \texttt{CRC16} para detectar paquetes corruptos.
+  \item \textbf{ESP32-C3 SuperMini (RX, a bordo) --- el cerebro que obedece.} Recibe, verifica origen e integridad y genera el PWM. Aquí vive la seguridad: \emph{failsafe} ($200\text{ ms}$ sin señal $\to$ motor cortado y servos al centro) y \emph{anti-rearme} (exige bajar gas y rearmar). Mide batería y reporta por telemetría.
+  \item \textbf{Divisor VBAT ($100\text{ k}\Omega/100\text{ k}\Omega + 100\text{ nF}$) --- el sensor de batería.} Parte la tensión a la mitad porque el ADC solo mide hasta $3.3\text{ V}$. El capacitor de $100\text{ nF}$ es sagrado: sin él el ADC se come la carga al muestrear y la lectura se desploma $\sim 30\%$; con él el error cae a $0.17\text{ mV}$ y el ruido del motor se atenúa $-56\text{ dB}$.
+  \item \textbf{MPU6050 (IMU) --- el oído interno.} Acelerómetro (inclinación) + giroscopio (velocidad de giro). El filtro complementario mezcla lo mejor de ambos y el \texttt{DLPF 44 Hz} frena la vibración del motor antes del PID.
+  \item \textbf{LED + $330\;\Omega$ --- el tablero de luces.} Diagnóstico sin pantalla: parpadeo lento = sin enlace; pulso corto = desarmado; fijo = armado; rápido = batería baja.
+\end{itemize}
+
+\begin{intuicion}[¿Cómo memorizar las tres piezas que más ``salvan'' al avión?]
+La batería es un tanque con cañería estrecha (se frena al dar gas); el capacitor es el amortiguador que suaviza los baches; y el MOSFET es el guardia al que le susurras ``abre'' y él mueve la puerta pesada de los $2\text{ A}$. Si entiendes estas tres metáforas, ya entiendes por qué un avión se reinicia en el aire sin capacitor o por qué el chip se quema sin transistor.
+\end{intuicion}
+
+\begin{consejo}[Lectura complementaria para quien ya domina la física]
+Todos los números citados provienen de las simulaciones \texttt{ngspice} reproducibles en \texttt{Anexos\_tecnicos/simulaciones/} (brownout, divisor, MOSFET y buck-boost) y son consistentes con \texttt{dimensionar.py}. Quien quiera verificar la impedancia del divisor ($50\text{ k}\Omega$), el corte del filtro ($\approx 32\text{ Hz}$) o el margen de caída ($\Delta V = 0.31\text{ V}$) puede regenerarlos con \texttt{ngspice -b archivo.cir}.
+\end{consejo}
 
 \vspace{6pt}
 % ==================== CAPÍTULO 7: ALERONES (ETAPA 2) E IMU PID (ETAPA 3) ====================

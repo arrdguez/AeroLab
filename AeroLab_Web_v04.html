@@ -7,7 +7,7 @@
   <style>
 :root {
   --ink: #163747;
-  --muted: #54707e;
+  --muted: #4a6675;
   --teal: #157e83;
   --teal-dark: #0f5f63;
   --navy: #123b50;
@@ -24,7 +24,7 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
   background: var(--paper);
-  line-height: 1.55;
+  line-height: 1.6;
 }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
@@ -108,13 +108,14 @@ p { margin: 0 0 10px; }
   padding: 11px 14px;
   background: #edf6f6;
   border-radius: 5px;
-  font-size: 13.5px;
+  font-size: 14px;
+  line-height: 1.6;
   margin: 12px 0;
 }
 .warn { border-color: var(--gold); background: #fff5e6; }
 .good { border-color: var(--green); background: #eaf6ef; }
 .theory { border-color: var(--purple); background: #f4f1fa; }
-.danger-box { border-left: 4px solid var(--red); padding: 11px 14px; background: #fdf0ee; border-radius: 5px; font-size: 13.5px; margin: 12px 0; }
+.danger-box { border-left: 4px solid var(--red); padding: 11px 14px; background: #fdf0ee; border-radius: 5px; font-size: 14px; line-height: 1.6; margin: 12px 0; }
 .danger { color: var(--red); }
 .ok { color: var(--green); }
 .metric {
@@ -303,8 +304,54 @@ td small { display: block; }
 footer { padding: 18px; text-align: center; font-size: 12px; color: var(--muted); }
 details summary { cursor: pointer; font-weight: 650; color: var(--navy); padding: 6px 0; }
 
+.readpath {
+  border-color: #b7dde0;
+  background: linear-gradient(180deg, #f5fbfb 0%, #ffffff 70%);
+  margin-bottom: 16px;
+}
+.readpath .stops {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.stop {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  color: var(--ink);
+}
+.stop:hover { border-color: var(--teal); background: #f4fbfb; }
+.stopnum {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e2f2f2;
+  color: var(--teal-dark);
+  font-weight: 800;
+  font-size: 13px;
+}
+.stopbody b { display: block; font-size: 13.5px; }
+.stopbody small { display: block; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.stopstate { font-size: 10.5px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.5px; color: var(--teal); white-space: nowrap; }
+.stop.visited .stopnum { background: var(--teal); color: #fff; }
+.stop.visited .stopstate { color: var(--green); }
+.readpath .why { margin-bottom: 0; }
+.card p, .card li { max-width: 82ch; }
+
 @media (max-width: 820px) {
-  .grid, .grid.wide, .grid.three, .grid.four { grid-template-columns: 1fr; }
+  .grid, .grid.wide, .grid.three, .grid.four, .readpath .stops { grid-template-columns: 1fr; }
   .metrics, .metrics.four { grid-template-columns: repeat(2, 1fr); }
   header .right { display: none; }
   main { padding: 16px 12px; }
@@ -344,6 +391,27 @@ details summary { cursor: pointer; font-weight: 650; color: var(--navy); padding
       <div class="label">Guía paso a paso · 6 puertas de avance</div>
       <h1>Construye y valida una sola cosa a la vez</h1>
       <p class="muted">En ingeniería aeronáutica nunca se cambian tres cosas al mismo tiempo. Sigue las fases en orden: el joven mide, predice en el simulador y registra; el adulto ejecuta cortes, soldadura, carga de LiPo y pruebas con hélice.</p>
+    </div>
+
+    <div class="card readpath" id="readpath">
+      <div class="label">Empieza por aquí · Camino de lectura guiado</div>
+      <h2>La ruta más corta para entender todo sin perderte</h2>
+      <p class="muted">No leas las 10 pestañas de arriba abajo: sigue estas paradas en orden. Cada una responde una pregunta y deja lista la siguiente. Tu avance se marca solo; puedes volver cuando quieras.</p>
+      <ol class="stops" id="readstops">
+        <li><button class="stop" data-target="ruta"><span class="stopnum">1</span><span class="stopbody"><b>Ruta y Taller</b><small>¿Qué vamos a construir y en qué orden? El mapa de las 6 puertas y la ficha de tu ala.</small></span><span class="stopstate" data-state>Empezar</span></button></li>
+        <li><button class="stop" data-target="radio"><span class="stopnum">2</span><span class="stopbody"><b>¿Qué Radio Elegir?</b><small>¿Con qué mando vamos a volar? La decisión que cambia costo, peso y cableado.</small></span><span class="stopstate" data-state>Leer →</span></button></li>
+        <li><button class="stop" data-target="vuelo"><span class="stopnum">3</span><span class="stopbody"><b>Aerodinámica</b><small>¿Por qué vuela y por qué se cae? La física base y la medición del parque.</small></span><span class="stopstate" data-state>Leer →</span></button></li>
+        <li><button class="stop" data-target="balance"><span class="stopnum">4</span><span class="stopbody"><b>Peso y CG</b><small>¿Dónde debe estar el peso? El subibaja, la cola y el margen estático.</small></span><span class="stopstate" data-state>Leer →</span></button></li>
+        <li><button class="stop" data-target="mandos"><span class="stopnum">5</span><span class="stopbody"><b>Mandos 3D y Varillaje</b><small>¿Cómo viaja la orden de tu dedo al servo? Cinemática, PWM y ventaja mecánica.</small></span><span class="stopstate" data-state>Leer →</span></button></li>
+        <li><button class="stop" data-target="electronica"><span class="stopnum">6</span><span class="stopbody"><b>Electrónica Explicada</b><small>¿Qué hace cada componente y por qué importa? Los dos ríos: energía e información.</small></span><span class="stopstate" data-state>Leer →</span></button></li>
+        <li><button class="stop" data-target="potencia"><span class="stopnum">7</span><span class="stopbody"><b>Potencia 1S y Pines</b><small>¿Aguanta la batería y qué pin va a dónde? Caída de tensión y esquemáticos.</small></span><span class="stopstate" data-state>Leer →</span></button></li>
+        <li><button class="stop" data-target="estab"><span class="stopnum">8</span><span class="stopbody"><b>Estabilización PID</b><small>¿Cómo corrige sola una ráfaga? Solo cuando el avión ya vuela bien.</small></span><span class="stopstate" data-state>Leer →</span></button></li>
+        <li><button class="stop" data-target="compras"><span class="stopnum">9</span><span class="stopbody"><b>Compras (BOM)</b><small>¿Qué compro y en qué orden? Presupuesto editable por etapas en MXN.</small></span><span class="stopstate" data-state>Leer →</span></button></li>
+        <li><button class="stop" data-target="bitacora"><span class="stopnum">10</span><span class="stopbody"><b>Bitácora y Videos</b><small>¿Cómo registro y cierro el ciclo? Lista pre-vuelo, ensayos y referencias.</small></span><span class="stopstate" data-state>Leer →</span></button></li>
+      </ol>
+      <div class="note why">
+        <b>¿Por qué este orden?</b> Primero entiendes el mapa y eliges tu radio (<b>antes de gastar</b>); después la física y el equilibrio explican <b>por qué</b> existe cada regla; solo entonces montas la cadena mecánica y eléctrica (mandos → componentes → potencia) <b>antes de soldar</b>; luego lo opcional (PID) y al final compras con lista en mano y registras tus vuelos. Es la misma secuencia de seguridad: <em>entender antes de comprar, medir antes de cortar y probar en mesa antes de volar</em>. El manual PDF sigue este mismo camino en su Sección 1.
+      </div>
     </div>
 
     <div class="grid wide">
@@ -882,12 +950,160 @@ details summary { cursor: pointer; font-weight: 650; color: var(--navy); padding
     </div>
   </section>
 
+  <!-- 10. ELECTRÓNICA EXPLICADA (COMPONENTE POR COMPONENTE) -->
+  <section class="panel" id="electronica" hidden>
+    <div class="intro">
+      <div class="label">Guía de lectura · La electrónica sin misterio</div>
+      <h1>¿Qué hace cada componente y por qué es importante?</h1>
+      <p class="muted">Dos "ríos" recorren el avión: el de la <b>energía</b> (batería, regulador, transistor y motores) y el de la <b>información</b> (mando, receptor y sensores). Aquí está cada pieza, su función y la consecuencia real de que falle.</p>
+    </div>
+
+    <div class="theory">
+      <strong>Antes de soldar, entiende el porqué:</strong> todo componente existe porque resuelve un problema concreto de física. La batería se <em>cae</em> al pedirle corriente (resistencia interna); el motor pide <em>ráfagas</em> que el capacitor absorbe; el chip <em>solo aguanta 3.3 V</em>; el transistor es el único que soporta los 2 A del motor; y el sensor de batería necesita un truco porque el chip no mide más de 3.3 V. Cada pieza de abajo responde a una de esas exigencias.
+    </div>
+
+    <div class="card span">
+      <div class="label">Río de la energía · lo que lo hace moverse</div>
+      <h2>De la batería al motor, pasando por las protecciones</h2>
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <div class="label">1 · el corazón</div>
+        <h2>Batería LiPo 1S (250 mAh · 25C)</h2>
+        <p><b>Qué es:</b> la única fuente de energía, ~7 g, que entrega <b>3.7 V nominales</b> (4.2 V recién cargada, ~3.3 V agotada).</p>
+        <p><b>Por qué importa:</b> sus dos números clave son la <b>capacidad</b> (250 mAh) y la <b>descarga</b> (25C → hasta 6.25 A). Pero toda batería tiene <b>resistencia interna</b> (R ≈ 0.10 Ω): cada amperio que pides le roba 0.10 V. Por eso a plena potencia se cae <b>ΔV ≈ 0.31 V</b>.</p>
+        <div class="note"><b>Analogía:</b> un tanque grande con cañería estrecha; el chorro se frena al abrir el grifo a fondo.</div>
+      </div>
+
+      <div class="card">
+        <div class="label">2 · el cinturón de seguridad</div>
+        <h2>Interruptor maestro</h2>
+        <p><b>Qué hace:</b> corta <b>todo</b> de un golpe, aguas arriba de la batería, antes del divisor, del regulador y del motor.</p>
+        <p><b>Por qué importa:</b> el ESP32 no tolera recibir voltaje en un pin con el chip apagado (<b>back-powering</b>). Colocado mal inyecta 31 µA; colocado como en AeroLab, la fuga es de <b>1.9 fA</b> (cero). Es además el corte de emergencia del motor.</p>
+        <div class="note"><b>Analogía:</b> la llave general de la casa, no el botón de cada aparato.</div>
+      </div>
+
+      <div class="card">
+        <div class="label">3 · el amortiguador</div>
+        <h2>Capacitor C_bulk 220 µF (low-ESR)</h2>
+        <p><b>Qué hace:</b> guarda una reserva de carga y la suelta en microsegundos cuando el motor pide ráfagas.</p>
+        <p><b>Por qué importa:</b> su tiempo de reacción τ = R·C = <b>22 µs</b> calza con el PWM de 10 kHz. Medido: sin él, el bus cae a <b>3.02 V</b> con picos de <b>923 mVpp</b>; con él, se queda en <b>3.40 V</b> con solo <b>134 mVpp</b>. Evita el reinicio en vuelo (<em>brownout</em>).</p>
+        <div class="note"><b>Analogía:</b> el amortiguador de un coche; no añade energía, solo suaviza los baches.</div>
+      </div>
+
+      <div class="card">
+        <div class="label">4 · el mayordomo de la lógica</div>
+        <h2>Regulador Buck-Boost 3.3 V (≥600 mA)</h2>
+        <p><b>Qué hace:</b> toma una entrada que "baila" entre 3.3 y 4.2 V y entrega <b>3.30 V clavados</b>.</p>
+        <p><b>Por qué importa:</b> el ESP32-C3 y el MPU6050 exigen 3.3 V exactos. El regulador <b>sube</b> la tensión con batería baja (modo <em>boost</em>) y <b>la baja</b> con batería llena (modo <em>buck</em>). Simulado: 3.318 V en buck y 3.385 V en boost, con rizado de solo 5.5 mV.</p>
+        <div class="note"><b>Analogía:</b> el termostato de un horno; afuera cambia el clima, adentro la temperatura es fija.</div>
+      </div>
+
+      <div class="card">
+        <div class="label">5 · el interruptor gigante</div>
+        <h2>MOSFET AO3400A + Schottky SS34</h2>
+        <p><b>Qué es:</b> un transistor que actúa de interruptor rápido. El chip solo da 3.3 V y unos miliamperios; el MOSFET deja pasar los <b>2 A</b> del motor.</p>
+        <p><b>Por qué importa cada pieza:</b> <b>Rg = 100 Ω</b> frena el encendido (menos interferencias); <b>Rpd = 100 kΩ</b> amarra la puerta a tierra durante el arranque (motor nunca gira solo, Vgs &lt; 33 mV en reset); el <b>Schottky SS34</b> recicla el latigazo inductivo del motor (clampa el pico en 4.11 V, lejos del límite de 30 V); <b>100 nF</b> filtra ruido. Conmutación en 39 ns: pérdidas casi nulas.</p>
+        <div class="note"><b>Analogía:</b> un guardia que tú le susurras "abre" y él mueve la puerta pesada.</div>
+      </div>
+
+      <div class="card">
+        <div class="label">6 · el músculo</div>
+        <h2>Motor coreless 8520</h2>
+        <p><b>Qué es:</b> micromotor DC de ~2 A de pico que arrastra la hélice.</p>
+        <p><b>Por qué importa:</b> convierte electricidad en empuje. Variando cuánto tiempo está "encendido" en cada ciclo de <b>10 kHz</b> (ancho de pulso) se controla la potencia con precisión, sin resistencia que desperdicie calor: la diferencia entre "todo o nada" y un acelerador gradual.</p>
+        <div class="note"><b>Analogía:</b> el pedal del coche: no es solo on/off, puedes pisarlo a medias.</div>
+      </div>
+
+      <div class="card">
+        <div class="label">7 · los músculos finos</div>
+        <h2>Servos (2, luego 3)</h2>
+        <p><b>Qué son:</b> actuadores con motor, engranes y sensor de posición que mueven elevador y timón (y alerones).</p>
+        <p><b>Qué hacen:</b> reciben un pulso de <b>1.0–2.0 ms</b> cada <b>20 ms</b> (50 Hz): 1.5 ms = centro, 1.0/2.0 ms = extremos. La duración del pulso <em>es</em> la orden de ángulo.</p>
+        <p><b>Por qué importa:</b> van a un ángulo exacto y se quedan ahí, consumiendo ~0.25 A cada uno. Se alimentan de la batería, nunca de los 3.3 V del chip.</p>
+        <div class="note"><b>Analogía:</b> un cajero que lee el valor del billete y entrega el cambio exacto.</div>
+      </div>
+    </div>
+
+    <div class="card span">
+      <div class="label">Río de la información · lo que lo gobierna</div>
+      <h2>Del dedo en la palanca a la corrección en el aire</h2>
+    </div>
+
+    <div class="grid wide">
+      <div class="card">
+        <div class="label">8 · el cerebro que habla</div>
+        <h2>ESP32 (en el mando · TX)</h2>
+        <p><b>Qué hace:</b> lee las palancas (potenciómetros), las convierte en números y las transmite por <b>ESP-NOW</b> a 50 paquetes por segundo.</p>
+        <p><b>Por qué importa:</b> aquí nace la calidad del vuelo: <b>sobremuestreo</b> (promedia 4 lecturas), <b>exponencial</b> (palanca suave al centro) y <b>CRC16</b> para detectar paquetes corruptos.</p>
+        <div class="note"><b>Analogía:</b> el locutor de radio que lee claro y repite para que el otro lado no se equivoque.</div>
+      </div>
+
+      <div class="card">
+        <div class="label">9 · el cerebro que obedece</div>
+        <h2>ESP32-C3 SuperMini (a bordo · RX)</h2>
+        <p><b>Qué hace:</b> recibe los paquetes, verifica que vengan del mando correcto y sin errores, y genera el PWM de motor y servos.</p>
+        <p><b>Por qué importa:</b> aquí vive la seguridad. <b>Failsafe</b>: si no oye al mando por 200 ms, corta motor y centra servos. <b>Anti-rearme</b>: no se arma solo al volver la señal; exige bajar gas y rearmar. Mide la batería y te avisa por telemetría.</p>
+        <div class="note"><b>Analogía:</b> el copiloto que no solo ejecuta, vigila y toma el control si algo falla.</div>
+      </div>
+
+      <div class="card">
+        <div class="label">10 · el sensor de batería</div>
+        <h2>Divisor VBAT (100 kΩ / 100 kΩ + 100 nF)</h2>
+        <p><b>Qué hace:</b> la batería da hasta 4.2 V, pero el ADC del chip solo mide hasta 3.3 V. Dos resistencias iguales parten la tensión a la mitad; el chip multiplica por 2.</p>
+        <p><b>Por qué el capacitor de 100 nF es sagrado:</b> las resistencias grandes casi no gastan (21 µA), pero son lentas. El ADC, al muestrear, chupa carga. <b>Sin</b> el capacitor la lectura se desploma 30% (de 2.10 V a 1.47 V, ¡una mentira!). <b>Con</b> él, el error cae a 0.17 mV (0.008%) y atenúa el ruido del motor <b>−56 dB</b> a 10 kHz.</p>
+        <div class="note"><b>Analogía:</b> medir el nivel del tanque con un flotador engrasado para que no se atasque con las olas.</div>
+      </div>
+
+      <div class="card">
+        <div class="label">11 · el oído interno</div>
+        <h2>MPU6050 (IMU) · I²C</h2>
+        <p><b>Qué es:</b> combina <b>acelerómetro</b> (detecta inclinación) y <b>giroscopio</b> (detecta velocidad de giro) en un chip.</p>
+        <p><b>Por qué importa:</b> el giroscopio deriva con el tiempo; el acelerómetro se marea con las vibraciones. El <b>filtro complementario</b> mezcla lo mejor de ambos, y el <b>DLPF 44 Hz</b> frena la vibración del motor antes de que llegue al PID.</p>
+        <div class="note"><b>Analogía:</b> el oído interno humano: detecta giros y te dice cuál es "arriba".</div>
+      </div>
+
+      <div class="card">
+        <div class="label">12 · el tablero de luces</div>
+        <h2>LED de estado + 330 Ω</h2>
+        <p><b>Qué hace:</b> un LED rojo (con resistencia que limita la corriente) parpadea en patrones según el estado.</p>
+        <p><b>Por qué importa:</b> es el diagnóstico sin pantalla: <b>parpadeo lento</b> = sin enlace; <b>pulso corto</b> = enlazado y desarmado; <b>fijo</b> = armado; <b>rápido</b> = batería baja. Un vistazo antes de lanzar te dice si el sistema está sano.</p>
+        <div class="note"><b>Analogía:</b> el semáforo del avión; el ritmo te lo dice todo.</div>
+      </div>
+    </div>
+
+    <div class="card span">
+      <h2>Resumen de una foto</h2>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Componente</th><th>Rol</th><th>Riesgo si falta o falla</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Batería 1S</td><td>Energía</td><td>No hay vuelo</td></tr>
+            <tr><td>Interruptor maestro</td><td>Corte total</td><td>Back-powering / peligro</td></tr>
+            <tr><td>C_bulk 220 µF</td><td>Amortiguador de picos</td><td>Brownout (reinicios)</td></tr>
+            <tr><td>Buck-Boost 3.3 V</td><td>Tensión estable</td><td>Chips se apagan o dañan</td></tr>
+            <tr><td>MOSFET + Schottky</td><td>Potencia del motor</td><td>Motor no gira o se quema</td></tr>
+            <tr><td>Motor 8520</td><td>Empuje</td><td>No hay avance</td></tr>
+            <tr><td>Servos</td><td>Control de superficies</td><td>No hay mando</td></tr>
+            <tr><td>ESP32 (TX/RX)</td><td>Cerebros + radio</td><td>No hay control</td></tr>
+            <tr><td>Divisor + 100 nF</td><td>Medir batería</td><td>Lecturas falsas</td></tr>
+            <tr><td>MPU6050</td><td>Estabilidad</td><td>Sin autopiloto</td></tr>
+            <tr><td>LED</td><td>Diagnóstico</td><td>Volar a ciegas</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <div class="safety">
     <strong>Aviso de seguridad y alcance educativo:</strong> AeroLab v0.4 es una plataforma didáctica de física e ingeniería práctica, no una certificación aeronáutica ni un simulador CFD. El adulto es responsable directo del manejo de baterías LiPo, cautín, navajas y pruebas de hélice (siempre con gafas y sin personas en el plano de giro). Respeta las disposiciones vigentes de la AFAC en México: vuela únicamente a la vista, a baja altura, en espacios abiertos autorizados y lejos de personas, fauna, vialidades y aeródromos.
   </div>
 </main>
 
-<footer>AeroLab v0.4 · Manual PDF + Laboratorio interactivo sin conexión · Tus datos se guardan localmente en este navegador y puedes respaldarlos en JSON/CSV.</footer>
+<footer>AeroLab v0.4 · <a href="AeroLab_Manual_v04.pdf">Manual PDF</a> + Laboratorio interactivo sin conexión · Tus datos se guardan localmente en este navegador y puedes respaldarlos en JSON/CSV.</footer>
 
 <script>
 'use strict';
@@ -901,10 +1117,11 @@ const TABS = [
   ['vuelo', '3. Aerodinámica'],
   ['balance', '4. Peso y CG'],
   ['mandos', '5. Mandos 3D y Varillaje'],
-  ['potencia', '6. Potencia 1S y Pines'],
-  ['estab', '7. Estabilización PID'],
-  ['compras', '8. Compras (BOM)'],
-  ['bitacora', '9. Bitácora y Videos']
+  ['electronica', '6. Electrónica Explicada'],
+  ['potencia', '7. Potencia 1S y Pines'],
+  ['estab', '8. Estabilización PID'],
+  ['compras', '9. Compras (BOM)'],
+  ['bitacora', '10. Bitácora y Videos']
 ];
 
 const PHASES = [
@@ -1344,7 +1561,18 @@ function drawChart(id, series, xmin, xmax, ymin, ymax, xlabel, ylabel, marker) {
 
 // NAVIGATION
 let activeTab = 'ruta';
+let visitedTabs = readStore('visited', {});
 $('nav').innerHTML = TABS.map(([id, label]) => `<button data-tab="${id}" aria-selected="${id === 'ruta'}">${esc(label)}</button>`).join('');
+function markVisited(id) {
+  visitedTabs[id] = true;
+  saveStore('visited', visitedTabs);
+  document.querySelectorAll('#readstops .stop').forEach(b => {
+    const on = !!visitedTabs[b.dataset.target];
+    b.classList.toggle('visited', on);
+    const st = b.querySelector('[data-state]');
+    if (st) st.textContent = on ? 'Leído ✓' : 'Leer →';
+  });
+}
 function showTab(id) {
   if (!TABS.some(t => t[0] === id)) return;
   activeTab = id;
@@ -1357,11 +1585,20 @@ function showTab(id) {
   if (id === 'potencia') updatePower();
   if (id === 'estab') drawPid();
   if (id === 'compras') renderBOM();
+  markVisited(id);
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 $('nav').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]');
   if (b) showTab(b.dataset.tab);
+});
+document.querySelectorAll('#readstops .stop').forEach(b => b.addEventListener('click', () => showTab(b.dataset.target)));
+document.querySelectorAll('#readstops .stop').forEach(b => {
+  if (visitedTabs[b.dataset.target]) {
+    b.classList.add('visited');
+    const st = b.querySelector('[data-state]');
+    if (st) st.textContent = 'Leído ✓';
+  }
 });
 
 // 1. RUTA & FICHA
