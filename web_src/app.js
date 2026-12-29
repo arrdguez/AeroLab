@@ -1055,6 +1055,18 @@ $('schem_tabs').onclick = e => {
   renderSchematic();
 };
 
+let currentIso = 'potencia_iso';
+function renderIso() {
+  $('iso_view').innerHTML = EMBEDDED_SCHEMATICS[currentIso] || '';
+}
+$('iso_tabs').onclick = e => {
+  const b = e.target.closest('[data-iso]');
+  if (!b) return;
+  currentIso = b.dataset.iso;
+  document.querySelectorAll('[data-iso]').forEach(x => x.classList.toggle('active', x === b));
+  renderIso();
+};
+
 const POWER_FIELDS = [
   ['mah', 'Capacidad LiPo 1S', 100, 650, 25, 250, 'mAh'],
   ['crate', 'Tasa de descarga C nominal', 10, 60, 5, 25, 'C'],
@@ -1455,6 +1467,7 @@ renderRoute();
 renderRCDecision();
 renderCGRows();
 renderSchematic();
+renderIso();
 renderPreflight();
 renderLogs();
 renderLinkList('vid1', VIDEOS_BEFORE);

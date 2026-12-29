@@ -20,6 +20,8 @@ schematics = {
     "pinout": (DIAG / "07_pinout_esp32c3.svg").read_text(encoding="utf-8"),
     "brownout": (DIAG / "08_brownout.svg").read_text(encoding="utf-8"),
     "buckboost": (DIAG / "09_buckboost.svg").read_text(encoding="utf-8"),
+    "potencia_iso": (DIAG / "10_potencia_iso.svg").read_text(encoding="utf-8"),
+    "control_iso": (DIAG / "11_control_iso.svg").read_text(encoding="utf-8"),
 }
 
 schem_js = (

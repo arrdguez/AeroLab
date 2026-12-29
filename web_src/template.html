@@ -609,6 +609,18 @@
     </div>
 
     <div class="card span">
+      <div class="label">Diagramas 3D · montaje completo</div>
+      <h2>Así se ven los dos circuitos completos (isométrico)</h2>
+      <p class="muted">Vista estilo <em>breadboard</em> 3D, generada con nuestro propio script (<code>Anexos_tecnicos/diagramas/isometricos.py</code>): cables de colores por función, componentes con volumen y el pinout canónico del ESP32-C3. Son diagramas ilustrativos de cableado, no un PCB.</p>
+      <div class="pill-group" id="iso_tabs">
+        <button class="pill active" data-iso="potencia_iso">Circuito de potencia 1S</button>
+        <button class="pill" data-iso="control_iso">Circuito de control y sensores</button>
+      </div>
+      <div class="diagram" id="iso_view"></div>
+      <div class="note"><b>Cómo leerlos:</b> rojo = bus de batería (1S), naranja = 3.3 V regulado, negro = GND común, azul/violeta = I²C, verde = ADC de batería y turquesa = señales PWM. Los cables <b>no</b> son un plano de ruteo: únelos respetando el pinout y la hoja de datos.</div>
+    </div>
+
+    <div class="card span">
       <div class="label">Río de la energía · lo que lo hace moverse</div>
       <h2>De la batería al motor, pasando por las protecciones</h2>
     </div>

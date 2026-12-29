@@ -456,6 +456,23 @@ La batería es un tanque con cañería estrecha (se frena al dar gas); el capaci
 Todos los números citados provienen de las simulaciones \texttt{ngspice} reproducibles en \texttt{Anexos\_tecnicos/simulaciones/} (brownout, divisor, MOSFET y buck-boost) y son consistentes con \texttt{dimensionar.py}. Quien quiera verificar la impedancia del divisor ($50\text{ k}\Omega$), el corte del filtro ($\approx 32\text{ Hz}$) o el margen de caída ($\Delta V = 0.31\text{ V}$) puede regenerarlos con \texttt{ngspice -b archivo.cir}.
 \end{consejo}
 
+\subsection*{Diagramas 3D del cableado completo: potencia y control}
+Estos dos diagramas isométricos muestran, de un vistazo, cómo se conectan físicamente todos los componentes entre sí: el primero sigue el \emph{río de la energía} (batería, interruptor, capacitor, regulador, transistor y motor) y el segundo el \emph{río de la información} (ESP32-C3, IMU, divisor de batería, LED y líneas PWM). El pinout es el mismo del mapa de pines y de la web; son ilustraciones de cableado, no un plano de PCB.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_06_potencia_iso.pdf}
+\caption{Circuito completo de potencia 1S en vista isométrica: bus de batería (rojo), 3.3 V regulado (naranja), GND común (negro) y el lazo de flyback del motor.}
+\label{fig:potencia_iso}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_07_control_iso.pdf}
+\caption{Circuito completo de control y sensores en vista isométrica: I²C del MPU6050, ADC de batería (GPIO0), LED (GPIO4), PWM del motor (GPIO3) y de los tres servos (GPIO5/6/7).}
+\label{fig:control_iso}
+\end{figure}
+
 \vspace{6pt}
 % ==================== CAPÍTULO 7: ALERONES (ETAPA 2) E IMU PID (ETAPA 3) ====================
 \section{Crecimiento progresivo: Alerones (Etapa 2) y Estabilización PID (Etapa 3)}

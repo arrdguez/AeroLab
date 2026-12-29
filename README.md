@@ -6,7 +6,7 @@ Plataforma educativa e interactiva (pensada para un adulto y un joven de 10 a 13
 **https://arrdguez.github.io/AeroLab/** (GitHub Pages desde `docs/`). El manual PDF está en la misma URL: `https://arrdguez.github.io/AeroLab/AeroLab_Manual_v04.pdf`.
 
 ## Dos recursos principales (listos para usar sin conexión)
-1. **`AeroLab_Manual_v04.pdf`** (13 páginas): Manual de taller, teoría intuitiva con ecuaciones explicadas símbolo por símbolo, comparativa real de sistemas de Radio Control en México (incluyendo el análisis técnico del helicóptero plástico **ULTRAX RC** de Tiendas 3B, la **Ruta Comercial 1S** con micro-receptor `FS2A` y la **Ruta DIY `ESP32`**), protocolo del primer vuelo y bitácora de campo. Incluye un **camino de lectura recomendado** en la Sección 1 (el mismo que guía la web).
+1. **`AeroLab_Manual_v04.pdf`** (15 páginas): Manual de taller, teoría intuitiva con ecuaciones explicadas símbolo por símbolo, comparativa real de sistemas de Radio Control en México (incluyendo el análisis técnico del helicóptero plástico **ULTRAX RC** de Tiendas 3B, la **Ruta Comercial 1S** con micro-receptor `FS2A` y la **Ruta DIY `ESP32`**), protocolo del primer vuelo y bitácora de campo. Incluye un **camino de lectura recomendado** en la Sección 1 (el mismo que guía la web).
 2. **`AeroLab_Web_v04.html`**: Laboratorio interactivo 100% offline en un solo archivo HTML. Ábrelo directamente en Chrome, Edge o Firefox:
    - **1. Ruta y Taller**: 6 puertas de avance con instrucciones prácticas de corte, bisagras y montaje + asistente geométrico de **ala trapezoidal** + importación/exportación JSON e impresión. Incluye la guía interactiva **Camino de lectura**.
    - **2. ¿Qué Radio Elegir?**: Selector interactivo de rutas RC y radiografía técnica del helicóptero **ULTRAX RC** de Tiendas 3B.
@@ -24,7 +24,7 @@ Plataforma educativa e interactiva (pensada para un adulto y un joven de 10 a 13
 - `Anexos_tecnicos/`:
   - `Compras_y_balance.xlsx` (5 hojas con fórmulas dinámicas, incluida `Rutas RC`) y su generador `codigo/actualizar_excel.py`.
   - `codigo/datos_referencia.json` y `codigo/dimensionar.py`: Fuente canónica y calculadora CLI.
-  - `diagramas/`: Diagramas Mermaid (`.mmd`), `esquematicos.py` (sin dependencias externas) y los 4 esquemáticos `.svg` pre-renderizados.
+  - `diagramas/`: Diagramas Mermaid (`.mmd`), `esquematicos.py` (6 esquemáticos `.svg`), `isometricos.py` (2 diagramas isométricos 3D del cableado completo) y sus `.svg` pre-renderizados.
   - `firmware/`: Sketches `TX/TX.ino`, `RX/RX.ino`, `IMU/IMU.ino` con CRC16, pinout unificado ESP32-C3, telemetría `VBAT`, `DLPF 44 Hz` y `platformio.ini`.
   - `simulaciones/`: Netlists `ngspice` (brownout, divisor VBAT, MOSFET, buck-boost) y modelos CAD 3D (FreeCAD + SolidCraft).
 - `tests/test_consistencia.py`: Suite automatizada que valida paridad física, fórmulas Excel, sintaxis/DOM de la Web, firmware y PDF (`python3 -m unittest discover -s tests -v`).
