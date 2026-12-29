@@ -1,0 +1,18 @@
+graph LR
+ B[LiPo 1S 3.0-4.2 V] ==> P[Distribucion BAT+ y GND]
+ P ==> M[Motor brushed]
+ M ==> Q[MOSFET N lado bajo]
+ Q ==> G[GND comun]
+ P ==> S[Servos 1S]
+ P ==> R[Buck-boost 3.3 V]
+ R ==> C[ESP32-C3]
+ C -. PWM gas .-> Q
+ C -. PWM 50 Hz .-> S
+ T[TX ESP32] -. ESP-NOW .-> C
+ P ==> G
+ S ==> G
+ R ==> G
+ C ==> G
+ linkStyle 0,1,2,4,5,6 stroke:#b91c1c,stroke-width:3px
+ linkStyle 3,10,11,12,13 stroke:#222,stroke-width:3px
+ linkStyle 7,8,9 stroke:#2563eb,stroke-dasharray:5 4

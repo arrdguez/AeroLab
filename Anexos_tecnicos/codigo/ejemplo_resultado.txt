@@ -1,0 +1,7 @@
+Peso: 0.465 N; carga alar: 12.39 g/dm2
+Empuje orientativo: 23.70-37.92 gf
+Velocidad de perdida (modelo): 4.98 m/s
+Pico estimado bateria: 3.098 A; con margen: 3.873 A
+C minimo de diseno: 15.49 C
+Autonomia estimada: 8.57 min
+Caida de tension bateria+cables: 0.310 V

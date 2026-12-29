@@ -1,0 +1,17 @@
+graph LR
+ B[LiPo 1S] ==> P[Distribucion]
+ P ==> E[ESC brushless 1S sin BEC requerido]
+ E ==>|U V W| M[Motor BLDC]
+ P ==> R[Buck-boost 3.3 V]
+ R ==> C[Receptor compatible]
+ P ==> S[Servos 1S]
+ C -. Protocolo ESC verificado .-> E
+ C -. PWM servo .-> S
+ P ==> G[GND comun]
+ R ==> G
+ C ==> G
+ S ==> G
+ E ==> G
+ linkStyle 0,1,2,3,4,5 stroke:#b91c1c,stroke-width:3px
+ linkStyle 6,7 stroke:#2563eb,stroke-dasharray:5 4
+ linkStyle 8,9,10,11,12 stroke:#222,stroke-width:3px

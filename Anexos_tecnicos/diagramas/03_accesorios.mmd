@@ -1,0 +1,16 @@
+graph TD
+ B[LiPo 1S] ==> R[Regulador 3.3 V]
+ R ==> C[ESP32-C3]
+ B --> D[Divisor 100k / 100k + 100nF]
+ D -. ADC1 .-> C
+ C -. GPIO salida .-> L[330 ohm + LED rojo]
+ C -. I2C .-> I[IMU 3.3 V compatible]
+ R ==> I
+ B ==> G[GND comun]
+ D ==> G
+ C ==> G
+ I ==> G
+ L ==> G
+ linkStyle 0,1,6 stroke:#b91c1c,stroke-width:3px
+ linkStyle 3,4,5 stroke:#2563eb,stroke-dasharray:5 4
+ linkStyle 7,8,9,10,11 stroke:#222,stroke-width:3px

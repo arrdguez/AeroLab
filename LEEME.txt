@@ -1,0 +1,7 @@
+AEROLAB v0.3 - Dos recursos principales
+1. AeroLab_Manual_v03.pdf: manual de campo, 12 paginas.
+2. AeroLab_Web_v03.html: laboratorio interactivo independiente, sin instalacion. Extrae el ZIP y abre el HTML en Chrome, Edge o Firefox. No necesita servidor ni internet para las simulaciones; los videos y enlaces de compra abren sitios externos. Los datos de avance y ficha se guardan localmente si el navegador lo permite. Exporta JSON/CSV para tener copias.
+
+Anexos_tecnicos: material previo reutilizado (Excel, firmware Arduino de banco, Mermaid, Python/Schemdraw, calculadora y referencias). No es necesario leerlos para comenzar. El firmware no se ha compilado ni probado fisicamente; esquemas Schemdraw no renderizados. No usar firmware experimental para volar sin validacion. Precios previos/estimaciones, no cotizacion actual. El planeador de 45 cm, 20 g es un ejemplo, no el avion real del usuario. La aplicacion es didactica, no un simulador de vuelo validado ni CFD. Se verificaron en Chromium las interacciones, calculos y representacion visual con HTML cargado en memoria; la navegacion directa a archivos locales estaba bloqueada por el entorno de QA. No se ha probado en el equipo del usuario.
+
+Primero: fase 0. Medir, pesar, fotografiar y registrar planeo antes de comprar.
