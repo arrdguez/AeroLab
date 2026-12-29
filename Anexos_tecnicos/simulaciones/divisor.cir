@@ -1,0 +1,47 @@
+* AeroLab v0.4 - A3: Divisor VBAT 100k/100k + 100 nF e Interaccion con SAR ADC del ESP32-C3
+* 1) Respuesta AC: impedancia Thevenin = 50 kOhm, C_filt = 100 nF => fc = 31.83 Hz
+* 2) Reparto de carga transitorio al cerrar switch de muestreo SAR ADC (Csample = 8 pF, t_acq = 500 ns)
+*    comparando CON 100 nF vs SIN 100 nF
+
+* --- Red 1: Respuesta en frecuencia AC ---
+Vac_in nin_ac 0 DC 4.20 AC 1
+R1_ac  nin_ac vdiv_ac 100k
+R2_ac  vdiv_ac 0 100k
+C_ac   vdiv_ac 0 100n
+
+* --- Red 2: Transitorio de muestreo SAR ADC CON C_filt = 100 nF (VBAT = 4.20 V -> ideal 2.1000 V) ---
+Vbat_dc nin_dc 0 DC 4.20
+R1_ok   nin_dc vpin_ok 100k
+R2_ok   vpin_ok 0 100k
+C_ok    vpin_ok 0 100n IC=2.10
+* Pulso de adquisicion del ADC SAR en t=2 us con ventana de 500 ns
+V_sample clk_adc 0 PULSE(0 3.3 2u 5n 5n 500n 20u)
+S_adc_ok vpin_ok vhold_ok clk_adc 0 SW_SAR
+C_sh_ok  vhold_ok 0 8p IC=0
+
+* --- Red 3: Transitorio de muestreo SAR ADC SIN C_filt (solo capacitancia parasita de traza 4 pF) ---
+R1_no    nin_dc vpin_no 100k
+R2_no    vpin_no 0 100k
+C_par    vpin_no 0 4p IC=2.10
+S_adc_no vpin_no vhold_no clk_adc 0 SW_SAR
+C_sh_no  vhold_no 0 8p IC=0
+
+.model SW_SAR SW(Vt=1.65 Ron=1.5k Roff=1000Meg)
+
+.control
+ac dec 100 1 100k
+meas ac gain_dc FIND vdb(vdiv_ac) AT=1
+let target_db = gain_dc - 3.0103
+meas ac fc_hz WHEN vdb(vdiv_ac)=target_db
+meas ac atten_10khz_db FIND vdb(vdiv_ac) AT=10k
+
+tran 2n 4u uic
+meas tran v_adc_con_100nf FIND v(vhold_ok) AT=2.50u
+meas tran v_adc_sin_100nf FIND v(vhold_no) AT=2.50u
+let err_con_mv = (2.10 - v_adc_con_100nf) * 1000
+let err_sin_mv = (2.10 - v_adc_sin_100nf) * 1000
+echo "=== RESUMEN DIVISOR VBAT + ADC SAR ==="
+print fc_hz atten_10khz_db v_adc_con_100nf err_con_mv v_adc_sin_100nf err_sin_mv
+quit
+.endc
+.end

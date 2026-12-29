@@ -1,0 +1,31 @@
+{
+  "brep_volume_mm3": 220258.0,
+  "brep_area_mm2": 121186.8,
+  "wing_ar": 5.294,
+  "tail_ar": 4.054,
+  "tail_area_dm2": 0.555,
+  "tail_arm_lh_mm": 193.11,
+  "V_H": 0.3296,
+  "a_w_per_rad": 4.11,
+  "a_h_per_rad": 3.724,
+  "deps_dalpha": 0.356,
+  "k_np_factor": 0.5252,
+  "x_NP_pct_CMA": 42.31,
+  "x_NP_mm": 35.97,
+  "target_CG_pct_CMA": 27.0,
+  "static_margin_at_27pct": 15.31,
+  "mass_DIY_g": 47.4,
+  "cg_initial_mm": 11.43,
+  "req_bat_x_with_nose_60mm": 82.98,
+  "cg_feasible_nose38_bat48_mm": 20.57,
+  "cg_feasible_pct_CMA": 24.2,
+  "linkage": {
+    "r_servo_mm": 6.0,
+    "r_horn_mm": 13.0,
+    "binding_free": true,
+    "trainer_40pct_exact_deg": 7.31,
+    "trainer_40pct_small_angle_deg": 7.38,
+    "normal_75pct_exact_deg": 13.34,
+    "normal_75pct_small_angle_deg": 13.85
+  }
+}

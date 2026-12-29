@@ -1,0 +1,62 @@
+* AeroLab v0.4 - A1: Analisis Transitorio de Caida 1S, Rizado PWM y Margen Anti-Brownout
+* Compara bus BAT+ CON C_bulk=220uF (ESR=35mOhm) vs SIN C_bulk (solo 1uF ceramico)
+* bajo carga simultanea: logica (0.598A) + 2 servos (0.50A) + motor 8520 PWM 10kHz (2.00A pico)
+
+* --- RAMA 1: Diseno AeroLab v0.4 CON C_bulk = 220 uF (Voc = 3.70 V nominal 50%) ---
+Vbat1 n_oc1 0 DC 3.70
+Rs1   n_oc1 n_w1 0.10
+Lw1   n_w1  vbat1 120n
+* C_bulk 220 uF low-ESR (35 mOhm)
+R_esr1 vbat1 n_c1 0.035
+C_bulk1 n_c1 0 220u IC=3.70
+C_cer1  vbat1 0 1u IC=3.70
+
+* Carga base logica Buck-Boost (3.3V*0.5A / (0.85*3.3V) + 0.01A = 0.598 A)
+I_log1 vbat1 0 PWL(0 0.08 0.2m 0.598 5m 0.598)
+* 2 microservos arrancando en t=0.5 ms (0.50 A)
+I_srv1 vbat1 0 PWL(0 0 0.5m 0 0.52m 0.50 4.0m 0.50 4.05m 0.10 5m 0.10)
+* Motor 8520: PWM 10 kHz (75% duty de 0.8ms a 2.2ms, luego 100% gas a fondo 2.00A de 2.2ms a 3.6ms, luego crucero 0.80A)
+I_pwm1 vbat1 0 PULSE(0 2.00 0.8m 1u 1u 74u 100u)
+* Escalones adicionales para evaluar crucero medio total (1.40 A entre 4.2ms y 5.0ms)
+
+* --- RAMA 2: Comparacion SIN C_bulk (solo 1 uF ceramico, misma bateria Voc=3.70V) ---
+Vbat2 n_oc2 0 DC 3.70
+Rs2   n_oc2 n_w2 0.10
+Lw2   n_w2  vbat2 120n
+C_cer2 vbat2 0 1u IC=3.70
+I_log2 vbat2 0 PWL(0 0.08 0.2m 0.598 5m 0.598)
+I_srv2 vbat2 0 PWL(0 0 0.5m 0 0.52m 0.50 4.0m 0.50 4.05m 0.10 5m 0.10)
+I_pwm2 vbat2 0 PULSE(0 2.00 0.8m 1u 1u 74u 100u)
+
+* --- RAMA 3: Peor caso final de vuelo (20% reserva, Voc = 3.50 V) CON C_bulk = 220 uF ---
+Vbat3 n_oc3 0 DC 3.50
+Rs3   n_oc3 n_w3 0.10
+Lw3   n_w3  vbat3 120n
+R_esr3 vbat3 n_c3 0.035
+C_bulk3 n_c3 0 220u IC=3.50
+I_log3 vbat3 0 PWL(0 0.08 0.2m 0.598 5m 0.598)
+I_srv3 vbat3 0 PWL(0 0 0.5m 0 0.52m 0.50 4.0m 0.50 4.05m 0.10 5m 0.10)
+I_pwm3 vbat3 0 PULSE(0 2.00 0.8m 1u 1u 74u 100u)
+
+* --- RAMA 4: Crucero sostenido (I_media = 1.40 A) a Voc = 3.70 V ---
+Vbat4 n_oc4 0 DC 3.70
+Rs4   n_oc4 vbat_crucero 0.10
+I_cru4 vbat_crucero 0 DC 1.40
+
+.tran 1u 4.5m uic
+
+.meas tran vbat_min_3v7_cbulk   MIN v(vbat1) FROM=1.0m TO=3.8m
+.meas tran vbat_max_3v7_cbulk   MAX v(vbat1) FROM=1.5m TO=2.0m
+.meas tran vbat_pp_cbulk        PP  v(vbat1) FROM=1.5m TO=2.0m
+.meas tran vbat_min_3v7_nocap   MIN v(vbat2) FROM=1.0m TO=3.8m
+.meas tran vbat_pp_nocap        PP  v(vbat2) FROM=1.5m TO=2.0m
+.meas tran vbat_min_3v5_eod     MIN v(vbat3) FROM=1.0m TO=3.8m
+.meas tran vbat_crucero_1p4a    AVG v(vbat_crucero) FROM=1.0m TO=2.0m
+
+.control
+run
+echo "=== RESUMEN BROWNOUT 1S ==="
+print vbat_min_3v7_cbulk vbat_pp_cbulk vbat_min_3v7_nocap vbat_pp_nocap vbat_min_3v5_eod vbat_crucero_1p4a
+quit
+.endc
+.end

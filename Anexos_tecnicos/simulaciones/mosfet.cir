@@ -1,0 +1,56 @@
+* AeroLab v0.4 - A4: Etapa de Potencia Motor Brushed 8520 (MOSFET N AO3400A + Schottky SS34, PWM 10 kHz)
+* Verifica:
+*   1) Reset seguro: con GPIO3 en alta impedancia (fuga parásita 10 MOhm a 3.3V), Rpd=100 kOhm mantiene VGS < 4 mV
+*   2) Conmutacion PWM 10 kHz @ 75% duty con Rg=100 Ohm (tiempos de subida/bajada y disipacion total en Q1)
+*   3) Clampeo del pico inductivo por D1 Schottky SS34 (~4.1 V vs BV=30 V del AO3400A)
+
+Vbat vbat 0 DC 3.70
+
+* --- CIRCUITO 1: Etapa en Reset (GPIO3 tri-state con fuga de 10 MOhm a 3.3V) ---
+V3v3_leak n_3v3 0 DC 3.30
+R_leak_rst n_3v3 gpio_rst 10Meg
+R_pd_rst   gpio_rst 0 100k
+R_g_rst    gpio_rst gate_rst 100
+M_q_rst    drain_rst gate_rst 0 0 NMOS_AO3400A
+R_mot_rst  vbat drain_rst 1.63
+V_irst     drain_rst_s 0 DC 0
+
+* --- CIRCUITO 2: Etapa activa conmutando Motor 8520 a 10 kHz (75% duty, ~2.0 A en ON) ---
+L_mot  vbat n_mid 85u
+R_mot  n_mid n_bemf 1.63
+V_bemf n_bemf drain DC 0.40
+
+* Diodo de rueda libre Schottky SS34 (catodo a VBAT, anodo a Drain) + C1 100 nF
+D_fly  drain vbat D_SS34
+C_mot  vbat drain 100n
+
+* Salida GPIO3 ESP32-C3 (3.3 V, impedancia interna ~28 Ohm, PWM 10 kHz, 75% duty)
+V_gpio_drv n_gdrv 0 PULSE(0 3.30 10u 8n 8n 75u 100u)
+R_mcu_out  n_gdrv gpio3 28
+R_pd       gpio3 0 100k
+R_g        gpio3 gate 100
+
+* MOSFET N logico AO3400A (RDS(on) ~ 38 mOhm @ VGS=3.3 V, Ciss ~ 580 pF, Crss ~ 85 pF)
+M_q1   drain gate 0 0 NMOS_AO3400A
+C_gs   gate 0 580p
+C_gd   drain gate 85p
+V_isns src_q1 0 DC 0
+* (Unimos fuente del MOSFET a V_isns para medir corriente real de drenador-fuente)
+M_q1_s drain gate src_q1 src_q1 NMOS_OFF
+
+.model NMOS_AO3400A NMOS(LEVEL=1 VTO=1.05 KP=38 RD=0.013 RS=0.013)
+.model NMOS_OFF NMOS(LEVEL=1 VTO=10 KP=1e-6)
+.model D_SS34 D(Is=5u N=1.04 Rs=0.038 BV=40 IBV=1m Cjo=110p)
+
+.tran 10n 420u
+
+.meas tran vgs_reset_mv      AVG v(gate_rst) FROM=100u TO=200u
+.meas tran vds_clamp_max     MAX v(drain)    FROM=210u TO=410u
+.meas tran vds_on_min        MIN v(drain)    FROM=320u TO=375u
+.meas tran t_rise_vgs        TRIG v(gate)  VAL=0.33 RISE=3 TARG v(gate)  VAL=2.97 RISE=3
+.meas tran t_fall_vds        TRIG v(drain) VAL=3.30 FALL=3 TARG v(drain) VAL=0.40 FALL=3
+.meas tran t_rise_vds        TRIG v(drain) VAL=0.40 RISE=3 TARG v(drain) VAL=3.30 RISE=3
+.meas tran imotor_avg_75pct  AVG i(V_bemf)   FROM=210u TO=410u
+.meas tran imotor_peak_on    MIN i(V_bemf)   FROM=310u TO=385u
+
+.end

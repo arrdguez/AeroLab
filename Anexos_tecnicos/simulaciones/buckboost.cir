@@ -1,0 +1,63 @@
+* AeroLab v0.4 - A2: Regulador 4-Switch Buck-Boost 3.3 V (>=600 mA) y Prueba Anti-Backpowering
+* Parte 1: Topologia Buck-Boost no inversora de 4 conmutadores a 1 MHz (L=2.2 uH, Cout=22 uF ESR=12 mOhm)
+*   - Caso Boost (peor caso final de vuelo bajo pico 3.1 A: Vin = 3.19 V -> Vout = 3.30 V @ 600 mA)
+*   - Caso Buck  (bateria llena bajo carga: Vin = 3.89 V -> Vout = 3.30 V @ 600 mA)
+* Parte 2: Corriente de back-powering por diodo ESD de GPIO0 cuando VDD=0 V (SW mal ubicado vs SW Maestro AeroLab)
+
+* --- PARTE 1A: Operacion Boost desde Vin = 3.19 V -> Vout ~ 3.30 V @ 600 mA (Rload = 5.5 Ohm) ---
+Vin_boost nin_b 0 DC 3.19
+R_s1_on   nin_b n_lx1 0.045
+L_bb1     n_lx1 n_lx2 2.2u IC=0.68
+R_dcr1    n_lx2 n_swb 0.035
+S_boost   n_swb 0 vg_boost 0 SW_PWR
+V_drv_b   vg_boost 0 PULSE(0 5 0 4n 4n 154n 1000n)
+D_rect1   n_swb v3v3_boost D_SYNC
+R_esr1    v3v3_boost nc1 0.012
+C_out1    nc1 0 22u IC=3.30
+R_load1   v3v3_boost 0 5.50
+
+* --- PARTE 1B: Operacion Buck desde Vin = 3.89 V -> Vout ~ 3.30 V @ 600 mA ---
+Vin_buck  nin_k 0 DC 3.89
+S_buck    nin_k n_swk vg_buck 0 SW_PWR
+V_drv_k   vg_buck 0 PULSE(0 5 0 4n 4n 872n 1000n)
+D_free2   0 n_swk D_SYNC
+L_bb2     n_swk n_lk2 2.2u IC=0.60
+R_dcr2    n_lk2 v3v3_buck 0.045
+R_esr2    v3v3_buck nc2 0.012
+C_out2    nc2 0 22u IC=3.30
+R_load2   v3v3_buck 0 5.50
+
+.model SW_PWR SW(Vt=2.5 Vh=0.2 Ron=0.045 Roff=10Meg)
+.model D_SYNC D(Is=8u N=1.03 Rs=0.030 Cjo=90p)
+
+* --- PARTE 2: Back-powering en GPIO0 con VDD_3V3 apagado ---
+* Caso MALO: Interruptor corta solo el regulador; LiPo 4.20 V queda conectada al divisor 100k/100k -> GPIO0
+Vlipo_full  n_lipo 0 DC 4.20
+R1_bad      n_lipo gpio0_bad 100k
+R2_bad      gpio0_bad 0 100k
+D_esd_bad   gpio0_bad n_esd_bad D_ESD
+V_sense_bad n_esd_bad vdd_off_bad DC 0
+R_core_bad  vdd_off_bad 0 120
+
+* Caso BUENO (AeroLab v0.4): Interruptor Maestro abierto aguas arriba de BAT+ y del divisor
+R_sw_open    n_lipo bus_off 1000Meg
+R1_good      bus_off gpio0_good 100k
+R2_good      gpio0_good 0 100k
+D_esd_good   gpio0_good n_esd_good D_ESD
+V_sense_good n_esd_good vdd_off_good DC 0
+R_core_good  vdd_off_good 0 120
+
+.model D_ESD D(Is=1e-13 N=1.08 Rs=2.0)
+
+.tran 10n 140u uic
+
+.meas tran vout_boost_avg    AVG v(v3v3_boost)  FROM=100u TO=140u
+.meas tran vout_boost_pp     PP  v(v3v3_boost)  FROM=100u TO=140u
+.meas tran vout_buck_avg     AVG v(v3v3_buck)   FROM=100u TO=140u
+.meas tran vout_buck_pp      PP  v(v3v3_buck)   FROM=100u TO=140u
+.meas tran v_gpio_bad_off    AVG v(gpio0_bad)   FROM=100u TO=140u
+.meas tran i_esd_bad_a       AVG i(V_sense_bad) FROM=100u TO=140u
+.meas tran v_gpio_good_off   AVG v(gpio0_good)  FROM=100u TO=140u
+.meas tran i_esd_good_a      AVG i(V_sense_good) FROM=100u TO=140u
+
+.end
