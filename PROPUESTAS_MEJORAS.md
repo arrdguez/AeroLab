@@ -101,7 +101,7 @@ Sin embargo, al cruzar línea por línea el código, los esquemas, el Excel y el
 - **Problema detectado:**
   - En el Laboratorio 01 (`#vuelo`) solo se calcula $L$, pero no la resistencia $D$ ni la relación de planeo $L/D$.
 - **Mejora propuesta:**
-  - Incorporar una polar parabólica didáctica ($C_D = C_{D0} + \frac{C_L^2}{\pi e \text{AR}}$) y un mini-estimador experimental de **Fase 0**: al ingresar la **altura de lanzamiento** (p. ej. `1.5 m`), la **distancia horizontal recorrida** (p. ej. `7.5 m`) y el **tiempo de planeo** (p. ej. `1.6 s`) medidos por el niño en el parque, la Web estima directamente la relación de planeo real $L/D \approx d/h$, la velocidad media $V$ y el $C_L$ aproximado del planeador real.
+  - Incorporar una polar parabólica didáctica ($C_D = C_{D0} + \frac{C_L^2}{\pi e \text{AR}}$) y un mini-estimador experimental de **Fase 0**: al ingresar la **altura de lanzamiento** (p. ej. `1.5 m`), la **distancia horizontal recorrida** (p. ej. `11.0 m`) y el **tiempo de planeo** (p. ej. `2.1 s`) medidos por el niño en el parque, la Web estima directamente la relación de planeo real $L/D \approx d/h = 7.3$, la velocidad media $V \approx 5.29\text{ m/s}$ y la tasa de descenso del planeador real.
 
 #### P2.3. Selector de altitud local para densidad del aire ($\rho$) y alertas geométricas en Peso y CG
 - **Mejora propuesta:**
@@ -128,14 +128,18 @@ Sin embargo, al cruzar línea por línea el código, los esquemas, el Excel y el
 
 ---
 
-## 3. Matriz de Comparación para Propuestas Externas (Plantilla lista para contraste)
+## 3. Matriz de Contraste Crítico ("con pinzas") frente al Brief de DeepSeek
 
-> Esta sección queda preparada en la rama `propuestas/mejoras-v04` para registrar y contrastar las propuestas del segundo modelo antes de decidir qué cambios implementar.
+> **Trazabilidad en Git:**
+> - `main` (`bc5adf8`): Baseline original intacto `AeroLab v0.3`.
+> - `propuestas/mejoras-v04` (`aba3f6e`): Primera iteración completa `AeroLab v0.4` (Gemini).
+> - `propuestas/v04-contraste-deepseek`: Rama derivada donde se evalúa rigurosamente la propuesta de DeepSeek, se ejecutan simulaciones reales (`Ngspice`, `FreeCAD`, `SolidCraft`) y se profundizan las ecuaciones y explicaciones didácticas del Manual PDF.
 
-| Eje | Propuesta actual (Modelo A) | Propuesta externa (Modelo B — pendiente) | Decisión / Síntesis |
+| Eje | Propuesta Base v0.4 (`aba3f6e`) | Propuesta Externa (DeepSeek) | Evaluación Ingeniería ("con pinzas") y Decisión |
 |---|---|---|---|
-| **Seguridad eléctrica y Pinout C3** | Pinout unificado C3 (`GPIO0..10`), USB CDC periódico, corte maestro pre-divisor, capacitor *bulk* 1S | *Por añadir* | *Pendiente* |
-| **Robustez Firmware RF / IMU** | Detección de ADC abierto, CRC16, histéresis de rearme, Dual-Rate/Subtrim en TX, `DLPF` en MPU6050, telemetría ESP-NOW | *Por añadir* | *Pendiente* |
-| **Consistencia Física & BOM** | Fuente única de constantes (`CLmáx`, `ρ`, `I_media`), receptor `FS2A 4CH 1S` + micro-ESC en MXN para Ruta Comercial | *Por añadir* | *Pendiente* |
-| **App Web (`AeroLab_Web`)** | Importar JSON, persistencia completa de CG, Bitácora + vista imprimible, asistente de ala trapezoidal, experimento $L/D$ de Fase 0 y presets de altitud | *Por añadir* | *Pendiente* |
-| **Mantenibilidad & Repo** | Código web legible (salida single-file offline intacta), SVG pre-renderizados, fuente editable del PDF, compilación firmware + tests de paridad | *Por añadir* | *Pendiente* |
+| **A1 · Caída 1S, *Brownout* y `C_bulk`** | Modelo óhmico $\Delta V = I_{\text{pico}} R_s = 0.31\text{ V}$ ($3.70 \to 3.39\text{ V}$) + `C_bulk 220 µF` + Buck-Boost `3.3 V` | Exige que en SPICE $V_{\text{BAT,min}} > 3.45\text{ V}$ bajo pico de $3.1\text{ A}$ desde $V_{\text{oc}}=3.3\text{--}4.2\text{ V}$ con $R_s=0.10\;\Omega$ y $C_{\text{bulk}}=220\;\mu\text{F}$ | **CORREGIDO CON PINZAS (Error físico de DeepSeek):** Por Ley de Ohm, a $V_{\text{oc}}=3.70\text{ V}$ y $3.098\text{ A}$, la caída DC es $0.310\text{ V} \Rightarrow V_{\text{BAT}}=3.390\text{ V} < 3.45\text{ V}$. Como $\tau = R_s C_{\text{bulk}} = 22\;\mu\text{s}$, `220 µF` **filtra el rizado PWM de 10 kHz ($T=100\;\mu\text{s}$)**, NO una descarga de varios segundos. Lo que evita el *brownout* es el **Buck-Boost 3.3 V** (opera hasta $V_{\text{in}}\approx 2.7\text{ V}$, margen real $+690\text{ mV}$ a $3.7\text{ V}$ y $+490\text{ mV}$ a $3.5\text{ V}$). Además, añadimos persistencia temporal (`1.5 s`) a `LOW_BAT_MV` en `RX.ino` para que un acelerón puntual no dispare falsa alarma. |
+| **A2–A4 · Buck-Boost, Divisor ADC y MOSFET en `Ngspice`** | Esquemáticos SVG + cálculo analítico | Simular en `Ngspice` (`brownout.cir`, `buckboost.cir`, `divisor.cir`, `mosfet.cir`), corte $f_c\approx 32\text{ Hz}$ y reparto de carga con $C_{\text{sample}}$ del ADC | **ADOPTADO:** Excelente aporte. `Ngspice` está instalado localmente; simulamos los 4 circuitos reales y añadimos al Manual PDF la ecuación y explicación del filtro RC ($R_{\text{Th}}=50\text{ k}\Omega$, $f_c=31.8\text{ Hz}$) y por qué `100 nF` elimina el error de muestreo del ADC SAR. |
+| **B1–B3 / D1 · CAD 3D y Fórmula del Punto Neutro** | Heurístico simplificado `npPct = 25 + 40.3 * V_H` en `app.js` | Validar geometría/CG/varillaje en `FreeCAD` + `SolidCraft` (STEP) y derivar $x_{\text{NP}}$ real con $a_t/a_w$ y *downwash* $\partial\varepsilon/\partial\alpha$ | **ADOPTADO:** Gran hallazgo. Tanto `freecadcmd` como `solidcraft-cli` están disponibles. Reemplazamos el heurístico por la ecuación aerodinámica clásica $\frac{x_{\text{NP}}}{\text{CMA}} = 0.25 + \eta_h V_H \frac{a_h}{a_w}(1 - \frac{d\varepsilon}{d\alpha})$ con alargamientos finitos, logrando margen estático en $8\text{--}15\%$ y explicándola intuitivamente en el PDF. |
+| **C1–C4 · Firmware, Core 3.0.7, `secrets.h` y CI** | `platformio.ini` tenía `espressif32@^6.9.0` (core 2.x) y `RX.ino` salía mudo si fallaba `ledcAttach` | Alinear `platformio.ini` con Arduino-ESP32 `3.0.7`, imprimir error de `ledcAttach`, extraer `secrets.h` y añadir GitHub Actions CI + check en `tests/` | **ADOPTADO AL 100%:** `espressif32@6.9.0` en efecto compilaba core 2.x (donde no existe la nueva firma `ledcAttach` de `3.0.7`). Corregimos `platformio.ini` (`pioarduino` `51.03.07` = core `3.0.7`), verificamos con `arduino-cli` si el core está en caché, añadimos `secrets.h.example` y `.github/workflows/ci.yml`. |
+| **D2–D5 · Mejora profunda del Manual PDF (Fórmulas + Explicaciones)** | Manual PDF v0.4 de 12 págs. | Unificar ejemplo Fase 0 (`11.0 m / 2.1 s`), limpiar fallback en `build_web.py`, documentar ADC y sección de Validación por Simulación | **ADOPTADO Y AMPLIADO (Prioridad #1 del usuario):** Enriquecemos a fondo el Manual PDF con desgloses paso a paso de todas las fórmulas (Aerodinámica, Punto Neutro y *downwash*, Cinemática exacta del varillaje, Constante de tiempo RC/PWM vs caída óhmica DC, Reparto de carga del ADC, Conmutación MOSFET + diodo Schottky) y tabla/gráficas reales de validación SPICE + CAD. |
+
