@@ -1,7 +1,7 @@
 (() => {
   const K = { pitch: 0, roll: 0, yaw: 0 };
   const keys = new Set();
-  let drag = null, camAz = 0, camEl = 0.3, camDist = 3.8, dragMode = 'controls';
+  let drag = null, camAz = 0, camEl = 0.3, camDist = 3.8, dragMode = 'controls', showVectors = true;
   let throttle = 0.35, propAngle = 0, frame = 0, lastT = 0, simTime = 0, lastSample = 0;
   const hist = [];
   let cmpRes = null, cmpTimer = 0;
@@ -280,6 +280,54 @@
       ctx.beginPath(); ctx.arc(p[0], p[1], 1.3, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
+    if (showVectors) {
+      const W = Math.max(0.05, st.weight || 0.465);
+      const c0 = AeroSim.qrot(st.q, [0, 0, -0.04]);
+      const originW = [st.pos[0] + c0[0], st.pos[1] + c0[1], st.pos[2] + c0[2]];
+      const upW = AeroSim.qrot(st.q, [0, 0, -1]);
+      const fwdW = AeroSim.qrot(st.q, [1, 0, 0]);
+      const sp = Math.hypot(st.vel[0], st.vel[1], st.vel[2]) || 1;
+      const dragW = [-st.vel[0] / sp, -st.vel[1] / sp, -st.vel[2] / sp];
+      const arrows = [
+        { dir: [0, 0, 1], mag: st.weight || W, col: '#e0524a', label: 'Peso' },
+        { dir: upW, mag: st.lift || 0, col: '#22b07d', label: 'Sustentación' },
+        { dir: dragW, mag: st.drag || 0, col: '#e39a2d', label: 'Resistencia' },
+        { dir: fwdW, mag: st.thrustN || 0, col: '#4b8ef0', label: 'Empuje' }
+      ];
+      const o2 = proj(originW);
+      if (o2) {
+        for (const a of arrows) {
+          const len = 0.95 * a.mag / W;
+          const tip = [originW[0] + a.dir[0] * len, originW[1] + a.dir[1] * len, originW[2] + a.dir[2] * len];
+          const t2 = proj(tip);
+          if (!t2) continue;
+          const dx = t2[0] - o2[0], dy = t2[1] - o2[1], dl = Math.hypot(dx, dy);
+          if (dl < 1.5) continue;
+          ctx.save();
+          ctx.strokeStyle = a.col; ctx.fillStyle = a.col; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(o2[0], o2[1]); ctx.lineTo(t2[0], t2[1]); ctx.stroke();
+          const ang = Math.atan2(dy, dx), hd = Math.min(11, 4 + dl * 0.12);
+          ctx.beginPath(); ctx.moveTo(t2[0], t2[1]);
+          ctx.lineTo(t2[0] - hd * Math.cos(ang - 0.42), t2[1] - hd * Math.sin(ang - 0.42));
+          ctx.lineTo(t2[0] - hd * Math.cos(ang + 0.42), t2[1] - hd * Math.sin(ang + 0.42));
+          ctx.closePath(); ctx.fill();
+          ctx.font = 'bold 11px system-ui';
+          const gf = (a.mag / 0.00981).toFixed(1);
+          const txt = a.label + ' ' + gf + ' gf';
+          const tw = ctx.measureText(txt).width;
+          const lx = clamp(t2[0] + 8, 4, w - tw - 4), ly = clamp(t2[1] - 4, 14, h - 6);
+          ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.fillRect(lx - 3, ly - 11, tw + 6, 15);
+          ctx.fillStyle = a.col; ctx.fillText(txt, lx, ly);
+          ctx.restore();
+        }
+        ctx.fillStyle = '#20323c';
+        ctx.beginPath(); ctx.arc(o2[0], o2[1], 3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(12,42,58,0.72)';
+      ctx.fillRect(w - 186, 10, 176, 20);
+      ctx.fillStyle = '#fff'; ctx.font = '11px system-ui';
+      ctx.fillText('Flechas = fuerzas (escala vs. Peso)', w - 178, 24);
+    }
     ctx.fillStyle = 'rgba(12,42,58,0.72)';
     ctx.fillRect(10, 10, 224, 46);
     ctx.fillStyle = '#fff'; ctx.font = '11px system-ui';
@@ -331,6 +379,12 @@
     $('sim_cam_mode').classList.toggle('selected', dragMode === 'camera');
   };
   $('sim_cam_reset').onclick = () => { camAz = 0; camEl = 0.3; camDist = 3.8; };
+  $('sim_vectors').classList.add('selected');
+  $('sim_vectors').onclick = () => {
+    showVectors = !showVectors;
+    $('sim_vectors').textContent = showVectors ? 'Vectores: ON' : 'Vectores: OFF';
+    $('sim_vectors').classList.toggle('selected', showVectors);
+  };
   $('sim_reset').onclick = resetSim;
   $('sim_sync').onclick = () => {
     const m = val('mass');

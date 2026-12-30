@@ -39,6 +39,7 @@
     st.landed = false;
     st.speed = 7;
     st.throttle = 0;
+    st.lift = 0; st.drag = 0; st.thrustN = 0; st.weight = 0.047 * GEO.g;
     return st;
   }
   function step(st, dt, ctrl, p) {
@@ -73,6 +74,10 @@
       const CD = 0.032 + CL * CL / (Math.PI * 0.8 * AR) + 0.02 * (da * da + dr * dr);
       const qbar = 0.5 * GEO.rho * V * V;
       const T = Tmax * clamp(st.throttle, 0, 1);
+      st.lift = qbar * S * CL;
+      st.drag = qbar * S * CD;
+      st.thrustN = T;
+      st.weight = m * GEO.g;
       const F = [T, 0, 0];
       F[2] -= qbar * S * CL;
       F[1] += qbar * S * (-1.1 * be + 0.35 * dr);
