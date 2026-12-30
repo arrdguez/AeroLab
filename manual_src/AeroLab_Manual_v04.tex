@@ -163,6 +163,10 @@ No hace falta leer todo de corrido. Si es tu primera vez, sigue estas paradas en
 Porque sigue la secuencia de seguridad de la ingeniería real: \textbf{entender antes de comprar, medir antes de cortar y probar en mesa antes de volar}. Si empiezas por la electrónica o por la lista de compras, gastas y sueldas sin saber por qué; si saltas la física, aplicas recetas sin entender qué cambia cuando mueves 2\,mm la batería. Una sola variable nueva por fase.
 \end{consejo}
 
+\begin{intuicion}[Cómo leer las cajas de fórmulas sin miedo (regla de los 3 pasos)]
+Una ecuación física no es un trabalenguas: es una máquina que conecta causas con efectos. Cada vez que veas una fórmula en este manual, léela así: \textbf{1)} Lo que está \emph{arriba} de una fracción hace crecer el resultado, y lo que está \emph{abajo} lo hace más pequeño; \textbf{2)} Cuida siempre las unidades (pasa gramos a kilogramos dividiendo entre $1000$, y $\text{dm}^2$ a $\text{m}^2$ dividiendo entre $100$); \textbf{3)} Sigue el ejemplo con números reales que incluimos debajo de cada recuadro.
+\end{intuicion}
+
 \subsection{El mapa de las 6 fases: de la espuma vacía al vuelo estabilizado}
 
 \begin{tabularx}{\textwidth}{>{\bfseries\color{AeroTeal}}l >{\bfseries}L{3.2cm} Y L{4.1cm}}
@@ -229,21 +233,32 @@ Un avión en el aire participa en un juego permanente de cuatro fuerzas: el \tex
 Saca la mano plana por la ventana de un coche a $20\text{ km/h}$: sientes una brisa suave. Cuando el coche sube al \textbf{doble} de velocidad ($40\text{ km/h}$), el aire no empuja el doble: \textbf{¡empuja cuatro veces más fuerte!} Eso ocurre porque la fuerza aerodinámica crece con la velocidad \textbf{al cuadrado ($V^2$)}. Si ahora inclinas un poco los dedos hacia arriba respecto al viento (\textbf{ángulo de ataque $\alpha$}), tu mano desvía aire hacia abajo y, por tercera ley de Newton y diferencia de presión, el aire empuja tu mano hacia arriba. Pero si inclinas la mano demasiado ($>13^\circ$), el aire choca, se despega formando remolinos en la parte superior y pierdes el sostén de golpe: eso es \textbf{entrar en pérdida (\emph{stall})}.
 \end{intuicion}
 
-\begin{ecuacionbox}{Ecuaciones fundamentales de sustentación, resistencia y velocidad de pérdida}
+\begin{ecuacionbox}{Ecuaciones fundamentales de sustentación, presión dinámica y velocidad de pérdida}
 \[
-  L = \frac{1}{2}\,\rho\,V^2\,S\,C_L(\alpha)
+  q = \frac{1}{2}\,\rho\,V^2
+  \qquad\qquad
+  L = q\,S\,C_L(\alpha) = \frac{1}{2}\,\rho\,V^2\,S\,C_L(\alpha)
   \qquad\qquad
   D = \frac{1}{2}\,\rho\,V^2\,S\,C_D(\alpha)
-  \qquad\qquad
+\]
+\textbf{¿De dónde sale el término $\frac{1}{2}\rho V^2$ (presión dinámica $q$)?}
+Es la energía cinética que trae cada metro cúbico de aire al chocar contra el ala (en pascales, $\text{Pa} = \text{N/m}^2$). Cuando duplicas la velocidad $V$, el ala intercepta el \textbf{doble de masa de aire por segundo} y además la desvía al \textbf{doble de velocidad}: $2 \times 2 = 4$, de ahí nace el exponente $V^2$.
+
+\textbf{¿Cómo se despeja paso a paso la velocidad mínima de pérdida ($V_s$)?}
+En vuelo nivelado la sustentación debe igualar al peso ($L = W = m\,g$). La velocidad más lenta posible ocurre justo antes de entrar en pérdida, cuando el ala exprime su coeficiente máximo ($C_L = C_{L,\text{máx}}$):
+\[
+  \frac{1}{2}\,\rho\,V_s^2\,S\,C_{L,\text{máx}} = m\,g
+  \quad\Longrightarrow\quad
+  V_s^2 = \frac{2\,m\,g}{\rho\,S\,C_{L,\text{máx}}}
+  \quad\Longrightarrow\quad
   V_s = \sqrt{\frac{2\,m\,g}{\rho\,S\,C_{L,\text{máx}}}}
 \]
-\textbf{¿Qué significa cada letra y en qué unidades se mide?}
+\textbf{¿Qué significa cada letra y en qué unidades entra a la fórmula?}
 \begin{itemize}
-  \item $L$ y $D$: \textbf{Sustentación} y \textbf{Resistencia} en newtons ($\text{N}$). Recuerda que $1\text{ N} \approx 102\text{ gramos-fuerza (gf)}$. Para nuestro avión de $m = 47.4\text{ g} = 0.0474\text{ kg}$, su peso es $W = m\,g = 0.0474 \times 9.81 = \mathbf{0.465\text{ N}}$.
-  \item $\rho$ (\emph{rho}): \textbf{Densidad del aire} en $\text{kg/m}^3$. Mide ``qué tan espeso'' está el aire. Al nivel del mar vale $1.225\text{ kg/m}^3$; en Guadalajara/Bajío ($\sim 1550\text{ m}$) baja a $\approx 1.05\text{ kg/m}^3$; y en \textbf{CDMX, Puebla o Toluca} ($2240\text{--}2660\text{ m}$) cae a $\mathbf{0.94\text{--}0.98\text{ kg/m}^3}$.
-  \item $V$ y $V_s$: \textbf{Velocidad respecto al aire} y \textbf{Velocidad mínima de pérdida} en $\text{m/s}$ (multiplica por $3.6$ para pasar a $\text{km/h}$). Si vuelas más lento que $V_s$, el ala no alcanza a sostener el peso aunque subas el ángulo al máximo.
-  \item $S$: \textbf{Área de las alas} en $\text{m}^2$. En aeromodelismo medimos en decímetros cuadrados ($\text{dm}^2$, cuadros de $10\times 10\text{ cm}$): divide entre $100$ para pasar a $\text{m}^2$. Ejemplo: $3.825\text{ dm}^2 = 0.03825\text{ m}^2$.
-  \item $C_L$ y $C_D$: \textbf{Coeficientes de sustentación y resistencia} (números sin unidades que dependen de la curvatura del perfil y del ángulo de ataque $\alpha$). Para espuma pequeña, $C_{L,\text{máx}} \approx 0.90$ cerca de $\alpha \approx 13^\circ$.
+  \item $L$, $D$ y $W$: \textbf{Sustentación}, \textbf{Resistencia} y \textbf{Peso} en newtons ($\text{N}$). Como $g = 9.81\text{ m/s}^2$, $1\text{ N} \approx 102\text{ gramos-fuerza (gf)}$. Para $m = 47.4\text{ g} = 0.0474\text{ kg}$, el peso es $W = 0.0474 \times 9.81 = \mathbf{0.465\text{ N}}$.
+  \item $\rho$ (\emph{rho}): \textbf{Densidad del aire} en $\text{kg/m}^3$. Nivel del mar: $1.225\text{ kg/m}^3$; Guadalajara/Bajío ($\sim 1550\text{ m}$): $\approx 1.05\text{ kg/m}^3$; \textbf{CDMX, Puebla o Toluca} ($2240\text{--}2660\text{ m}$): $\mathbf{0.94\text{--}0.98\text{ kg/m}^3}$ (al estar $\rho$ abajo en la fracción, aire más delgado obliga a mayor velocidad $V_s$).
+  \item $S$: \textbf{Área alar} en $\text{m}^2$. Divide los $\text{dm}^2$ entre $100$: $S = 3.825\text{ dm}^2 = \mathbf{0.03825\text{ m}^2}$. La razón $m/S = 47.4 / 3.825 = \mathbf{12.39\text{ g/dm}^2}$ se llama \textbf{carga alar} y resume cuánto peso carga cada cuadro de $10\times 10\text{ cm}$ de ala.
+  \item $C_L$ y $C_D$: \textbf{Coeficientes de sustentación y resistencia} (adimensionales). En perfiles de espuma a baja escala, $C_L(\alpha) \approx 0.15 + 0.0577\,\alpha^\circ$ hasta alcanzar $C_{L,\text{máx}} \approx 0.90$ cerca de $\alpha_{\text{crít}} \approx 13^\circ$.
 \end{itemize}
 \end{ecuacionbox}
 
@@ -259,14 +274,34 @@ Hagamos la cuenta real con la fórmula de $V_s$:
   \item \textbf{El mismo avión de $47.4\text{ g}$ volando en CDMX ($\rho = 0.98\text{ kg/m}^3$):} Como el aire es más delgado, $V_s$ sube otro $11\%$ hasta $\mathbf{5.25\text{ m/s}}$ ($18.9\text{ km/h}$). Por eso en el altiplano debemos cuidar cada gramo y lanzar con decisión contra el viento.
 \end{itemize}
 
-\subsection{Eficiencia de planeo ($L/D$) y cómo medirla tú mismo en el parque}
-La resistencia total del avión suma el roce de su forma ($C_{D0}$) más la resistencia que cuesta fabricar sustentación en las puntas de las alas (que disminuye cuando el ala es larga y esbelta, es decir, con alto \textbf{alargamiento} $\text{AR} = b^2/S$):
+\subsection{Polar de resistencia, eficiencia de planeo ($L/D$) y experimento de parque}
+La resistencia total de un avión tiene dos ingredientes muy distintos: el roce del aire contra el fuselaje y el espesor del ala (\textbf{resistencia parásita $C_{D0}$}), más el costo energético de los remolinos que se escapan por las puntas de las alas al fabricar sustentación (\textbf{resistencia inducida}). Alas largas y angostas —con mayor \textbf{alargamiento} $\text{AR}$— pierden menos energía en las puntas:
+
+\begin{ecuacionbox}{Polar parabólica, planeo máximo teórico y ecuaciones del lanzamiento en Fase 0}
 \[
-  C_D(\alpha) = C_{D0} + \frac{C_L(\alpha)^2}{\pi\,e\,\text{AR}}
-  \qquad\Longrightarrow\qquad
-  \text{Relación de planeo } \frac{L}{D} = \frac{C_L}{C_D} \approx \frac{\text{Distancia horizontal } d}{\text{Altura de lanzamiento } h}
+  \text{AR} = \frac{b^2}{S}
+  \qquad\qquad
+  C_D(\alpha) = \underbrace{C_{D0}}_{\text{Parásita}} + \underbrace{\frac{C_L(\alpha)^2}{\pi\,e\,\text{AR}}}_{\text{Inducida}}
+  \qquad\qquad
+  \left(\frac{L}{D}\right)_{\text{máx}} = \frac{1}{2}\sqrt{\frac{\pi\,e\,\text{AR}}{C_{D0}}}
+  \quad\text{cuando}\quad
+  C_{L,\text{ópt}} = \sqrt{C_{D0}\,\pi\,e\,\text{AR}}
 \]
-Si en la \textbf{Fase 0} lanzas tu planeador horizontalmente desde tus hombros ($h = 1.5\text{ m}$) y aterriza a $d = 11.0\text{ m}$ tardando $t = 2.1\text{ s}$, acabas de medir en vivo que tu avión tiene $L/D \approx 11/1.5 = \mathbf{7.3}$ y vuela a $V \approx \mathbf{5.3\text{ m/s}}$. Además, eso nos revela un secreto maravilloso: para mantener el vuelo sin perder altura no necesitas un motor que cargue los $47.4\text{ g}$ en vertical; ¡basta compensar la resistencia $D = W / (L/D) \approx 47.4 / 7.3 \approx \mathbf{6.5\text{ gf}}$! El empuje extra hasta $24\text{--}35\text{ gf}$ es tu reserva para subir y vencer el viento.
+\begin{itemize}
+  \item \textbf{Valores del avión de referencia:} Con $b = 0.45\text{ m}$ y $S = 0.03825\text{ m}^2$, el alargamiento vale $\text{AR} = 0.2025 / 0.03825 = \mathbf{5.29}$. Con $C_{D0} = 0.045$ y factor de eficiencia de planta alar de Oswald $e = 0.75$, el planeo óptimo ocurre cuando la resistencia inducida iguala a la parásita: $C_{L,\text{ópt}} = \mathbf{0.75}$ ($\alpha \approx 10^\circ$) dando $(L/D)_{\text{máx}} = \mathbf{8.32}$ a $V_{\text{ópt}} = \mathbf{5.20\text{ m/s}}$.
+  \item \textbf{Fórmulas para tus mediciones reales en el parque (cinta métrica + cronómetro):}
+  \[
+    \frac{L}{D} \approx \frac{d}{h}
+    \qquad\qquad
+    V_{\text{media}} = \frac{\sqrt{d^2 + h^2}}{t}
+    \qquad\qquad
+    V_z = \frac{h}{t}
+    \qquad\qquad
+    T_{\text{nivelado}} \approx \frac{W}{L/D}
+  \]
+  Si lanzas horizontalmente desde tus hombros ($h = 1.5\text{ m}$) y recorre $d = 11.0\text{ m}$ en $t = 2.1\text{ s}$, obtienes $L/D \approx 11/1.5 = \mathbf{7.3}$, velocidad real $V_{\text{media}} = \frac{\sqrt{11^2 + 1.5^2}}{2.1} = \mathbf{5.29\text{ m/s}}$ ($19.0\text{ km/h}$) y descenso $V_z = \mathbf{0.71\text{ m/s}}$. Eso demuestra por qué un avión de $47.4\text{ g}$ se sostiene nivelado con apenas $T_{\text{nivelado}} \approx 47.4 / 7.3 \approx \mathbf{6.5\text{ gf}}$ ($\sim 0.34\text{ W}$ mecánicos); el resto del motor hasta $25\text{ gf}$ es margen puro para trepar.
+\end{itemize}
+\end{ecuacionbox}
 
 \vspace{6pt}
 % ==================== CAPÍTULO 4: GEOMETRÍA, SUBIBAJA Y ESTABILIDAD ====================
@@ -275,15 +310,21 @@ Si en la \textbf{Fase 0} lanzas tu planeador horizontalmente desde tus hombros (
 \subsection{Cómo medir un ala que no es rectangular (ala trapezoidal)}
 Mide con una regla milimétrica tres datos: la \textbf{envergadura} $b$ de punta a punta, el ancho del ala pegada al fuselaje (\textbf{cuerda raíz} $c_r$) y el ancho cerca del extremo (\textbf{cuerda punta} $c_t$). Con la relación de estrechamiento $\lambda = c_t / c_r$, obtienes al instante el área real $S$ y la \textbf{Cuerda Media Aerodinámica (CMA)}, que es la cuerda de referencia donde medimos el equilibrio:
 
-\begin{ecuacionbox}{Área alar y Cuerda Media Aerodinámica (CMA) de un ala trapezoidal}
+\begin{ecuacionbox}{Área alar, Cuerda Media Aerodinámica (CMA) y dónde marcarla en el ala}
 \[
-  S = \frac{b\,(c_r + c_t)}{2}
-  \qquad\qquad
   \lambda = \frac{c_t}{c_r}
   \qquad\qquad
+  S = \frac{b\,(c_r + c_t)}{2}
+  \qquad\qquad
   \text{CMA} = \frac{2}{3}\,c_r\,\frac{1 + \lambda + \lambda^2}{1 + \lambda}
+  \qquad\qquad
+  y_{\text{CMA}} = \frac{b}{6}\,\frac{1 + 2\lambda}{1 + \lambda}
 \]
-\textbf{Ejemplo práctico:} Si tu planeador mide $b = 450\text{ mm}$, $c_r = 100\text{ mm}$ y $c_t = 70\text{ mm}$, entonces $\lambda = 0.70$, el área es $S = \frac{450\times 170}{2} = 38\,250\text{ mm}^2 = \mathbf{3.825\text{ dm}^2}$ y $\text{CMA} = \mathbf{85.9\text{ mm}}$ (muy cercana a los $85\text{ mm}$ del ala rectangular equivalente).
+\begin{itemize}
+  \item $\lambda$ (\emph{lambda}): \textbf{Relación de estrechamiento} ($1.0$ si el ala es rectangular; menor que $1$ cuando se afina hacia la punta).
+  \item $y_{\text{CMA}}$: \textbf{Distancia lateral desde el centro del fuselaje} donde vive esa cuerda promedio. Ahí mides desde el borde delantero del ala para proyectar el origen $x = 0\text{ mm}$ hacia el fuselaje.
+  \item \textbf{Ejemplo numérico:} Con $b = 450\text{ mm}$, $c_r = 100\text{ mm}$ y $c_t = 70\text{ mm}$, tenemos $\lambda = 0.70$, área $S = \frac{450\times 170}{2} = 38\,250\text{ mm}^2 = \mathbf{3.825\text{ dm}^2}$ y $\text{CMA} = \mathbf{85.9\text{ mm}}$ ubicada a $y_{\text{CMA}} = \frac{450}{6}\frac{2.4}{1.7} = \mathbf{105.9\text{ mm}}$ de la línea central (en los ejemplos tabulares redondeamos la cuerda de referencia a $85.0\text{ mm}$).
+\end{itemize}
 \end{ecuacionbox}
 
 \subsection{Centro de Gravedad (CG), Punto Neutro y la regla del dardo}
@@ -295,17 +336,35 @@ Mide con una regla milimétrica tres datos: la \textbf{envergadura} $b$ de punta
 
 Tomamos como origen ($x = 0\text{ mm}$) el \textbf{borde de ataque de la CMA}: todo lo que queda hacia la nariz lleva signo \textbf{negativo} ($x < 0$) y todo lo que va hacia la cola lleva signo \textbf{positivo} ($x > 0$).
 
-\begin{ecuacionbox}{Ecuación de balance longitudinal, posición de batería y margen estático}
+\begin{ecuacionbox}{Balance de momentos ($x_{\text{CG}}$), despeje de la batería y fórmula real del Punto Neutro ($x_{\text{NP}}$)}
+\textbf{1. Suma de momentos y despeje exacto de la posición de la batería:}
+Si separamos la batería ($m_{\text{bat}}, x_{\text{bat}}$) del resto de piezas ya instaladas ($\text{Momento}_{\text{resto}} = \sum_{i\neq\text{bat}} m_i x_i$):
 \[
   x_{\text{CG}} = \frac{\sum m_i\,x_i}{\sum m_i}
+  \quad\Longrightarrow\quad
+  M_{\text{total}}\,x_{\text{objetivo}} = \text{Momento}_{\text{resto}} + m_{\text{bat}}\,x_{\text{bat}}
+  \quad\Longrightarrow\quad
+  x_{\text{bat}} = \frac{M_{\text{total}}\,x_{\text{objetivo}} - \text{Momento}_{\text{resto}}}{m_{\text{bat}}}
+\]
+
+\textbf{2. ¿Cómo se calcula el Punto Neutro ($x_{\text{NP}}$) a partir del tamaño de la cola? (Ecuación de Helmbold + \emph{downwash}):}
+El ala sola tiene su centro aerodinámico al cuarto de cuerda ($0.25\,\text{CMA}$). La cola horizontal (área $S_h$, envergadura $b_h$, situada a una distancia $l_h$ detrás del cuarto de cuerda del ala) empuja el Punto Neutro hacia atrás proporcionalmente a su \textbf{coeficiente de volumen de cola $V_H$}:
+\[
+  V_H = \frac{S_h\,l_h}{S \cdot \text{CMA}}
   \qquad\qquad
-  x_{\text{batería}} = \frac{M_{\text{total}}\,x_{\text{objetivo}} - M_{\text{resto}}\,x_{\text{resto}}}{m_{\text{batería}}}
+  a(\text{AR}) = \frac{a_0}{\sqrt{1 + \left(\dfrac{a_0}{\pi\,\text{AR}}\right)^2} + \dfrac{a_0}{\pi\,\text{AR}}}
+  \qquad\qquad
+  \frac{d\varepsilon}{d\alpha} \approx 0.72\,\frac{2\,a_w}{\pi\,\text{AR}_w}
+\]
+\[
+  \frac{x_{\text{NP}}}{\text{CMA}} = \underbrace{0.25}_{\text{Ala sola}} \;+\; \underbrace{\eta_h}_{\text{Estela }(0.90)} \cdot \underbrace{V_H}_{\text{Volumen cola}} \cdot \underbrace{\frac{a_h}{a_w}}_{\text{Pendientes 3D}} \cdot \underbrace{\left(1 - \frac{d\varepsilon}{d\alpha}\right)}_{\text{Efecto downwash}}
   \qquad\qquad
   \text{Margen Estático} = \frac{x_{\text{NP}} - x_{\text{CG}}}{\text{CMA}}
 \]
 \begin{itemize}
-  \item \textbf{Rango seguro inicial:} Colocar $x_{\text{CG}}$ entre el \textbf{25\% y el 28\% de la CMA} (o exactamente en la marca donde planeaba perfecto en la Fase 0), dejando un Margen Estático positivo. En un entrenador clásico se cita $+8\%$ a $+15\%$; con la cola canónica de este proyecto ($S_h = 0.75\text{ dm}^2$, $l_h = 210\text{ mm}$, $V_H \approx 0.48$) el Punto Neutro cae en $51.1\%$ CMA y el margen resultante es amplio, $\approx 24\%\text{--}26\%$. Eso es \textbf{intencional} para un primer vuelo: mucha recuperación de cabeceo y tolerancia a errores de CG, a cambio de menor agilidad; se documenta tal cual en lugar de esconderlo.
-  \item \textbf{Carga alar ($m / S$):} En el ejemplo DIY ($47.4\text{ g}$ sobre $3.825\text{ dm}^2$) vale $\mathbf{12.39\text{ g/dm}^2}$ (en Ruta FlySky 1S baja a $\mathbf{11.50\text{ g/dm}^2}$). En aviones de 45 cm procura mantenerte debajo de $13\text{--}14\text{ g/dm}^2$ para que vuele lento y dócil.
+  \item \textbf{¿Qué es el \emph{downwash} ($d\varepsilon/d\alpha \approx 0.356$)?} Para generar sustentación, el ala principal desvía el aire hacia abajo un ángulo $\varepsilon$. Cuando una ráfaga sube la nariz $1^\circ$, la cola no ve $1^\circ$ completo: solo siente $(1 - 0.356) = \mathbf{0.644^\circ}$ porque vuela dentro de la estela inclinada del ala.
+  \item \textbf{¿Qué hace la fórmula de Helmbold $a(\text{AR})$?} Corrige la pendiente ideal $a_0 \approx 5.78\text{ rad}^{-1}$ para alas cortas en 3D: en nuestra ala ($\text{AR}_w = 5.29$) da $a_w = 4.11\text{ rad}^{-1}$ y en la cola canónica ($S_h = 0.75\text{ dm}^2$, $b_h = 180\text{ mm} \Rightarrow \text{AR}_h = 4.32$) da $a_h = 3.80\text{ rad}^{-1}$.
+  \item \textbf{Verificación numérica directa:} Con la cola amplia canónica ($S_h = 0.75\text{ dm}^2$, $l_h = 210\text{ mm}$), $V_H = \frac{0.75\times 210}{3.825\times 85} = \mathbf{0.4844}$, lo que sitúa el Punto Neutro en $0.25 + 0.90\times 0.4844\times\frac{3.80}{4.11}\times(1-0.356) = \mathbf{51.0\%\text{ CMA}}$ (margen muy dócil de $\approx 24\%$ con CG al $27\%$). Si tu espuma trae una cola más pequeña ($S_h = 0.555\text{ dm}^2$, $l_h = 193\text{ mm} \Rightarrow V_H = 0.330$), el Punto Neutro baja a $\mathbf{42.3\%\text{ CMA}}$ dando un margen clásico de $\mathbf{+15.3\%}$. Nunca dejes que el margen baje de $+5\%$.
 \end{itemize}
 \end{ecuacionbox}
 
@@ -333,26 +392,29 @@ Lleva el planeador vacío, cinta de pintor (azul o de papel, que no arranca espu
   \item \textbf{Simulación de peso:} Pega monedas con cinta \textbf{justo encima de la marca del CG} de 10 en 10 gramos hasta llegar a $\sim 45\text{ g}$ totales. Notarás que ahora debes lanzarlo un poco más firme (recuerda la ecuación de $V_s$), pero debe seguir bajando recto sin doblar las alas.
 \end{enumerate}
 
-\subsection{Fase 1A en la mesa: cómo habla el receptor con un microservo}
-Un microservo tiene tres cables: \textbf{negro o café} (\texttt{GND}), \textbf{rojo} (alimentación positiva de potencia, en nuestros microservos 1S va a \texttt{BAT+} $3.0\text{--}4.2\text{ V}$) y \textbf{naranja/blanco/amarillo} (señal lógica de $3.3\text{ V}$). Cada $20\text{ ms}$ ($50\text{ Hz}$) el receptor envía un pequeño pulso alto cuya duración le dice al servo a qué ángulo colocarse:
+\subsection{Fase 1A en la mesa: pulso PWM del servo, Dual-Rate y curva Exponencial}
+Un microservo tiene tres cables: \textbf{negro o café} (\texttt{GND}), \textbf{rojo} (potencia directa a \texttt{BAT+ 1S} $3.0\text{--}4.2\text{ V}$) y \textbf{naranja, blanco o amarillo} (señal lógica de $3.3\text{ V}$). Cada $T = 20\text{ ms} = 20\,000\;\mu\text{s}$ ($50\text{ Hz}$) recibe un pulso cuyo ancho $t_{\text{pulso}}$ codifica la orden. En \texttt{TX.ino} aplicamos además suavizado \textbf{Exponencial} ($e_{\text{expo}} = 0.25$) y límite \textbf{Dual-Rate} ($R_{\text{rate}} = 0.40$ entrenador o $0.75$ normal) sobre la posición normalizada del joystick $x \in [-1, +1]$:
 \[
-  1000\;\mu\text{s} \rightarrow \text{extremo A}
+  x_{\text{mando}} = R_{\text{rate}}\Big[(1 - e_{\text{expo}})\,x + e_{\text{expo}}\,x^3\Big]
   \qquad\qquad
-  \mathbf{1500\;\mu\text{s} \rightarrow \text{centro neutro (0}^\circ\text{)}}
+  t_{\text{pulso}}(\mu\text{s}) = 1500 + 500\,x_{\text{mando}}
   \qquad\qquad
-  2000\;\mu\text{s} \rightarrow \text{extremo B}
+  \text{Ciclo útil} = \frac{t_{\text{pulso}}}{20\,000}\times 100\%
 \]
-\textbf{Regla de montaje:} Primero enciende mando y receptor en mesa para que el servo se coloque solo en su centro electrónico ($1500\;\mu\text{s}$); \textbf{recién ahí} encaja y atornilla el bracito plástico a $90^\circ$. Nunca alimentes los servos desde el pin \texttt{3V3} de la placa ESP32-C3 ni conectes hélice durante esta fase.
+Como $0.5^3 = 0.125$, a mitad de recorrido del dedo el término cúbico $x^3$ vale ocho veces menos que en el tope, dándote precisión quirúrgica alrededor del neutro ($1500\;\mu\text{s} \equiv 7.5\%$ de ciclo útil) sin perder autoridad en emergencias. \textbf{Regla de montaje:} Enciende mando y receptor en mesa para que el servo vaya solo a $1500\;\mu\text{s}$, y \textbf{recién ahí} atornilla el brazo a $90^\circ$.
 
 \subsection{Fase 1B: cortar superficies, bisagras de cinta y ventaja mecánica}
 
-\begin{ecuacionbox}{Cinemática del varillaje: Brazo del servo ($r_{\text{servo}}$) vs. Horn ($r_{\text{horn}}$)}
+\begin{ecuacionbox}{Cinemática exacta y aproximada del varillaje ($r_{\text{servo}}$ vs. $r_{\text{horn}}$) y condición anti-bloqueo}
 \[
-  \delta_{\text{superficie}} \approx \frac{r_{\text{servo}}}{r_{\text{horn}}}\,\theta_{\text{servo}}
-  \qquad\qquad
-  \text{Multiplicación de fuerza} \approx \frac{r_{\text{horn}}}{r_{\text{servo}}}
+  \delta_{\text{exacto}} = \arcsin\!\left(\frac{r_{\text{servo}}}{r_{\text{horn}}}\,\sin\theta_{\text{servo}}\right) \;\approx\; \frac{r_{\text{servo}}}{r_{\text{horn}}}\,\theta_{\text{servo}}
 \]
-Igual que el piñón grande de una bicicleta para subir cuestas: engancha el alambre en el \textbf{agujero más interno del brazo del servo} ($r_{\text{servo}} \approx 5\text{--}6\text{ mm}$) y en un \textbf{agujero medio-alto del horn} ($r_{\text{horn}} \approx 12\text{--}14\text{ mm}$). Obtendrás un movimiento suave de $\pm 12^\circ\text{--}16^\circ$ sin ahogar al microservo.
+\[
+  \text{Ventaja de torque} \approx \frac{r_{\text{horn}}}{r_{\text{servo}}}
+  \qquad\qquad\qquad
+  \text{Condición sin bloqueo: }\left|\frac{r_{\text{servo}}}{r_{\text{horn}}}\,\sin\theta_{\text{servo}}\right| < 1
+\]
+Igual que el piñón grande de una bicicleta para subir cuestas: engancha el alambre en el \textbf{agujero más interno del brazo del servo} ($r_{\text{servo}} = 6\text{ mm}$) y en un \textbf{agujero alto del horn} ($r_{\text{horn}} = 13\text{ mm}$). Duplicas la fuerza disponible ($13/6 = \mathbf{2.17\times}$), en modo Entrenador ($\theta = \pm 16^\circ$) obtienes $\delta_{\text{exacto}} = \mathbf{\pm 7.31^\circ}$ (y $\mathbf{\pm 13.34^\circ}$ en Dual-Rate alto $\theta = \pm 30^\circ$), quedando lejísimos del bloqueo geométrico ($0.23 \ll 1$).
 \end{ecuacionbox}
 
 \textbf{Pasos limpios de construcción mecánica:}
@@ -452,55 +514,118 @@ Cada pieza existe para resolver un problema físico concreto, no por decoración
 La batería es un tanque con cañería estrecha (se frena al dar gas); el capacitor es el amortiguador que suaviza los baches; y el MOSFET es el guardia al que le susurras ``abre'' y él mueve la puerta pesada de los $2\text{ A}$. Si entiendes estas tres metáforas, ya entiendes por qué un avión se reinicia en el aire sin capacitor o por qué el chip se quema sin transistor.
 \end{intuicion}
 
-\begin{consejo}[Lectura complementaria para quien ya domina la física]
-Todos los números citados provienen de las simulaciones \texttt{ngspice} reproducibles en \texttt{Anexos\_tecnicos/simulaciones/} (brownout, divisor, MOSFET y buck-boost) y son consistentes con \texttt{dimensionar.py}. Quien quiera verificar la impedancia del divisor ($50\text{ k}\Omega$), el corte del filtro ($\approx 32\text{ Hz}$) o el margen de caída ($\Delta V = 0.31\text{ V}$) puede regenerarlos con \texttt{ngspice -b archivo.cir}.
+\begin{consejo}[Lectura complementaria y fórmulas exactas de los subcircuitos]
+Todos los valores numéricos anteriores fueron medidos con simulaciones reales en \texttt{Ngspice 47} (\texttt{Anexos\_tecnicos/simulaciones/*.cir}). A continuación desglosamos las tres ecuaciones electrónicas que gobiernan el capacitor \texttt{C\_bulk}, el divisor del ADC y la etapa MOSFET, para que comprendas por qué no elegimos ningún valor al azar.
 \end{consejo}
 
+\subsection{Las 3 ecuaciones electrónicas que salvan tu avión (demostradas en SPICE)}
+
+\begin{ecuacionbox}{1. Caída óhmica DC vs. Constante de tiempo RC de \texttt{C\_bulk} ($\tau = 22\;\mu\text{s}$) en PWM de 10 kHz}
+\[
+  V_{\text{BAT,DC}} = V_{\text{oc}} - I_{\text{pico}}\,R_s
+  \qquad\qquad
+  \tau = R_s\,C_{\text{bulk}}
+  \qquad\qquad
+  \Delta V_{\text{pp,PWM}} \approx \frac{I_{\text{motor}}\,D(1-D)}{f_{\text{PWM}}\,C_{\text{bulk}}} + I_{\text{motor}}\,R_{\text{ESR}}
+\]
+\textbf{¿Qué diferencia hay entre la caída sostenida y los baches de alta frecuencia?}
+\begin{itemize}
+  \item \textbf{Escala de segundos (Ley de Ohm):} Con $R_s = 0.10\;\Omega$ y $C_{\text{bulk}} = 220\;\mu\text{F}$, la constante de tiempo es apenas $\tau = 0.10 \times 220\times 10^{-6} = \mathbf{22\;\mu\text{s}}$. Por tanto, durante una trepada de varios segundos a $3.10\text{ A}$, ningún capacitor pequeño evita que el promedio baje de $3.70\text{ V}$ a $3.39\text{ V}$: de sostener los $3.30\text{ V}$ del chip se encarga el \textbf{Buck-Boost} (que regula hasta $V_{\text{in}} \approx 2.70\text{ V}$, dejando $+697\text{ mV}$ de margen a mitad de vuelo y $+497\text{ mV}$ al final).
+  \item \textbf{Escala de microsegundos (PWM a $10\text{ kHz}$, período $100\;\mu\text{s}$):} Aquí $\tau = 22\;\mu\text{s}$ sí brilla: absorbe los tirones inductivos de cada pulso del motor, bajando el rizado en \texttt{Ngspice} de $\mathbf{923\text{ mV}_{pp}}$ (sin \texttt{C\_bulk}, donde tocaba $3.02\text{ V}$) a solo $\mathbf{134\text{ mV}_{pp}}$. Y en \texttt{RX.ino} medimos \texttt{VBAT} bajo carga exigiendo $\mathbf{1.5\text{ s}}$ continuos bajo $3.45\text{ V}$ para distinguir un acelerón puntual del agotamiento real en crucero ($1.40\text{ A} \Rightarrow 3.56\text{ V}$).
+\end{itemize}
+\end{ecuacionbox}
+
+\begin{ecuacionbox}{2. Divisor \texttt{VBAT}: Impedancia de Thévenin, filtro antialiasing y reparto de carga en el ADC}
+\[
+  V_{\text{GPIO0}} = V_{\text{BAT}}\,\frac{R_2}{R_1 + R_2}
+  \qquad\qquad\qquad
+  R_{\text{Th}} = \frac{R_1\,R_2}{R_1 + R_2} = 50\text{ k}\Omega
+\]
+\[
+  f_c = \frac{1}{2\pi\,R_{\text{Th}}\,C_{\text{filt}}} = \mathbf{31.8\text{ Hz}}
+  \qquad\qquad\qquad
+  \Delta V_{\text{error}} \approx V_{\text{GPIO0}}\,\frac{C_{\text{ADC}}}{C_{\text{filt}} + C_{\text{ADC}}}
+\]
+\textbf{La analogía del dedal y la cubeta:} Las resistencias altas ($100\text{ k}\Omega / 100\text{ k}\Omega$) gastan apenas $21\;\mu\text{A}$ de batería, pero dejan un ``tubo muy angosto'' ($R_{\text{Th}} = 50\text{ k}\Omega$). Cuando el convertidor ADC interno del ESP32-C3 abre su llave durante solo $500\text{ ns}$ para llenar su diminuto capacitor interno ($C_{\text{ADC}} \approx 8\text{ pF}$, el ``dedal''), las resistencias no alcanzan a rellenarlo a tiempo y sin capacitor externo la lectura cae de $2.100\text{ V}$ a $\mathbf{1.474\text{ V}}$ (\textbf{¡error de $-626\text{ mV}$!}). Al soldar $C_{\text{filt}} = 100\text{ nF} = 100\,000\text{ pF}$ (la ``cubeta llena'' pegada al pin), el dedal se llena al instante con un error minúsculo de $\frac{8}{100\,008} \times 2.10\text{ V} = \mathbf{0.17\text{ mV}}$ y además filtra $-56\text{ dB}$ el ruido de $10\text{ kHz}$ del motor.
+\end{ecuacionbox}
+
+\begin{ecuacionbox}{3. Calor en el MOSFET lógico y Ley de Faraday-Lenz en el diodo Schottky (\texttt{SS34})}
+\[
+  P_{\text{cond}} \approx D_{\text{PWM}}\,I_{\text{motor}}^2\,R_{DS(\text{on})}
+  \qquad\qquad
+  V_L = L_{\text{motor}}\,\frac{\Delta I}{\Delta t_{\text{apagado}}}
+  \qquad\qquad
+  V_{DS,\text{máx}} = V_{\text{BAT}} + V_{F,\text{Schottky}}
+\]
+\begin{itemize}
+  \item \textbf{¿Por qué el MOSFET trabaja frío?} A $V_{GS} = 3.3\text{ V}$, un \texttt{AO3400A} presenta $R_{DS(\text{on})} \approx 28\text{--}40\text{ m}\Omega$. A $75\%$ de gas ($I \approx 1.85\text{ A}$) disipa apenas $P_{\text{cond}} \approx 0.75 \times 1.85^2 \times 0.035 \approx \mathbf{90\text{ mW}}$ y conmuta en $39\text{ ns}$.
+  \item \textbf{¿Por qué sin el diodo Schottky se quema el transistor al primer corte?} La bobina del motor ($L \approx 85\;\mu\text{H}$) se resiste a que corten su corriente de golpe: cortar $\Delta I = 2\text{ A}$ en $\Delta t = 170\text{ ns}$ intenta generar $V_L \approx 85\times 10^{-6} \times (2 / 1.7\times 10^{-7}) \approx 1000\text{ V}$ hasta perforar el límite de $30\text{ V}$ del MOSFET. El diodo Schottky en antiparalelo recicla esa corriente por el motor sujetando el pico en \texttt{Ngspice} a solo $3.70 + 0.41 = \mathbf{4.11\text{ V}}$.
+\end{itemize}
+\end{ecuacionbox}
+
+\begin{center}
+  \includegraphics[width=0.98\textwidth]{fig_08_transitorios_ngspice.pdf}
+\end{center}
+
+\renewcommand{\figurename}{Figura}
 \subsection*{Diagramas 3D del cableado completo: potencia y control}
 Estos dos diagramas isométricos muestran, de un vistazo, cómo se conectan físicamente todos los componentes entre sí: el primero sigue el \emph{río de la energía} (batería, interruptor, capacitor, regulador, transistor y motor) y el segundo el \emph{río de la información} (ESP32-C3, IMU, divisor de batería, LED y líneas PWM). El pinout es el mismo del mapa de pines y de la web; son ilustraciones de cableado, no un plano de PCB.
 
-\begin{figure}[htbp]
+\begin{figure}[p]
 \centering
 \includegraphics[width=0.98\textwidth]{fig_06_potencia_iso.pdf}
 \caption{Circuito completo de potencia 1S en vista isométrica: bus de batería (rojo), 3.3 V regulado (naranja), GND común (negro) y el lazo de flyback del motor.}
 \label{fig:potencia_iso}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[p]
 \centering
 \includegraphics[width=0.98\textwidth]{fig_07_control_iso.pdf}
 \caption{Circuito completo de control y sensores en vista isométrica: I²C del MPU6050, ADC de batería (GPIO0), LED (GPIO4), PWM del motor (GPIO3) y de los tres servos (GPIO5/6/7).}
 \label{fig:control_iso}
 \end{figure}
+\clearpage
 
-\vspace{6pt}
 % ==================== CAPÍTULO 7: ALERONES (ETAPA 2) E IMU PID (ETAPA 3) ====================
 \section{Crecimiento progresivo: Alerones (Etapa 2) y Estabilización PID (Etapa 3)}
 
 \subsection{Etapa 2: Añadir el cuarto canal (alerones) y la física de los virajes}
 Cuando dominas el avión de 3 canales, puedes cortar dos pequeñas superficies en la mitad exterior del borde trasero de las alas: los \textbf{alerones}. Se mueven siempre en sentido opuesto: al mover la palanca a la \textbf{derecha}, el \textbf{alerón derecho SUBE} (baja la sustentación de esa ala) y el \textbf{izquierdo BAJA} (sube esa ala), inclinando el avión un ángulo de alabeo $\varphi$.
 
-\begin{ecuacionbox}{Aumento de carga y de velocidad de pérdida durante un viraje inclinado}
+\begin{ecuacionbox}{Deducción del factor de carga ($n$) y velocidad de pérdida en un viraje inclinado}
+En un giro nivelado con inclinación $\varphi$, solo la componente vertical de la sustentación ($L\cos\varphi$) sostiene al peso $W$, por lo que el ala debe cargar $L = W / \cos\varphi$:
 \[
-  n = \frac{1}{\cos\varphi}
-  \qquad\qquad\qquad
-  V_{s,\varphi} = V_{s,0}\,\sqrt{n}
+  n = \frac{L}{W} = \frac{1}{\cos\varphi}
+  \qquad\Longrightarrow\qquad
+  V_{s,\varphi} = \sqrt{\frac{2\,(n\,W)}{\rho\,S\,C_{L,\text{máx}}}} = V_{s,0}\,\sqrt{n}
 \]
-Al inclinar las alas un ángulo $\varphi$, el vector de sustentación también se inclina: una parte empuja hacia el centro de la curva para girar y solo la parte vertical sostiene el peso. Para no caer, el ala debe generar más fuerza (\textbf{factor de carga $n$}).
 \begin{itemize}
-  \item En un giro suave de $\varphi = 30^\circ$: $n = 1.15\text{ G}$ y la velocidad de pérdida sube apenas $+7\%$.
-  \item En un giro cerrado de $\varphi = 45^\circ$: $n = 1.41\text{ G}$ y la velocidad de pérdida sube \textbf{$+19\%$} (de $4.74$ a $5.64\text{ m/s}$).
-  \item A $\varphi = 60^\circ$: $n = 2.00\text{ G}$ y la velocidad de pérdida sube \textbf{$+41\%$}. \textbf{Moraleja de piloto:} ¡Nunca cierres un giro lento cerca del suelo sin mantener velocidad con un poco de motor!
+  \item Giro suave de $\varphi = 30^\circ$: $\cos 30^\circ = 0.866 \Rightarrow n = 1.15\text{ G}$ y $V_{s,\varphi}$ sube apenas $+7\%$.
+  \item Giro medio de $\varphi = 45^\circ$: $\cos 45^\circ = 0.707 \Rightarrow n = 1.41\text{ G}$ y $V_{s,\varphi}$ sube \textbf{$+19\%$} (de $4.74$ a $5.64\text{ m/s}$).
+  \item Giro cerrado de $\varphi = 60^\circ$: $\cos 60^\circ = 0.500 \Rightarrow n = 2.00\text{ G}$ y $V_{s,\varphi}$ sube \textbf{$+41\%$}. \textbf{Moraleja de piloto:} ¡Nunca cierres un giro lento cerca del suelo sin acompañar con un poco de acelerador!
 \end{itemize}
 \end{ecuacionbox}
 
-\subsection{Etapa 3: ¿Cómo sabe un sensor IMU hacia dónde está inclinado el avión?}
-El módulo \textbf{MPU6050} combina dos sensores diminutos en el mismo chip, y ninguno de los dos basta por sí solo:
+\subsection{Etapa 3: Las ecuaciones dentro de \texttt{IMU.ino} (acelerómetro + giroscopio = filtro complementario)}
+El módulo \textbf{MPU6050} entrega tres aceleraciones ($a_x, a_y, a_z$) y tres velocidades angulares ($\omega_x, \omega_y, \omega_z$):
 \begin{itemize}
-  \item \textbf{El giroscopio} mide qué tan rápido está girando el avión en este instante ($\omega$, en grados/segundo). Es rapidísimo, pero si sumas su lectura minuto a minuto acumula un pequeño error (\emph{deriva}).
-  \item \textbf{El acelerómetro} siente hacia dónde apunta la gravedad en vuelo recto, pero se engaña con las aceleraciones de los giros y las vibraciones del motor.
-  \item \textbf{El filtro complementario} (en \texttt{IMU.ino}) combina lo mejor de ambos: confía el $98\%$ en la rapidez del giroscopio a corto plazo y usa un $2\%$ del acelerómetro para corregir suavemente la deriva a largo plazo.
+  \item \textbf{El giroscopio} integra el giro instantáneo ($\theta_{\text{gyro}} = \theta_{k-1} + \omega_y\,\Delta t$): es rapidísimo y limpio a corto plazo, pero acumula deriva con los minutos.
+  \item \textbf{El acelerómetro} apunta hacia la gravedad en vuelo recto no acelerado, pero sufre ruido con vibraciones y fuerzas centrífugas.
 \end{itemize}
+
+\begin{ecuacionbox}{Trigonometría de inclinación y ecuación discreta del filtro complementario (\texttt{100 Hz})}
+\[
+  \phi_{\text{acc}} = \arctan\!\left(\frac{a_y}{a_z}\right)\cdot\frac{180}{\pi}
+  \qquad\qquad
+  \theta_{\text{acc}} = \arctan\!\left(\frac{-a_x}{\sqrt{a_y^2 + a_z^2}}\right)\cdot\frac{180}{\pi}
+  \qquad\qquad
+  \alpha = \frac{\tau}{\tau + \Delta t}
+\]
+\[
+  \theta_k = \underbrace{\alpha\,\big(\theta_{k-1} + \omega_y\,\Delta t\big)}_{\text{97.8\% Giroscopio (rápido)}} \;+\; \underbrace{(1 - \alpha)\,\theta_{\text{acc}}}_{\text{2.2\% Acelerómetro (ancla la gravedad)}}
+\]
+En \texttt{IMU.ino} muestreamos cada $\Delta t = 0.01\text{ s}$ ($100\text{ Hz}$) con constante $\tau = 0.45\text{ s}$, lo que produce $\alpha = \frac{0.45}{0.45 + 0.01} = \mathbf{0.978}$: en cada paso tomamos $97.8\%$ de la predicción ágil del giroscopio y corregimos un suave $2.2\%$ hacia la vertical del acelerómetro para que nunca se desvíe.
+\end{ecuacionbox}
 
 \subsection{El controlador PID explicado sin misterio y el peligro de la vibración}
 
@@ -522,6 +647,24 @@ El módulo \textbf{MPU6050} combina dos sensores diminutos en el mismo chip, y n
 \end{center}
 
 \textbf{Por qué el sketch \texttt{IMU.ino} v0.4 configura el registro \texttt{0x1A = 0x03} (\texttt{DLPF 44 Hz}):} Un motor brushed 8520 gira a más de $15\,000\text{ rpm}$ ($>250\text{ Hz}$ de vibración). Si dejas el MPU6050 con su ancho de banda por defecto ($260\text{ Hz}$), esa vibración entra cruda al término derivativo $K_d$ y hace temblar violentamente los servos (gráfica derecha), calentándolos y vaciando la batería.
+
+\subsection{Resumen de validación previa por simulación (antes de soldar o cortar espuma)}
+Antes de comprar o energizar componentes, todo el diseño de AeroLab v0.4 fue verificado mediante simuladores reales reproducibles (\texttt{Anexos\_tecnicos/simulaciones/resultados.md}):
+
+{\small
+\begin{tabularx}{\textwidth}{>{\bfseries}L{3.5cm} L{3.1cm} L{3.4cm} Y}
+\toprule
+Subsistema validado & Herramienta real & Resultado medido & Margen y enseñanza práctica \\
+\midrule
+Bus LiPo 1S + \texttt{C\_bulk 220\,µF} & \texttt{Ngspice 47} (\texttt{brownout.cir}) & $V_{\text{mín}} = 3.40\text{ V}$ a $3.7\text{ V}$; rizado baja de $923$ a $134\text{ mV}_{pp}$ & Reduce $6.9\times$ los picos PWM y deja $+697\text{ mV}$ sobre el mínimo del Buck-Boost ($2.70\text{ V}$). \\
+Buck-Boost $3.3\text{ V}$ y corte maestro & \texttt{Ngspice 47} (\texttt{buckboost.cir}) & $3.32\text{--}3.38\text{ V}$ @ $600\text{ mA}$; fuga ESD $= 0.00\text{ pA}$ apagado & El interruptor aguas arriba evita los $31\;\mu\text{A}$ de \emph{back-powering} hacia \texttt{GPIO0}. \\
+Divisor \texttt{VBAT} + filtro \texttt{100\,nF} & \texttt{Ngspice 47} (\texttt{divisor.cir}) & $f_c = 31.86\text{ Hz}$ ($-56\text{ dB}$ @ $10\text{ kHz}$); error ADC $= 0.17\text{ mV}$ & Sin el capacitor de $100\text{ nF}$, el ADC SAR se equivocaría por $-626\text{ mV}$ ($-30\%$). \\
+Etapa MOSFET \texttt{AO3400A} + \texttt{SS34} & \texttt{Ngspice 47} (\texttt{mosfet.cir}) & Conmutación $39\text{ ns}$, $V_{DS(\text{on})}=41\text{ mV}$, pico $4.11\text{ V}$ & Trabaja frío ($\sim 90\text{ mW}$), clampa lejos de $30\text{ V}$ y $R_{pd}=100\text{ k}\Omega$ fija $V_{GS}=33\text{ mV}$ en reset. \\
+Geometría 3D, CG y Punto Neutro & \texttt{FreeCAD} + \texttt{SolidCraft} (\texttt{.step}) & $S=3.825\text{ dm}^2$, $V_H=0.484$, $x_{\text{NP}}=51.0\%$, sin bloqueo & Confirma paridad exacta con las fórmulas del manual, la hoja Excel y el simulador web. \\
+Firmware \texttt{TX} / \texttt{RX} / \texttt{IMU} & \texttt{arduino-cli} (\texttt{esp32 3.x}) & $0$ errores y $0$ \emph{warnings} (\texttt{--warnings all}) & Pinout C3 libre de \emph{strapping}, USB CDC activo, \texttt{CRC16} y persistencia \texttt{LOW\_BAT} de $1.5\text{ s}$. \\
+\bottomrule
+\end{tabularx}
+}
 
 \vspace{6pt}
 % ==================== CAPÍTULO 8: BOM, PROTOCOLO DE VUELO Y BITÁCORA ====================

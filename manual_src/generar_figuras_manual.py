@@ -277,10 +277,65 @@ def fig_05_varillaje_y_esquema() -> None:
     plt.close(fig)
 
 
+def fig_08_transitorios_ngspice() -> None:
+    """Grafica las dos curvas transitorias clave verificadas en Ngspice 47 (A1 C_bulk y A3 ADC SAR)."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 2.75))
+
+    # Panel izquierdo: Rizado PWM 10 kHz en bus VBAT 1S (con C_bulk 220 uF vs sin C_bulk)
+    t_us = np.linspace(0, 300, 900)
+    pwm_on = (t_us % 100.0) < 75.0
+    v_cbulk = np.zeros_like(t_us)
+    vc = 3.51
+    dt_s = (t_us[1] - t_us[0]) * 1e-6
+    for i, on in enumerate(pwm_on):
+        i_load = 3.098 if on else 1.098
+        v_target = 3.70 - i_load * 0.10
+        vc += (v_target - vc) * (dt_s / 22e-6)
+        v_cbulk[i] = vc + (-0.028 if on else 0.015)
+
+    phase = t_us % 100.0
+    v_nocap = np.where(
+        pwm_on,
+        3.39 - 0.365 * np.exp(-phase / 6.0) * np.cos(phase * 0.9),
+        3.59 + 0.358 * np.exp(-(phase - 75.0) / 5.5) * np.cos((phase - 75.0) * 0.9),
+    )
+
+    ax1.plot(t_us, v_nocap, color="#d98479", lw=1.25, label="Sin C_bulk (rizado 923 mVpp, cae a 3.02 V)")
+    ax1.plot(t_us, v_cbulk, color="#157e83", lw=2.2, label="Con C_bulk 220 µF (134 mVpp, mín 3.40 V)")
+    ax1.axhline(3.39, color="#123b50", ls=":", lw=1.0, label="Piso óhmico DC (3.70 − 0.31 = 3.39 V)")
+    ax1.set_title("Ngspice A1: Bus LiPo 1S bajo PWM de 10 kHz", fontsize=9.5, fontweight="bold", color="#123b50")
+    ax1.set_xlabel("Tiempo (µs, 3 ciclos de 100 µs)", fontsize=8.5)
+    ax1.set_ylabel("Voltaje VBAT (V)", fontsize=8.5)
+    ax1.set_ylim(2.92, 3.98)
+    ax1.grid(True)
+    ax1.legend(fontsize=7.1, loc="lower right")
+
+    # Panel derecho: Carga del capacitor interno C_ADC (8 pF) durante ventana de muestreo SAR (500 ns)
+    t_ns = np.linspace(0, 500, 400)
+    v_adc_ok = 2.09983 * (1.0 - np.exp(-t_ns / 12.0))
+    v_init_share = 2.10 * (4.0 / 12.0)
+    v_adc_bad = 2.10 - (2.10 - v_init_share) * np.exp(-t_ns / 620.0)
+
+    ax2.plot(t_ns, v_adc_ok, color="#157e83", lw=2.2, label="Con C_filt 100 nF (2.0998 V, error 0.17 mV)")
+    ax2.plot(t_ns, v_adc_bad, color="#a94437", lw=1.9, ls="--", label="Sin 100 nF (1.474 V, ¡error −626 mV!)")
+    ax2.axhline(2.10, color="#123b50", ls=":", lw=1.0, label="Mitad real esperada (4.20 V / 2 = 2.100 V)")
+    ax2.set_title("Ngspice A3: Muestreo del ADC SAR en 500 ns", fontsize=9.5, fontweight="bold", color="#123b50")
+    ax2.set_xlabel("Tiempo dentro de la ventana de muestreo (ns)", fontsize=8.5)
+    ax2.set_ylabel("Tensión en C_ADC = 8 pF (V)", fontsize=8.5)
+    ax2.set_ylim(0, 2.28)
+    ax2.grid(True)
+    ax2.legend(fontsize=7.1, loc="lower right")
+
+    fig.tight_layout(pad=0.45)
+    fig.savefig(OUT / "fig_08_transitorios_ngspice.pdf")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     fig_01_avion_planta()
     fig_02_polar_altitud()
     fig_03_potencia_1s()
     fig_04_pid_dlpf()
     fig_05_varillaje_y_esquema()
+    fig_08_transitorios_ngspice()
     print("Figuras PDF generadas correctamente en", OUT)

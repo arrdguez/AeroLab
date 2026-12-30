@@ -136,17 +136,34 @@ class TestAeroLabConsistencia(unittest.TestCase):
 
     def test_06_manual_pdf_generado(self) -> None:
         pdf = ROOT / "AeroLab_Manual_v04.pdf"
+        docs_pdf = ROOT / "docs" / "AeroLab_Manual_v04.pdf"
         self.assertTrue(pdf.exists())
         self.assertGreater(pdf.stat().st_size, 50_000)
+        if docs_pdf.exists():
+            self.assertEqual(pdf.stat().st_size, docs_pdf.stat().st_size)
         try:
             from pypdf import PdfReader
             reader = PdfReader(str(pdf))
-            self.assertGreaterEqual(len(reader.pages), 10)
+            self.assertGreaterEqual(len(reader.pages), 12)
             full_txt = "\n".join(pg.extract_text() or "" for pg in reader.pages)
-            for term in ["ULTRAX RC", "FS2A", "4.74", "8.57", "DLPF"]:
-                self.assertIn(term, full_txt)
+            compact_txt = re.sub(r"\s+", "", full_txt)
+            for term in ["ULTRAXRC", "FS2A", "4.74", "8.57", "DLPF", "Helmbold", "Thévenin", "0.17mV", "4.11V"]:
+                self.assertIn(term, compact_txt)
         except ImportError:
             pass
+
+    def test_07_artefactos_simulacion_spice_y_cad(self) -> None:
+        sim = ROOT / "Anexos_tecnicos" / "simulaciones"
+        for fname in [
+            "brownout.cir",
+            "buckboost.cir",
+            "divisor.cir",
+            "mosfet.cir",
+            "AeroLab_Planeador_v04.step",
+            "AeroLab_SolidCraft_v04.step",
+            "resultados.md",
+        ]:
+            self.assertTrue((sim / fname).exists(), f"Falta artefacto de simulación: {fname}")
 
 
 if __name__ == "__main__":
