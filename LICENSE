@@ -1,0 +1,35 @@
+# Licenciamiento de AeroLab v0.4
+
+Copyright (c) 2026 AeroLab contributors
+
+AeroLab es un proyecto educativo de hardware y software abierto. Cada tipo de
+contenido tiene una licencia explícita para proteger la autoría y permitir
+contribuciones legales. Los textos completos están en `LICENSES/`.
+
+| Ámbito | Archivos / carpetas | Licencia | Texto completo |
+|---|---|---|---|
+| Código de la web, firmware y scripts | `web_src/`, `AeroLab_Web_v04.html`, `docs/index.html`, `Anexos_tecnicos/firmware/`, `Anexos_tecnicos/codigo/`, `tests/`, `manual_src/generar_figuras_manual.py` | **MIT** | `LICENSES/MIT.txt` |
+| Diseño de hardware, esquemáticos, diagramas y CAD | `Anexos_tecnicos/diagramas/`, `Anexos_tecnicos/simulaciones/`, `docs/AeroLab_Web_v04.html` embebido | **CERN-OHL-S-2.0** | `LICENSES/CERN-OHL-S-2.0.txt` |
+| Manual PDF, textos y documentación | `AeroLab_Manual_v04.pdf`, `manual_src/AeroLab_Manual_v04.tex`, `manual_src/AeroLab_Manual_v04.pdf`, `README.md`, `LEEME.txt`, `ARCHITECTURE.md`, `PROPUESTAS_MEJORAS.md` | **CC BY-SA 4.0** | `LICENSES/CC-BY-SA-4.0.txt` |
+
+## Resumen práctico
+
+- **MIT (código):** puedes usar, modificar y distribuir el código, incluso con
+  fines comerciales, conservando el aviso de copyright y la licencia.
+- **CERN-OHL-S-2.0 (hardware):** puedes fabricar, modificar y distribuir el
+  diseño; si distribuyes modificaciones del diseño, debes compartirlas bajo la
+  misma licencia y conservar los avisos.
+- **CC BY-SA 4.0 (manual y textos):** puedes copiar, adaptar y compartir los
+  textos citando la autoría (AeroLab) y compartiendo las adaptaciones bajo la
+  misma licencia.
+
+## Aviso
+
+Este proyecto es material educativo. No es una certificación aeronáutica ni un
+simulador CFD. El adulto es responsable del manejo de baterías LiPo, cautín,
+navajas y pruebas de hélice. Respeta las disposiciones locales de vuelo (AFAC
+en México): vuela a la vista, a baja altura, en espacios abiertos autorizados y
+lejos de personas, fauna, vialidades y aeródromos.
+
+Si contribuyes al repositorio, aceptas que tu contribución se publique bajo la
+licencia del ámbito correspondiente indicada arriba.
