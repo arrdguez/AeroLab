@@ -5,11 +5,12 @@ const TABS = [
   ['vuelo', '3. Aerodinámica'],
   ['balance', '4. Peso y CG'],
   ['mandos', '5. Mandos 3D y Varillaje'],
-  ['electronica', '6. Electrónica Explicada'],
-  ['potencia', '7. Potencia 1S y Pines'],
-  ['estab', '8. Estabilización PID'],
-  ['compras', '9. Compras (BOM)'],
-  ['bitacora', '10. Bitácora y Videos']
+  ['simulador', '6. Simulador 3D'],
+  ['electronica', '7. Electrónica Explicada'],
+  ['potencia', '8. Potencia 1S y Pines'],
+  ['estab', '9. Estabilización PID'],
+  ['compras', '10. Compras (BOM)'],
+  ['bitacora', '11. Bitácora y Videos']
 ];
 
 const PHASES = [

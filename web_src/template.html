@@ -389,6 +389,52 @@
     </div>
   </section>
 
+  <!-- 5B. SIMULADOR DE VUELO 3D -->
+  <section class="panel" id="simulador" hidden>
+    <div class="intro">
+      <div class="label">Laboratorio 03B · Simulador de vuelo 3D interactivo</div>
+      <h1>Vuela tu planeador azul y experimenta con su peso y dimensiones</h1>
+      <p class="muted">Cambia masa, CG, empuje, envergadura y cuerda para ver en vivo y en las gráficas cómo cambia el vuelo. Puedes orbitar la cámara, ver la pista y probar qué posición de CG es estable.</p>
+    </div>
+
+    <div class="grid wide">
+      <div class="card span" id="simcard">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+          <h2>Simulador de vuelo 3D · tu planeador azul con luces</h2>
+          <div class="row">
+            <button class="btn" id="sim_reset">Reiniciar vuelo</button>
+            <button class="btn secondary" id="sim_sync">Sincronizar masa y empuje</button>
+            <button class="btn secondary" id="sim_cam_mode">Arrastrar: mandos</button>
+            <button class="btn secondary" id="sim_cam_reset">Centrar cámara</button>
+          </div>
+        </div>
+        <canvas id="sim3d" class="scene" style="height:380px;touch-action:none;cursor:grab" tabindex="0" aria-label="Simulador de vuelo 3D del planeador azul con puntos naranjas y luces LED"></canvas>
+        <div class="metrics" id="simhud"></div>
+        <div class="note" id="simnote"></div>
+        <p class="small muted" style="margin-top:6px">Teclas: <b>W/S</b> cabeceo (S = morro arriba) · <b>A/D</b> alabeo · <b>Q/E</b> guiñada · <b>Shift/Ctrl</b> empuje. En pantalla táctil, arrastra sobre el avión hacia abajo para subir el morro. <b>Cámara:</b> botón derecho, <b>Shift</b> + arrastrar o el botón «Arrastrar: cámara» para orbitar; rueda del ratón = zoom. La física usa 6 grados de libertad simplificados: sustentación según α con pérdida, resistencia inducida y estabilidad según la posición del CG.</p>
+        <div id="simctrl" class="grid" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card span" id="simcharts">
+        <h2>¿Qué pasa si muevo el peso? · Gráficas de vuelo</h2>
+        <p class="small muted">Mueve los deslizadores de <b>masa</b>, <b>posición del CG</b> y <b>empuje</b> y observa el avión y las gráficas. El CG se mide como % de la cuerda media aerodinámica (CMA): por delante del 34% el avión es estable; por detrás se vuelve inestable. La gráfica derecha simula el mismo avión con tres posiciones de CG y un pulso de elevador.</p>
+        <div class="metrics" id="simdiag"></div>
+        <div class="grid wide" style="margin-bottom:0">
+          <div>
+            <h3>Vuelo actual en vivo</h3>
+            <canvas id="simplot" class="plot" style="height:230px" aria-label="Gráfica de altitud y velocidad del vuelo actual con puntos"></canvas>
+          </div>
+          <div>
+            <h3>Prueba de estabilidad: mismo avión, tres posiciones de CG</h3>
+            <canvas id="simcmp" class="plot" style="height:230px" aria-label="Gráfica de cabeceo para CG al 20, 30 y 38 por ciento"></canvas>
+          </div>
+        </div>
+        <div class="note" id="simcmpnote"></div>
+      </div>
+
+    </div>
+  </section>
+
   <!-- 6. POTENCIA 1S Y ESQUEMAS -->
   <section class="panel" id="potencia" hidden>
     <div class="intro">

@@ -34,12 +34,14 @@ css = (WEB_SRC / "styles.css").read_text(encoding="utf-8")
 data_js = (WEB_SRC / "data.js").read_text(encoding="utf-8")
 sim_js = (WEB_SRC / "sim_data.js").read_text(encoding="utf-8")
 app_js = (WEB_SRC / "app.js").read_text(encoding="utf-8")
+sim3d_js = (WEB_SRC / "sim3d.js").read_text(encoding="utf-8")
+flight_js = (WEB_SRC / "sim_flight.js").read_text(encoding="utf-8")
 
 html = (
     tpl.replace("/*__STYLES__*/", css)
     .replace("/*__SCHEMATICS__*/", schem_js)
     .replace("/*__DATA__*/", data_js + "\n" + sim_js)
-    .replace("/*__APP__*/", app_js)
+    .replace("/*__APP__*/", app_js + "\n" + flight_js + "\n" + sim3d_js)
 )
 
 OUT_HTML.write_text(html, encoding="utf-8")
