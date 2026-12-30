@@ -11,7 +11,7 @@
 
   const scheduleCmp = () => { clearTimeout(cmpTimer); cmpTimer = setTimeout(runComparison, 180); };
   makeControl('simctrl', 'sim_mass', 'Masa en vuelo', 15, 150, 1, 47, 'g', scheduleCmp);
-  makeControl('simctrl', 'sim_cg', 'CG (% de la CMA, 34% = neutro)', 18, 42, 0.5, 30, '%', scheduleCmp);
+  makeControl('simctrl', 'sim_cg', 'CG (% de la CMA, 51% = neutro)', 18, 60, 0.5, 30, '%', scheduleCmp);
   makeControl('simctrl', 'sim_thrust', 'Empuje máximo del motor', 0.05, 1.2, 0.01, 0.25, 'N', scheduleCmp);
   makeControl('simctrl', 'sim_span', 'Envergadura b', 300, 1000, 10, 600, 'mm', scheduleCmp);
   makeControl('simctrl', 'sim_chord', 'Cuerda media aerodinámica c', 80, 250, 5, 140, 'mm', scheduleCmp);
@@ -117,9 +117,9 @@
     ]);
     const el = $('simnote');
     if (el && el.textContent !== note) el.textContent = note;
-    const cg = val('sim_cg'), mg = val('sim_mass'), sm = 34 - cg;
+    const cg = val('sim_cg'), mg = val('sim_mass'), sm = 51 - cg;
     const spn = val('sim_span') / 1000, chd = val('sim_chord') / 1000, S0 = spn * chd, AR0 = spn / chd;
-    const Cma = -4.5 * (0.34 - cg / 100);
+    const Cma = -4.5 * (0.51 - cg / 100);
     const aTrim = Math.abs(Cma) > 1e-6 ? 0.005 / (-Cma) : NaN;
     const CLt = 0.12 + 4.6 * aTrim;
     const vTrim = sm > 1 && CLt > 0.1 ? Math.sqrt(2 * (mg / 1000) * 9.81 / (1.225 * S0 * CLt)) : NaN;
@@ -401,7 +401,7 @@
   }
   function runComparison() {
     const massG = val('sim_mass'), thrustMax = val('sim_thrust'), spanMM = val('sim_span'), chordMM = val('sim_chord');
-    const cgs = [20, 30, 38], cols = ['#1c8a6f', '#2b6cb0', '#c0492f'];
+    const cgs = [30, 50, 58], cols = ['#1c8a6f', '#2b6cb0', '#c0492f'];
     const res = [];
     for (const cg of cgs) {
       const s2 = AeroSim.createState();
@@ -428,7 +428,7 @@
     noteEl.innerHTML = '<b>Resultado con tu masa y empuje:</b> ' + res.map(r =>
       `<span style="color:${r.col};font-weight:700">CG ${r.cg}%: ${r.verdict}</span>`).join(' · ') +
       '. Pulso de elevador (morro arriba) de 0.4 s en t = 1 s; el resto del tiempo sin tocar los mandos. ' +
-      'Con el CG adelantado (margen estático positivo) el avión vuelve solo; si el CG queda detrás del 34% de la CMA el margen es negativo y el morro se va.';
+      'Con el CG adelantado respecto al punto neutro (51% de la CMA) el avión vuelve solo; si el CG queda detrás del 51% el margen es negativo y el morro se va.';
     drawCmp();
   }
   function drawCmp() {

@@ -429,6 +429,26 @@ Igual que el piñón grande de una bicicleta para subir cuestas: engancha el ala
     \end{itemize}
 \end{enumerate}
 
+\subsection{Varillas, torsión de alerones y peso del alambre}
+Además del varillaje de elevador y timón, los alerones de la Etapa 2 pueden moverse con \textbf{varillas de torsión} de acero: el servo gira una varilla que entra al alerón y lo hace girar. El peso del alambre sale de su volumen, y la rigidez a torsión crece con el diámetro a la cuarta potencia:
+\begin{ecuacionbox}{Peso y torsión de una varilla de acero}
+\[
+  m_{\text{alambre}}=\frac{\pi}{4}\,d^2\,L\,\rho_{\text{acero}},
+  \qquad
+  \rho_{\text{acero}}=7.85\text{ g/cm}^3
+  \qquad
+  J=\frac{\pi\,d^4}{32}
+\]
+\[
+  \theta_{\text{torsión}}=\frac{T\,L}{G\,J}\,\frac{180}{\pi}
+  \qquad
+  G_{\text{acero}}\approx 79\text{ GPa}
+  \qquad
+  \text{peso: } 0.8\text{ mm}=3.95,\; 1.0\text{ mm}=6.17,\; 1.5\text{ mm}=13.9\text{ g/m}
+\]
+\textbf{Lectura práctica:} una varilla de torsión de 1.5 mm y 80 mm con $0.3\text{ kg}\cdot\text{cm}$ ($0.029\text{ N}\cdot\text{m}$) se retuerce $\approx 3.4^\circ$; si pasa de $5^\circ$ el alerón responde tarde y con juego. Acorta la varilla, aumenta el diámetro o usa un servo por alerón. Anota el peso de cada alambre y su posición en la tabla de Peso y CG.
+\end{ecuacionbox}
+
 \begin{puerta}[Puerta 1B antes de poner motor]
 Con receptor, servos y batería bien sujetos (y el CG verificado en tu marca), lanza el avión a mano sobre pasto alto. Debes poder mantenerlo nivelado con toques milimétricos de elevador y dirigirlo suavemente con el timón.
 \end{puerta}
@@ -443,6 +463,24 @@ Con receptor, servos y batería bien sujetos (y el CG verificado en tu marca), l
 
 \subsection{Dimensionamiento del motor, la hélice y la batería LiPo 1S}
 Nuestra ruta base usa un \textbf{motor DC coreless 8520} ($8.5\times 20\text{ mm}$) con su hélice aérea emparejada para 1 celda ($3.7\text{ V}$). En un entrenador ligero buscamos una relación empuje estático / peso orientativa de $\mathbf{T/W \approx 0.50\text{ a }0.80}$: para $47.4\text{ g}$ equivalen a $\mathbf{24\text{--}38\text{ gf}}$ de empuje medido en báscula (recuerda que para sostener vuelo horizontal bastaban $\sim 6.5\text{ gf}$, así que $25\text{ gf}$ dan un ascenso tranquilo y seguro).
+
+\subsection{Hélices: diámetro, paso, carga del motor y cómo medir el empuje}
+La hélice del proyecto es la \textbf{hélice aérea emparejada para 1S} que viene con el motor 8520; como referencia práctica se consiguen hélices push-on de \textbf{65$\times$30 mm, 2 palas} (diámetro $\times$ paso), además de 55$\times$25 mm y 75$\times$35 mm. El \textbf{diámetro $D$} barre más aire y aumenta mucho el empuje y la corriente (la potencia absorbida crece con $D^5$); el \textbf{paso $P$} es el avance teórico por vuelta y controla la velocidad de paso. Con el mismo motor, si subes diámetro o paso sube el empuje, pero también la corriente y el calentamiento; si el motor se calienta o la celda 1S cae por debajo de 3.3 V, reduce primero el diámetro.
+
+\begin{ecuacionbox}{Modelo orientativo de hélice y regla de empuje}
+\[
+  T_{\text{estática}} \approx C_T\,\rho\,n^2 D^4
+  \qquad\qquad
+  P_{\text{mec}} \approx C_P\,\rho\,n^3 D^5
+  \qquad\qquad
+  \frac{T}{W}=\frac{T_{\text{gf}}}{m_{\text{g}}}
+\]
+Para el 8520 con 65$\times$30 mm y 100\% de gas se toma como referencia $T\approx 25\text{ gf}$ ($0.245\text{ N}$), $I\approx 2.0\text{ A}$ y $T/W\approx 0.53$ con 47.4 g. En vuelo nivelado bastan $\sim 6.5\text{ gf}$; la zona de entrenador es $T/W\approx 0.50$--$0.80$. La calculadora web (pestaña 8, Potencia) permite cambiar $D$, paso, palas, gas y masa para ver cómo cambian empuje, corriente y $T/W$.
+\end{ecuacionbox}
+
+\textbf{Medición de empuje en banco (solo adulto, con gafas):} sujeta motor y soporte firmemente; apoya el soporte contra una báscula de bolsillo de 0.01--0.1 g de modo que el empuje la empuje sin que la hélice toque nada; lee el valor estable en gf (1 kg $=$ 1000 gf) y anota también tensión y corriente (shunt o pinza). Un valor razonable para 47.4 g es $24$--$38\text{ gf}$; por encima de $\sim 2\text{ A}$ o con caída de tensión fuerte, baja el diámetro o el paso.
+
+\textbf{Compensar el peso del motor:} si cambias a un motor más pesado o lo mueves en la nariz, su momento $m\cdot x$ se compensa moviendo la batería o los servos hacia atrás (o al revés) y verificando el CG objetivo. Ejemplo: 6 g a 60 mm delante equivalen a 12 g a 30 mm detrás; el CG debe quedar por delante del punto neutro (NP $\approx 51\%$ de la CMA) para tener margen estático positivo.
 
 \begin{ecuacionbox}{Balance eléctrico completo de una celda LiPo 1S (ejemplo 250 mAh, 25C)}
 \[

@@ -676,7 +676,7 @@ details summary { cursor: pointer; font-weight: 650; color: var(--navy); padding
             <tbody id="cgrows"></tbody>
           </table>
         </div>
-        <p class="small muted" style="margin-top:8px">Datum <code>x = 0 mm</code> en el borde de ataque de la CMA: valores negativos están hacia la nariz y positivos hacia la cola.</p>
+        <p class="small muted" style="margin-top:8px">Datum <code>x = 0 mm</code> en el borde de ataque de la CMA: valores negativos están hacia la nariz y positivos hacia la cola. No olvides sumar varillas y torsión de alerones: el alambre de acero de 1 mm pesa ≈ 6.17 g/m (calculadora en la pestaña 5).</p>
       </div>
     </div>
   </section>
@@ -751,6 +751,21 @@ details summary { cursor: pointer; font-weight: 650; color: var(--navy); padding
           </div>
         </div>
       </div>
+
+      <div class="card span" id="wirecard">
+        <h2>Varillas, torsión de alerones y peso del alambre</h2>
+        <p class="small muted">El peso del alambre de acero sale de su volumen: <b>π/4 · d² · largo · 7.85 g/cm³</b>. La rigidez a torsión crece con el diámetro a la cuarta potencia, así que una varilla de torsión corta y gruesa mueve el alerón con precisión mientras una larga y delgada se “retuerce”.</p>
+        <div class="grid wide" style="margin-bottom:0">
+          <div>
+            <div id="wirectrl"></div>
+            <div class="formula">θ = T·L / (G·J) &nbsp;·&nbsp; J = π·d⁴/32 &nbsp;·&nbsp; G<sub>acero</sub> ≈ 79 GPa &nbsp;|&nbsp; varilla de torsión típica: 1.2–1.5 mm, ≤80 mm</div>
+          </div>
+          <div>
+            <div class="metrics" id="wiremetrics"></div>
+            <div class="note" id="wirenote"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -782,7 +797,7 @@ details summary { cursor: pointer; font-weight: 650; color: var(--navy); padding
 
       <div class="card span" id="simcharts">
         <h2>¿Qué pasa si muevo el peso? · Gráficas de vuelo</h2>
-        <p class="small muted">Mueve los deslizadores de <b>masa</b>, <b>posición del CG</b> y <b>empuje</b> y observa el avión y las gráficas. El CG se mide como % de la cuerda media aerodinámica (CMA): por delante del 34% el avión es estable; por detrás se vuelve inestable. La gráfica derecha simula el mismo avión con tres posiciones de CG y un pulso de elevador.</p>
+        <p class="small muted">Mueve los deslizadores de <b>masa</b>, <b>posición del CG</b> y <b>empuje</b> y observa el avión y las gráficas. El CG se mide como % de la cuerda media aerodinámica (CMA). El punto neutro (NP) del proyecto está en 51% de la CMA: por delante el avión es estable; por detrás se vuelve inestable. La gráfica derecha compara CG 30%, 50% y 58% con un pulso de elevador.</p>
         <div class="metrics" id="simdiag"></div>
         <div class="grid wide" style="margin-bottom:0">
           <div>
@@ -791,7 +806,7 @@ details summary { cursor: pointer; font-weight: 650; color: var(--navy); padding
           </div>
           <div>
             <h3>Prueba de estabilidad: mismo avión, tres posiciones de CG</h3>
-            <canvas id="simcmp" class="plot" style="height:230px" aria-label="Gráfica de cabeceo para CG al 20, 30 y 38 por ciento"></canvas>
+            <canvas id="simcmp" class="plot" style="height:230px" aria-label="Gráfica de cabeceo para CG al 30, 50 y 58 por ciento"></canvas>
           </div>
         </div>
         <div class="note" id="simcmpnote"></div>
@@ -846,6 +861,22 @@ details summary { cursor: pointer; font-weight: 650; color: var(--navy); padding
         <canvas id="brownoutcanvas" class="mini" aria-label="Transitorio de tensión de batería con y sin capacitor de reserva"></canvas>
         <div class="metrics" id="brownoutmetrics"></div>
         <div class="note good"><b>Lectura:</b> el capacitor actúa como un pequeño tanque de presión (τ = R·C = 35 mΩ · 220 µF ≈ 22 µs). Sin él, el pulso de 10 kHz vacía la línea antes de que la batería reaccione. Resultado: rizado 6.9× menor y margen de 50 mV sobre el umbral de 3.45 V.</div>
+      </div>
+      <div class="card span" id="propcard">
+        <h2>Hélices y motor: elegir, medir empuje y compensar peso</h2>
+        <p class="small muted">El motor coreless 8520 (8.5 × 20 mm) arrastra una hélice aérea emparejada para 1S (3.7 V). Referencia práctica: <b>65 × 30 mm, 2 palas</b>; también se consiguen 55 × 25 mm y 75 × 35 mm. El diámetro y el paso cargan más al motor y aumentan el empuje y la corriente; con el mismo motor, empieza por el diámetro recomendado y confirma en banco.</p>
+        <div class="grid wide" style="margin-bottom:0">
+          <div>
+            <div id="propctrl"></div>
+            <div class="formula">T<sub>estática</sub> ≈ C<sub>T</sub>·ρ·n²·D⁴ &nbsp;·&nbsp; P ≈ C<sub>P</sub>·ρ·n³·D⁵ &nbsp;|&nbsp; modelo calibrado a 25 gf con 65×30 mm, 2 palas, 100% gas; es orientativo, no sustituye la báscula.</div>
+          </div>
+          <div>
+            <div class="metrics" id="propmetrics"></div>
+            <div class="note" id="propnote"></div>
+          </div>
+        </div>
+        <div class="warn"><b>Prueba de empuje en banco (solo adulto, con gafas):</b> sujeta el motor y el soporte firmemente, coloca una báscula digital de bolsillo (0.01–0.1 g) de forma que el empuje del aire la empuje sin que la hélice toque nada y lee el valor estable en gf (algunas básculas dan kg: 1 kg = 1000 gf). Mide también tensión con multímetro y corriente por caída en una resistencia shunt o pinza; apunta gas, V e I. Si el motor se calienta, la tensión cae por debajo de 3.3 V o la corriente pasa de ~2 A, reduce el diámetro o el paso. Un empuje de 25 gf (≈0.25 N) para 47.4 g da T/W ≈ 0.53.</div>
+        <p class="small muted">Al cambiar de hélice o motor, vuelve a Peso y CG: 6 g en la nariz a 60 mm equivalen a 12 g a 30 mm; compensa moviendo la batería o los servos y verifica el margen estático (NP del proyecto ≈ 51% de la CMA).</p>
       </div>
     </div>
   </section>
@@ -1435,6 +1466,7 @@ const BASE_BOM = [
   { stage: '1', name: 'Buck-boost 3.3 V ≥ 600 mA', qty: 1, lo: 45, hi: 190, g: 1.5, evidence: 'Estimación / ref. Pololu S7V8F3', url: 'https://www.pololu.com/product/2122/', note: 'Para ESP32-C3 en 1S; no usar AMS1117' },
   { stage: '1', name: 'Microservo 1S PA030120-01 o eq.', qty: 2, lo: 70, hi: 150, g: 1.7, evidence: 'Ficha 2.8–4.2 V', url: 'https://en.pz-servos.com/products_detail1/7.html', note: 'PWM 50 Hz 1000–2000 µs directo a 1S' },
   { stage: '1', name: 'Motor coreless 8520 1S + hélice emparejada', qty: 1, lo: 45, hi: 100, g: 6.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=8520%20brushed%20motor%201S%20RC%20plane%20propeller', note: 'Conjunto con hélice aérea documentada' },
+  { stage: '1', name: 'Hélices 65×30 mm y 75×35 mm, 2 palas (push-on 1 mm)', qty: 2, lo: 15, hi: 40, g: 0.6, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=8520%20coreless%20propeller%2065mm%2075mm', note: 'Probar en banco con báscula; cambiar D o paso cambia empuje y corriente' },
   { stage: '1', name: 'Hélice de repuesto idéntica', qty: 1, lo: 10, hi: 30, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=8520%20RC%20airplane%20propeller%20spare', note: 'Repuesto en caja de campo' },
   { stage: '1', name: 'Etapa MOSFET AO3400A + Schottky + C_bulk 220µF', qty: 1, lo: 25, hi: 65, g: 2.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=AO3400A%20MOSFET%20SS34%20diode%20220uF%20capacitor', note: 'Driver motor 1S con filtro anti-brownout' },
   { stage: '1', name: 'LiPo 1S 250 mAh ≥25C alta descarga', qty: 1, lo: 65, hi: 140, g: 7.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=1S%20250mAh%2025C%20LiPo%20RC%20airplane', note: 'Verificar polaridad real del conector' },
@@ -1447,8 +1479,12 @@ const BASE_BOM = [
   { stage: '3', name: 'IMU MPU6050 breakout ligero', qty: 1, lo: 30, hi: 80, g: 2.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=MPU6050%20GY-521%20module', note: 'I²C 3.3 V en GPIO1/GPIO10 con DLPF 44 Hz' },
   { stage: '3', name: 'Placa ESP32-S3 para banco / avión mayor', qty: 1, lo: 120, hi: 250, g: 0, evidence: 'Estimación', url: 'https://madflight.com/Getting-Started/', note: 'Plataforma madflight en banco (no embarcada)' },
   { stage: '3', name: 'Cableado 30 AWG, divisor VBAT 100k/100k y espuma', qty: 1, lo: 25, hi: 60, g: 1.0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=silicone%20wire%2030AWG%20foam%20tape', note: 'Telemetría GPIO0 y aislamiento IMU' },
+  { stage: '2', name: 'Varilla de acero 1.5 mm (torsión de alerones) + tubo guía', qty: 1, lo: 25, hi: 70, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=1.5mm%20steel%20wire%20rod%20ptfe%20tube', note: 'Torsión corta ≤80 mm; 1.5 mm ≈ 13.9 g/m' },
+  { stage: '2', name: 'Alambre de acero 0.8–1.0 mm para varillaje (pushrods)', qty: 1, lo: 20, hi: 45, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=0.8mm%201mm%20music%20wire%20rc%20pushrod', note: '1.0 mm = 6.17 g/m; 0.8 mm = 3.95 g/m; pesa tus varillas' },
+  { stage: '2', name: 'Bisagras de cinta/poliéster para alerones', qty: 1, lo: 15, hi: 40, g: 0.5, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=hinge%20tape%20foam%20rc%20plane', note: 'Superficie libre sin juego; sella con foam-safe' },
   { stage: 'Herramientas', name: 'Cautín Steren CAU-115A + estaño', qty: 1, lo: 199, hi: 199, g: 0, evidence: 'Precio publicado', url: 'https://www.steren.com.mx/cautin-economico-tipo-lapiz-de-35-watts-con-accesorios.html', note: 'Solo adulto con ventilación' },
   { stage: 'Herramientas', name: 'Multímetro digital', qty: 1, lo: 100, hi: 250, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=digital%20multimeter', note: 'Continuidad, tensión y corriente' },
+  { stage: 'Herramientas', name: 'Báscula de bolsillo 0.01 g / 200 g para empuje y varillas', qty: 1, lo: 120, hi: 250, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=0.01g%20pocket%20scale%20200g', note: 'Medir empuje estático en gf y pesar alambres' },
   { stage: 'Herramientas', name: 'Báscula digital 0.1 g y regla', qty: 1, lo: 100, hi: 220, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=0.1g%20digital%20scale', note: 'Indispensable desde Fase 0' },
   { stage: 'Herramientas', name: 'Cutter, gafas protección y bolsa LiPo', qty: 1, lo: 100, hi: 250, g: 0, evidence: 'Estimación', url: 'https://www.aliexpress.com/wholesale?SearchText=precision%20hobby%20knife%20safety%20glasses%20lipo%20bag', note: 'Seguridad de corte, hélice y carga' },
   { stage: 'Alternativa RC', name: 'Radio FlySky FS-i6X 2.4 GHz AFHDS 2A', qty: 1, lo: 1150, hi: 1299, g: 0, evidence: 'Mercado MX', url: 'https://www.mercadolibre.com.mx/ofertas?q=flysky+fs-i6x', note: 'Guardar RX grande FS-iA6B para aviones 2S+' },
@@ -3026,7 +3062,7 @@ requestAnimationFrame(animLoop);
     const n = 2, h = dt / n;
     const m = clamp(p.massG, 10, 200) / 1000;
     const Tmax = clamp(p.thrustMax, 0.02, 2);
-    const cg = clamp(p.cgPct, 15, 45) / 100;
+    const cg = clamp(p.cgPct, 15, 65) / 100;
     const b = clamp(p.spanMM ?? 600, 250, 1400) / 1000;
     const c = clamp(p.chordMM ?? 140, 60, 350) / 1000;
     const S = b * c, AR = b / c;
@@ -3064,7 +3100,7 @@ requestAnimationFrame(animLoop);
       st.pos[0] += st.vel[0] * h; st.pos[1] += st.vel[1] * h; st.pos[2] += st.vel[2] * h;
       const Vd = Math.max(V, 1);
       const L = qbar * S * b * (-0.06 * be + 0.045 * da - 0.38 * st.rates[0] * b / (2 * Vd));
-      const M = qbar * S * c * (0.005 - 4.5 * (0.34 - cg) * al + 0.035 * de - 9.0 * st.rates[1] * c / (2 * Vd));
+      const M = qbar * S * c * (0.005 - 4.5 * (0.51 - cg) * al + 0.035 * de - 9.0 * st.rates[1] * c / (2 * Vd));
       const N = qbar * S * b * (0.06 * be + 0.012 * dr - 0.5 * st.rates[2] * b / (2 * Vd));
       st.rates[0] = clamp(st.rates[0] + (L / Ix) * h, -12, 12);
       st.rates[1] = clamp(st.rates[1] + (M / Iy) * h, -12, 12);
@@ -3102,7 +3138,7 @@ requestAnimationFrame(animLoop);
 
   const scheduleCmp = () => { clearTimeout(cmpTimer); cmpTimer = setTimeout(runComparison, 180); };
   makeControl('simctrl', 'sim_mass', 'Masa en vuelo', 15, 150, 1, 47, 'g', scheduleCmp);
-  makeControl('simctrl', 'sim_cg', 'CG (% de la CMA, 34% = neutro)', 18, 42, 0.5, 30, '%', scheduleCmp);
+  makeControl('simctrl', 'sim_cg', 'CG (% de la CMA, 51% = neutro)', 18, 60, 0.5, 30, '%', scheduleCmp);
   makeControl('simctrl', 'sim_thrust', 'Empuje máximo del motor', 0.05, 1.2, 0.01, 0.25, 'N', scheduleCmp);
   makeControl('simctrl', 'sim_span', 'Envergadura b', 300, 1000, 10, 600, 'mm', scheduleCmp);
   makeControl('simctrl', 'sim_chord', 'Cuerda media aerodinámica c', 80, 250, 5, 140, 'mm', scheduleCmp);
@@ -3208,9 +3244,9 @@ requestAnimationFrame(animLoop);
     ]);
     const el = $('simnote');
     if (el && el.textContent !== note) el.textContent = note;
-    const cg = val('sim_cg'), mg = val('sim_mass'), sm = 34 - cg;
+    const cg = val('sim_cg'), mg = val('sim_mass'), sm = 51 - cg;
     const spn = val('sim_span') / 1000, chd = val('sim_chord') / 1000, S0 = spn * chd, AR0 = spn / chd;
-    const Cma = -4.5 * (0.34 - cg / 100);
+    const Cma = -4.5 * (0.51 - cg / 100);
     const aTrim = Math.abs(Cma) > 1e-6 ? 0.005 / (-Cma) : NaN;
     const CLt = 0.12 + 4.6 * aTrim;
     const vTrim = sm > 1 && CLt > 0.1 ? Math.sqrt(2 * (mg / 1000) * 9.81 / (1.225 * S0 * CLt)) : NaN;
@@ -3492,7 +3528,7 @@ requestAnimationFrame(animLoop);
   }
   function runComparison() {
     const massG = val('sim_mass'), thrustMax = val('sim_thrust'), spanMM = val('sim_span'), chordMM = val('sim_chord');
-    const cgs = [20, 30, 38], cols = ['#1c8a6f', '#2b6cb0', '#c0492f'];
+    const cgs = [30, 50, 58], cols = ['#1c8a6f', '#2b6cb0', '#c0492f'];
     const res = [];
     for (const cg of cgs) {
       const s2 = AeroSim.createState();
@@ -3519,7 +3555,7 @@ requestAnimationFrame(animLoop);
     noteEl.innerHTML = '<b>Resultado con tu masa y empuje:</b> ' + res.map(r =>
       `<span style="color:${r.col};font-weight:700">CG ${r.cg}%: ${r.verdict}</span>`).join(' · ') +
       '. Pulso de elevador (morro arriba) de 0.4 s en t = 1 s; el resto del tiempo sin tocar los mandos. ' +
-      'Con el CG adelantado (margen estático positivo) el avión vuelve solo; si el CG queda detrás del 34% de la CMA el margen es negativo y el morro se va.';
+      'Con el CG adelantado respecto al punto neutro (51% de la CMA) el avión vuelve solo; si el CG queda detrás del 51% el margen es negativo y el morro se va.';
     drawCmp();
   }
   function drawCmp() {
@@ -3582,6 +3618,67 @@ requestAnimationFrame(animLoop);
     if (frame % 6 === 0) { renderHud(); if (activeTab === 'simulador' && frame % 48 === 0) drawCmp(); }
   }
   requestAnimationFrame(loop);
+})();
+
+(() => {
+  const P = {}, W = {};
+  P.d = makeControl('propctrl', 'prop_d', 'Diámetro de hélice D', 40, 100, 1, 65, 'mm', updateProp);
+  P.pitch = makeControl('propctrl', 'prop_pitch', 'Paso de hélice P', 15, 60, 1, 30, 'mm', updateProp);
+  P.blades = makeControl('propctrl', 'prop_blades', 'Número de palas', 2, 3, 1, 2, 'palas', updateProp);
+  P.gas = makeControl('propctrl', 'prop_gas', 'Acelerador', 0, 100, 5, 100, '%', updateProp);
+  P.mass = makeControl('propctrl', 'prop_mass', 'Masa total del avión', 20, 150, 0.5, 47.4, 'g', updateProp);
+  function updateProp() {
+    const D = P.d.value, pitch = P.pitch.value, blades = P.blades.value, gas = P.gas.value, mass = P.mass.value;
+    const thr = gas / 100, Dr = D / 65, Pr = pitch / 30, Br = blades / 2;
+    const rpm = 17500 * Math.pow(65 / D, 1.1) * Math.pow(30 / pitch, 0.12) * (0.15 + 0.85 * thr);
+    const gf = 25 * Math.pow(thr, 1.7) * Math.pow(Dr, 2.2) * Math.pow(Pr, 0.65) * Math.pow(Br, 0.45);
+    const amps = 0.12 + 1.88 * Math.pow(thr, 2) * Math.pow(Dr, 2.6) * Math.pow(Pr, 0.8) * Math.pow(Br, 0.6);
+    const tw = gf / mass;
+    const req = 6.5 * mass / 47.4;
+    const pitchSpeed = (pitch / 1000) * (rpm / 60) * 3.6;
+    renderMetrics('propmetrics', [
+      ['RPM estimadas', Math.round(rpm).toLocaleString('es-MX')],
+      ['Empuje estático', f(gf, 1) + ' gf (' + f(gf * 0.00981, 3) + ' N)'],
+      ['Relación T/W', f(tw, 2) + ' · ' + (tw >= 0.5 && tw <= 0.8 ? 'zona entrenador' : tw < 0.5 ? 'escaso' : 'sobra empuje')],
+      ['Requerido en nivel', f(req, 1) + ' gf aprox.'],
+      ['Corriente estimada', f(amps, 2) + ' A'],
+      ['Potencia eléctrica', f(3.7 * amps, 1) + ' W'],
+      ['Velocidad de paso', f(pitchSpeed, 0) + ' km/h']
+    ]);
+    let msg;
+    if (amps > 2.3) msg = 'Corriente demasiado alta para el 8520 (≈2 A máx): reduce el diámetro D antes que el paso, o baja el gas.';
+    else if (tw < 0.5) msg = 'T/W menor a 0.50: costará ascender; prueba un diámetro algo mayor (si la corriente lo permite) o baja masa.';
+    else if (tw > 0.9) msg = 'T/W mayor a 0.90: sobra empuje para un entrenador; añade peso, reduce gas máximo o usa hélice menor.';
+    else msg = 'T/W en la zona recomendada 0.50–0.80. Confirma el empuje real en báscula: el modelo es orientativo.';
+    $('propnote').innerHTML = '<b>Lectura:</b> ' + msg + '<br><b>Compensar peso:</b> cada gramo que añades al motor en la nariz se compensa moviendo la batería hacia atrás (momento = masa × distancia); usa la tabla de Peso y CG y el simulador 3D.';
+  }
+
+  W.d = makeControl('wirectrl', 'wire_d', 'Diámetro del alambre de acero', 0.5, 2, 0.1, 1.5, 'mm', updateWire);
+  W.L = makeControl('wirectrl', 'wire_L', 'Largo de cada varilla', 30, 400, 10, 80, 'mm', updateWire);
+  W.n = makeControl('wirectrl', 'wire_n', 'Cantidad de varillas', 1, 4, 1, 2, 'pzs', updateWire);
+  W.T = makeControl('wirectrl', 'wire_T', 'Par transmitido (servo)', 0.1, 3, 0.1, 0.3, 'kg·cm', updateWire);
+  function updateWire() {
+    const d = W.d.value, L = W.L.value, n = W.n.value, Tkg = W.T.value;
+    const per = Math.PI / 4 * d * d * L * 0.00785;
+    const total = per * n;
+    const Tnm = Tkg * 0.0980665, dm = d / 1000, J = Math.PI * Math.pow(dm, 4) / 32, G = 79e9;
+    const twist = Tnm * (L / 1000) / (G * J) * 180 / Math.PI;
+    const stiff = G * J / (L / 1000);
+    renderMetrics('wiremetrics', [
+      ['Peso por varilla', f(per, 2) + ' g'],
+      ['Peso total (' + n + ')', f(total, 2) + ' g'],
+      ['Momento polar J', J.toExponential(2) + ' m⁴'],
+      ['Rigidez torsional GJ/L', f(stiff, 3) + ' N·m/rad'],
+      ['Torsión con ' + Tkg + ' kg·cm', f(twist, 1) + '°']
+    ]);
+    let msg;
+    if (twist > 5) msg = 'Demasiada torsión (>5°): el alerón se moverá tarde y con juego. Acorta la varilla, sube el diámetro (d⁴ pesa mucho) o usa dos servos, uno por alerón.';
+    else if (twist > 2) msg = 'Torsión aceptable (2–5°), pero revisa que no roce ni tenga juego en las bisagras.';
+    else msg = 'Varilla rígida a torsión (<2°): adecuada para mover el alerón con precisión.';
+    $('wirenote').innerHTML = '<b>Lectura:</b> ' + msg + '<br><b>Pesos útiles (acero 7.85 g/cm³):</b> 0.8 mm = 3.95 g/m · 1.0 mm = 6.17 g/m · 1.2 mm = 8.88 g/m · 1.5 mm = 13.87 g/m · 2.0 mm = 24.66 g/m. Anota cada pieza en la tabla de Peso y CG.';
+  }
+  updateProp();
+  updateWire();
 })();
 
 </script>

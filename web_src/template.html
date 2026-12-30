@@ -311,7 +311,7 @@
             <tbody id="cgrows"></tbody>
           </table>
         </div>
-        <p class="small muted" style="margin-top:8px">Datum <code>x = 0 mm</code> en el borde de ataque de la CMA: valores negativos están hacia la nariz y positivos hacia la cola.</p>
+        <p class="small muted" style="margin-top:8px">Datum <code>x = 0 mm</code> en el borde de ataque de la CMA: valores negativos están hacia la nariz y positivos hacia la cola. No olvides sumar varillas y torsión de alerones: el alambre de acero de 1 mm pesa ≈ 6.17 g/m (calculadora en la pestaña 5).</p>
       </div>
     </div>
   </section>
@@ -386,6 +386,21 @@
           </div>
         </div>
       </div>
+
+      <div class="card span" id="wirecard">
+        <h2>Varillas, torsión de alerones y peso del alambre</h2>
+        <p class="small muted">El peso del alambre de acero sale de su volumen: <b>π/4 · d² · largo · 7.85 g/cm³</b>. La rigidez a torsión crece con el diámetro a la cuarta potencia, así que una varilla de torsión corta y gruesa mueve el alerón con precisión mientras una larga y delgada se “retuerce”.</p>
+        <div class="grid wide" style="margin-bottom:0">
+          <div>
+            <div id="wirectrl"></div>
+            <div class="formula">θ = T·L / (G·J) &nbsp;·&nbsp; J = π·d⁴/32 &nbsp;·&nbsp; G<sub>acero</sub> ≈ 79 GPa &nbsp;|&nbsp; varilla de torsión típica: 1.2–1.5 mm, ≤80 mm</div>
+          </div>
+          <div>
+            <div class="metrics" id="wiremetrics"></div>
+            <div class="note" id="wirenote"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -417,7 +432,7 @@
 
       <div class="card span" id="simcharts">
         <h2>¿Qué pasa si muevo el peso? · Gráficas de vuelo</h2>
-        <p class="small muted">Mueve los deslizadores de <b>masa</b>, <b>posición del CG</b> y <b>empuje</b> y observa el avión y las gráficas. El CG se mide como % de la cuerda media aerodinámica (CMA): por delante del 34% el avión es estable; por detrás se vuelve inestable. La gráfica derecha simula el mismo avión con tres posiciones de CG y un pulso de elevador.</p>
+        <p class="small muted">Mueve los deslizadores de <b>masa</b>, <b>posición del CG</b> y <b>empuje</b> y observa el avión y las gráficas. El CG se mide como % de la cuerda media aerodinámica (CMA). El punto neutro (NP) del proyecto está en 51% de la CMA: por delante el avión es estable; por detrás se vuelve inestable. La gráfica derecha compara CG 30%, 50% y 58% con un pulso de elevador.</p>
         <div class="metrics" id="simdiag"></div>
         <div class="grid wide" style="margin-bottom:0">
           <div>
@@ -426,7 +441,7 @@
           </div>
           <div>
             <h3>Prueba de estabilidad: mismo avión, tres posiciones de CG</h3>
-            <canvas id="simcmp" class="plot" style="height:230px" aria-label="Gráfica de cabeceo para CG al 20, 30 y 38 por ciento"></canvas>
+            <canvas id="simcmp" class="plot" style="height:230px" aria-label="Gráfica de cabeceo para CG al 30, 50 y 58 por ciento"></canvas>
           </div>
         </div>
         <div class="note" id="simcmpnote"></div>
@@ -481,6 +496,22 @@
         <canvas id="brownoutcanvas" class="mini" aria-label="Transitorio de tensión de batería con y sin capacitor de reserva"></canvas>
         <div class="metrics" id="brownoutmetrics"></div>
         <div class="note good"><b>Lectura:</b> el capacitor actúa como un pequeño tanque de presión (τ = R·C = 35 mΩ · 220 µF ≈ 22 µs). Sin él, el pulso de 10 kHz vacía la línea antes de que la batería reaccione. Resultado: rizado 6.9× menor y margen de 50 mV sobre el umbral de 3.45 V.</div>
+      </div>
+      <div class="card span" id="propcard">
+        <h2>Hélices y motor: elegir, medir empuje y compensar peso</h2>
+        <p class="small muted">El motor coreless 8520 (8.5 × 20 mm) arrastra una hélice aérea emparejada para 1S (3.7 V). Referencia práctica: <b>65 × 30 mm, 2 palas</b>; también se consiguen 55 × 25 mm y 75 × 35 mm. El diámetro y el paso cargan más al motor y aumentan el empuje y la corriente; con el mismo motor, empieza por el diámetro recomendado y confirma en banco.</p>
+        <div class="grid wide" style="margin-bottom:0">
+          <div>
+            <div id="propctrl"></div>
+            <div class="formula">T<sub>estática</sub> ≈ C<sub>T</sub>·ρ·n²·D⁴ &nbsp;·&nbsp; P ≈ C<sub>P</sub>·ρ·n³·D⁵ &nbsp;|&nbsp; modelo calibrado a 25 gf con 65×30 mm, 2 palas, 100% gas; es orientativo, no sustituye la báscula.</div>
+          </div>
+          <div>
+            <div class="metrics" id="propmetrics"></div>
+            <div class="note" id="propnote"></div>
+          </div>
+        </div>
+        <div class="warn"><b>Prueba de empuje en banco (solo adulto, con gafas):</b> sujeta el motor y el soporte firmemente, coloca una báscula digital de bolsillo (0.01–0.1 g) de forma que el empuje del aire la empuje sin que la hélice toque nada y lee el valor estable en gf (algunas básculas dan kg: 1 kg = 1000 gf). Mide también tensión con multímetro y corriente por caída en una resistencia shunt o pinza; apunta gas, V e I. Si el motor se calienta, la tensión cae por debajo de 3.3 V o la corriente pasa de ~2 A, reduce el diámetro o el paso. Un empuje de 25 gf (≈0.25 N) para 47.4 g da T/W ≈ 0.53.</div>
+        <p class="small muted">Al cambiar de hélice o motor, vuelve a Peso y CG: 6 g en la nariz a 60 mm equivalen a 12 g a 30 mm; compensa moviendo la batería o los servos y verifica el margen estático (NP del proyecto ≈ 51% de la CMA).</p>
       </div>
     </div>
   </section>

@@ -47,7 +47,7 @@
     const n = 2, h = dt / n;
     const m = clamp(p.massG, 10, 200) / 1000;
     const Tmax = clamp(p.thrustMax, 0.02, 2);
-    const cg = clamp(p.cgPct, 15, 45) / 100;
+    const cg = clamp(p.cgPct, 15, 65) / 100;
     const b = clamp(p.spanMM ?? 600, 250, 1400) / 1000;
     const c = clamp(p.chordMM ?? 140, 60, 350) / 1000;
     const S = b * c, AR = b / c;
@@ -85,7 +85,7 @@
       st.pos[0] += st.vel[0] * h; st.pos[1] += st.vel[1] * h; st.pos[2] += st.vel[2] * h;
       const Vd = Math.max(V, 1);
       const L = qbar * S * b * (-0.06 * be + 0.045 * da - 0.38 * st.rates[0] * b / (2 * Vd));
-      const M = qbar * S * c * (0.005 - 4.5 * (0.34 - cg) * al + 0.035 * de - 9.0 * st.rates[1] * c / (2 * Vd));
+      const M = qbar * S * c * (0.005 - 4.5 * (0.51 - cg) * al + 0.035 * de - 9.0 * st.rates[1] * c / (2 * Vd));
       const N = qbar * S * b * (0.06 * be + 0.012 * dr - 0.5 * st.rates[2] * b / (2 * Vd));
       st.rates[0] = clamp(st.rates[0] + (L / Ix) * h, -12, 12);
       st.rates[1] = clamp(st.rates[1] + (M / Iy) * h, -12, 12);
